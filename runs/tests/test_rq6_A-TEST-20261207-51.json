@@ -1,0 +1,80 @@
+{
+  "run_id": "A-TEST-20261207-51",
+  "created_at": "2026-12-07T15:55:44+00:00",
+  "code": {
+    "commit": "c4e57d36788b23155d7b998aefbebf72bf7803dd",
+    "uncommitted_changes": false
+  },
+  "spec_version": "agent_v1",
+  "config": null,
+  "stack": {
+    "agent_mode": "rq6_answers_gemini",
+    "llm": {
+      "entry": "gemini-a",
+      "entries": [
+        "gemini-a"
+      ],
+      "switches": [],
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "temperature": 0,
+      "max_output_tokens": 256,
+      "thinking_sent": {
+        "thinking_level": "MINIMAL"
+      },
+      "thinking_fallback_reason": "{'thinking_budget': 0} refused: lash-lite) failed: ClientError: 400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Request contains an invalid argument.', 'status': 'INVALID_ARGUMENT'}}",
+      "paced_seconds": 4.286
+    },
+    "answer_prompt": "Answer the question using only the context below, which comes from one document. If the context does not contain the answer, reply exactly: not found\n\nContext:\n{context}\n\nQuestion: {question}\nAnswer (briefly):",
+    "contexts": "data/rq6/trial3/baseline/contexts.jsonl",
+    "questions": "data/rq6/trial3/questions_limit2.csv",
+    "output": "data/rq6/trial3/baseline/answers_gemini-3.5-flash-lite.jsonl",
+    "continues": null,
+    "started_at": "2026-12-07T15:55:12+00:00",
+    "ended_at": "2026-12-07T15:55:44+00:00",
+    "skipped_already_saved": 0,
+    "skipped_step_a_failures": 0,
+    "qids_done": [
+      "891308dbb3d6",
+      "5dc343acae58",
+      "7ac6ebfe16a0",
+      "fd07c9c1c25f"
+    ],
+    "failures": [],
+    "stopped": null,
+    "bge_m3_loaded": false
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/rq6/trial3/questions_limit2.csv",
+      "sha256": "0f8b92bebe2573bbfa192e6818ce30c903790662a4166e3ac044b696d8b0d4a4"
+    },
+    {
+      "path": "data/rq6/trial3/baseline/contexts.jsonl",
+      "sha256": "306383b60c8e8284469f1594b24a8cae59a353ceb72053398792342bfe5aa5be"
+    }
+  ],
+  "outputs": [
+    "data/rq6/trial3/baseline/answers_gemini-3.5-flash-lite.jsonl"
+  ],
+  "output_sha256": {
+    "data/rq6/trial3/baseline/answers_gemini-3.5-flash-lite.jsonl": "92c643d308531d54fa02d8ebecb4edd3837db2d32cb52b607d1be79d37fb0e49"
+  },
+  "costs": {}
+}

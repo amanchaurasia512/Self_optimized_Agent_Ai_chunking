@@ -1,0 +1,261 @@
+{
+  "run_id": "A-TEST-20261207-40",
+  "created_at": "2026-12-07T15:52:55+00:00",
+  "code": {
+    "commit": "c4e57d36788b23155d7b998aefbebf72bf7803dd",
+    "uncommitted_changes": false
+  },
+  "spec_version": "spec_v1.2-rq6",
+  "config": null,
+  "stack": {
+    "agent_mode": "rq6_index",
+    "setup": "baseline",
+    "chunker": {
+      "name": "langchain_default",
+      "version": "1.0+langchain-text-splitters-1.1.3",
+      "settings": {
+        "heading_prefix": false
+      }
+    },
+    "setting": "langchain_default_noprefix",
+    "scan_check": false,
+    "embedder": {
+      "name": "BAAI/bge-m3",
+      "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+      "dimension": 1024,
+      "max_length": 8192,
+      "dtype": "float32",
+      "normalized": true
+    },
+    "root": "data/rq6/trial3",
+    "cache_root": "data/rq6/trial3/cache",
+    "started_at": "2026-12-07T15:52:55+00:00",
+    "ended_at": "2026-12-07T15:52:55+00:00",
+    "documents": [
+      {
+        "pdf": "data/external/mmlongbench_doc/documents/0b85477387a9d0cc33fca0f4becaa0e5.pdf",
+        "kind": "mmlb",
+        "pdf_sha256": "004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c",
+        "parser": "pdfplumber",
+        "parser_reason": "baseline: pdfplumber only, no scan check",
+        "pages": null,
+        "pages_without_text": [],
+        "cache_hit": true,
+        "chunks": 18,
+        "folder": "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/pdfplumber_langchain_default_noprefix"
+      },
+      {
+        "pdf": "data/rq6/mixed/cuad_alamogordofinancialcorp_12_16_1999_ex_1_agency_agreement.pdf",
+        "kind": "mixed",
+        "pdf_sha256": "c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283",
+        "parser": "pdfplumber",
+        "parser_reason": "baseline: pdfplumber only, no scan check",
+        "pages": null,
+        "pages_without_text": [],
+        "cache_hit": true,
+        "chunks": 31,
+        "folder": "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix"
+      },
+      {
+        "pdf": "data/rq6/mixed/cuad_banuestrafinancialcorp_09_08_2006_ex_10_16_agency_agreement.pdf",
+        "kind": "mixed",
+        "pdf_sha256": "9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3",
+        "parser": "pdfplumber",
+        "parser_reason": "baseline: pdfplumber only, no scan check",
+        "pages": null,
+        "pages_without_text": [],
+        "cache_hit": true,
+        "chunks": 9,
+        "folder": "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/pdfplumber_langchain_default_noprefix"
+      }
+    ],
+    "failures": []
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": "2.143.0",
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/rq6/trial3/questions_limit2.csv",
+      "sha256": "0f8b92bebe2573bbfa192e6818ce30c903790662a4166e3ac044b696d8b0d4a4"
+    }
+  ],
+  "outputs": [
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/extraction_pdfplumber.json",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/pdfplumber_langchain_default_noprefix/chunks.json",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/pdfplumber_langchain_default_noprefix/chunks.keys.json",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/pdfplumber_langchain_default_noprefix/chunks.npy",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/pdfplumber_langchain_default_noprefix/embedder.json",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/pdfplumber_langchain_default_noprefix/extraction.json",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/pdfplumber_langchain_default_noprefix/index.json",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/scan.json",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/extraction_docling.json",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/extraction_pdfplumber.json",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/pdfplumber_langchain_default_noprefix/chunks.json",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/pdfplumber_langchain_default_noprefix/chunks.keys.json",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/pdfplumber_langchain_default_noprefix/chunks.npy",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/pdfplumber_langchain_default_noprefix/embedder.json",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/pdfplumber_langchain_default_noprefix/extraction.json",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/pdfplumber_langchain_default_noprefix/index.json",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/scan.json",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/extraction_docling.json",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/extraction_pdfplumber.json",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/chunks.json",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/chunks.keys.json",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/chunks.npy",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/embedder.json",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/extraction.json",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/index.json",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/scan.json"
+  ],
+  "output_sha256": {
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/extraction_pdfplumber.json": "9907d3b9a045352c9b6408489a0e92b5800c5f66f3e527c9a927e1e47c136e48",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/pdfplumber_langchain_default_noprefix/chunks.json": "b86b4390e5f179eb4f3d3743cbdded098c4c6359181c7b964c68e067e6f4a7c3",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/pdfplumber_langchain_default_noprefix/chunks.keys.json": "19eb4cec15f933fa7234eb805718c6b34d1deeeab20f111da858f51c9947b145",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/pdfplumber_langchain_default_noprefix/chunks.npy": "12250d4f00dd323b5c58441d964e575e67dfd3014bd2f2104b7207383f2100a4",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/pdfplumber_langchain_default_noprefix/embedder.json": "dd0cb0445fad6074feb3681cf9735ea6801ac3b02f7609c95f51d06ea93bd180",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/pdfplumber_langchain_default_noprefix/extraction.json": "9907d3b9a045352c9b6408489a0e92b5800c5f66f3e527c9a927e1e47c136e48",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/pdfplumber_langchain_default_noprefix/index.json": "8ef3d549c80ee0fe1afb16402e6c62e623ebf4312d646894b9ca13415395e755",
+    "data/rq6/trial3/cache/004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c/scan.json": "51076d3aa650ab73df79d980884e864bc10d8dd89a9dfd00ec5b8e4cdce95ad5",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/extraction_docling.json": "dddf90edf2e027479a0ce0daca2aa23f16a01228d084f1111a206186b5f8c8e6",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/extraction_pdfplumber.json": "c08159eac66ad346e1c97160dc26e408071a254f8447322ba315a7a2e126f620",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/pdfplumber_langchain_default_noprefix/chunks.json": "a2bd3cc058075207c6fa0f6e13aecc8af2b9bb6f1b4406b69279f7913deda6ea",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/pdfplumber_langchain_default_noprefix/chunks.keys.json": "f9dc4ea31a891097de6be9b628f6af60448c9949cd74943b94f9fbf099271634",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/pdfplumber_langchain_default_noprefix/chunks.npy": "1519f71d59bca0e56c376275815f9d1635419505b696a1eabb7fac588c85f46f",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/pdfplumber_langchain_default_noprefix/embedder.json": "dd0cb0445fad6074feb3681cf9735ea6801ac3b02f7609c95f51d06ea93bd180",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/pdfplumber_langchain_default_noprefix/extraction.json": "c08159eac66ad346e1c97160dc26e408071a254f8447322ba315a7a2e126f620",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/pdfplumber_langchain_default_noprefix/index.json": "8ef3d549c80ee0fe1afb16402e6c62e623ebf4312d646894b9ca13415395e755",
+    "data/rq6/trial3/cache/9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3/scan.json": "837c1ac5e0e88e0b6a2bd024cb4ab62636517ef9ea227f614905ceeef66f58d8",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/extraction_docling.json": "669f737dc9ed97bc7bced5381073ca3fe00d3d1b971bd23fe385d8916eaa0934",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/extraction_pdfplumber.json": "9d7781ad961c71b7e70d61fc480af426d810240f7f154dcd0f7bd5b5c222cd1a",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/chunks.json": "a9c7da1b6b6a630146804881cd73f9250153e767946ac5d8359474f852ed0f4c",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/chunks.keys.json": "fac27ef5db2a2c2405232342f9f95f71575d2f1cc2f15c1bc02b819d5be363f4",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/chunks.npy": "38c685b6ef5bb9120a4b02cce3ec551581fbab89d3c5ec8e526e3ae676f4f5a5",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/embedder.json": "dd0cb0445fad6074feb3681cf9735ea6801ac3b02f7609c95f51d06ea93bd180",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/extraction.json": "9d7781ad961c71b7e70d61fc480af426d810240f7f154dcd0f7bd5b5c222cd1a",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/index.json": "8ef3d549c80ee0fe1afb16402e6c62e623ebf4312d646894b9ca13415395e755",
+    "data/rq6/trial3/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/scan.json": "6f3dd8cf1c60474599671a03be64da06edc01062f9c8b01f226f38d099d0d421"
+  },
+  "costs": {
+    "stages": [
+      {
+        "stage": "load_embedder",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.0,
+        "peak_ram_mb": 1382.5,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      },
+      {
+        "stage": "load_index",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.002,
+        "peak_ram_mb": 1382.5,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/external/mmlongbench_doc/documents/0b85477387a9d0cc33fca0f4becaa0e5.pdf",
+        "kind": "mmlb"
+      },
+      {
+        "stage": "load_vectors",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.002,
+        "peak_ram_mb": 1382.5,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/external/mmlongbench_doc/documents/0b85477387a9d0cc33fca0f4becaa0e5.pdf",
+        "kind": "mmlb"
+      },
+      {
+        "stage": "load_index",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.002,
+        "peak_ram_mb": 1382.5,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/rq6/mixed/cuad_alamogordofinancialcorp_12_16_1999_ex_1_agency_agreement.pdf",
+        "kind": "mixed"
+      },
+      {
+        "stage": "load_vectors",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.002,
+        "peak_ram_mb": 1382.5,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/rq6/mixed/cuad_alamogordofinancialcorp_12_16_1999_ex_1_agency_agreement.pdf",
+        "kind": "mixed"
+      },
+      {
+        "stage": "load_index",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.002,
+        "peak_ram_mb": 1382.5,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/rq6/mixed/cuad_banuestrafinancialcorp_09_08_2006_ex_10_16_agency_agreement.pdf",
+        "kind": "mixed"
+      },
+      {
+        "stage": "load_vectors",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.001,
+        "peak_ram_mb": 1382.5,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/rq6/mixed/cuad_banuestrafinancialcorp_09_08_2006_ex_10_16_agency_agreement.pdf",
+        "kind": "mixed"
+      }
+    ],
+    "totals": {
+      "wall_seconds": 0.011,
+      "llm_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "paid_credits": 0.0,
+      "peak_ram_mb": 1382.5,
+      "gpu_peak_mb": 0.0
+    }
+  }
+}

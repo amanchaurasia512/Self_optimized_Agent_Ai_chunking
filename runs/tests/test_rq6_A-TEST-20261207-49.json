@@ -1,0 +1,67 @@
+{
+  "run_id": "A-TEST-20261207-49",
+  "created_at": "2026-12-07T15:54:01+00:00",
+  "code": {
+    "commit": "c4e57d36788b23155d7b998aefbebf72bf7803dd",
+    "uncommitted_changes": false
+  },
+  "spec_version": "spec_v1.2-rq6",
+  "config": null,
+  "stack": {
+    "agent_mode": "rq6_measures",
+    "root": "data/rq6/trial3"
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/rq6/trial3/questions_limit2.csv",
+      "sha256": "0f8b92bebe2573bbfa192e6818ce30c903790662a4166e3ac044b696d8b0d4a4"
+    },
+    {
+      "path": "data/rq6/trial3/tool/contexts.jsonl",
+      "sha256": "b4aa045ac74e8ce764c90231ff6d9c2a5b879cbb506692132db38b598c63c7f4"
+    },
+    {
+      "path": "data/rq6/trial3/baseline/contexts.jsonl",
+      "sha256": "306383b60c8e8284469f1594b24a8cae59a353ceb72053398792342bfe5aa5be"
+    },
+    {
+      "path": "data/rq6/trial3/top_method1_tree/contexts.jsonl",
+      "sha256": "85cb0abe039a49464dc30dc57c09a17e328c7ba6ba179a6d1a2bba772a47476a"
+    },
+    {
+      "path": "data/rq6/trial3/top_recursive/contexts.jsonl",
+      "sha256": "9555fa6eb48b70216cc484f1d35b5446c82e59ca28b2b4ccbde75eda3c713920"
+    },
+    {
+      "path": "data/rq6/trial3/top_fixed_token/contexts.jsonl",
+      "sha256": "05dc6b2080ab44b6de1e2d95fa30247b202eca6d4575dd15296b3dbc2d839b72"
+    }
+  ],
+  "outputs": [
+    "data/rq6/trial3/measures.csv",
+    "data/rq6/trial3/steps.csv",
+    "data/rq6/trial3/measures_summary.json"
+  ],
+  "output_sha256": {
+    "data/rq6/trial3/measures.csv": "9eee5570cab5cb11a8d5fefcd5ee0ad4da696699f53ba98cca0e8bd1d31d235f",
+    "data/rq6/trial3/steps.csv": "4f1168d77b9aff7379852ecbd9894fa32fd30af55232f671b1c0be0fb213d2da",
+    "data/rq6/trial3/measures_summary.json": "d1de809f2ea4faabdccf32b4ed78c7e2a36c4a34c62c233d469f4191f002d801"
+  },
+  "costs": {}
+}
