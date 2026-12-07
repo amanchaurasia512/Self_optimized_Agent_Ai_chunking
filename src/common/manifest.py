@@ -76,8 +76,15 @@ def build_manifest(run_id, spec_version, stack, inputs, outputs, costs, machine,
                         "packages": package_versions()},
         "inputs": [{"path": project_path(path), "sha256": file_sha256(path)} for path in inputs],
         "outputs": [project_path(path) for path in outputs],
+        "output_sha256": output_hashes(outputs),
         "costs": costs,
     }
+
+
+def output_hashes(outputs):
+    """{path: SHA-256} of each output file when the record is written; None for an output not on disk (spec v1.2, RQ6
+    test, Records)."""
+    return {project_path(path): file_sha256(path) if Path(path).is_file() else None for path in outputs}
 
 
 def write_manifest(manifest):

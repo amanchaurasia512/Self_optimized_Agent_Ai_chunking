@@ -102,6 +102,15 @@ def test_cuad_draw_leaves_out_the_agent_test_4_picks():
     assert list(rq6.cuad_eligible(*arguments, {doc_id_for("C")}, path_counts)["contract"]) == ["D"]
 
 
+def test_cuad_pool_leaves_out_byte_identical_contracts():
+    eligible = pd.DataFrame({"contract": ["C", "D", "E"], "questions": [3, 3, 3]})
+    hash_of = {"C": "hash-c", "D": "hash-used", "E": "hash-e"}
+    assert list(rq6.without_used_hashes(eligible, hash_of, {"hash-used", "other"})["contract"]) == ["C", "E"]
+    assert list(rq6.without_used_hashes(eligible, hash_of, set())["contract"]) == ["C", "D", "E"]
+    pool = rq6.without_used_hashes(eligible, hash_of, {"hash-used"})
+    assert list(rq6.draw_contracts(pool, 2)["contract"]) == list(rq6.draw_contracts(pool, 2)["contract"])  # seeded
+
+
 # ---------- run records ----------
 
 def test_records_hash_every_output(tmp_path):

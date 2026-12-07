@@ -55,7 +55,10 @@ NOT_ANSWERABLE = "Not answerable"
 EXPECTED_MMLB = (126, 518)  # documents, questions (clarification (e))
 
 # (B) mixed PDFs from unused CUAD contracts (clarification (c)).
-EXPECTED_CUAD_ELIGIBLE, MIXED_DOCUMENTS = 434, 50
+# Clarification (i): 434 unused by name; 429 once contracts identical by SHA-256 to a used PDF are also left out.
+EXPECTED_CUAD_BY_NAME, EXPECTED_CUAD_ELIGIBLE, MIXED_DOCUMENTS = 434, 429, 50
+# mi_phone.pdf failed to download; its SHA-256 as the MMLongBench repo lists it (LFS) stands in for the file.
+OVERLAP_LISTED_SHA256 = {"mi_phone.pdf": "c5feec13dc1033920affd4fb6dff558d265f917fd19aaa21fe39ce15b31a1712"}
 IMAGE_PERCENT, IMAGE_DPI = 30, 200
 
 # Setups (RQ6 note, Setups; setup 3 list from clarification (d)). scan: the fast-mode scan check and parser switch.
@@ -152,6 +155,27 @@ def cuad_eligible(usable, study_titles, study_ids, excluded_ids, path_counts):
     return contracts[keep]
 
 
+def without_used_hashes(eligible, hash_of, used):
+    """Contracts whose PDF is not byte-identical (SHA-256) to a used PDF: CUAD and OHR-Bench hold the same contract
+    under different names (clarification (i))."""
+    return eligible[~eligible["contract"].map(hash_of).isin(used)]
+
+
+def used_hashes():
+    """SHA-256 of every PDF already used: the study catalog, the first agent test, the agent test 4 picks and the
+    MMLongBench overlap documents (from the catalog and pick lists; no sealed file is read)."""
+    overlap = {file_sha256(path) for path in (MMLB_DIR / "documents" / doc_id for doc_id in OVERLAP) if path.is_file()}
+    return (known_hashes() | set(pd.read_csv(AT4_PICKS, dtype=str)["sha256"]) | overlap
+            | set(OVERLAP_LISTED_SHA256.values()))
+
+
+def cuad_pdf(source_path):
+    """The contract's PDF from the CUAD repo (downloaded once into data/external/cuad)."""
+    from huggingface_hub import hf_hub_download
+    from scripts.p1_cuad_download import CUAD_DIR, REPO_ID
+    return Path(hf_hub_download(REPO_ID, source_path, repo_type="dataset", local_dir=CUAD_DIR))
+
+
 def draw_contracts(eligible, count=MIXED_DOCUMENTS):
     return eligible.sort_values("contract").sample(count, random_state=SEED)
 
@@ -168,7 +192,11 @@ def cuad_draw():
     study_titles = set(catalog.loc[catalog["source_dataset"] == "CUAD v1", "source_title"])
     paths = pdf_paths_by_title()
     excluded = set(pd.read_csv(AT4_PICKS, dtype=str)["doc_id"])
-    eligible = cuad_eligible(usable, study_titles, study_ids, excluded, {title: len(found) for title, found in paths.items()})
+    by_name = cuad_eligible(usable, study_titles, study_ids, excluded, {title: len(found) for title, found in paths.items()})
+    if len(by_name) != EXPECTED_CUAD_BY_NAME:
+        raise SystemExit(f"stopped: {len(by_name)} CUAD contracts unused by name, the spec says {EXPECTED_CUAD_BY_NAME}")
+    hash_of = {title: file_sha256(cuad_pdf(paths[title][0])) for title in by_name["contract"]}
+    eligible = without_used_hashes(by_name, hash_of, used_hashes())
     if len(eligible) != EXPECTED_CUAD_ELIGIBLE:
         raise SystemExit(f"stopped: {len(eligible)} eligible CUAD contracts, the spec says {EXPECTED_CUAD_ELIGIBLE}")
     return draw_contracts(eligible), usable, paths
@@ -208,12 +236,11 @@ def characters_per_page(pdf_path):
 
 def mixed_questions(drawn, usable, paths, mixed_dir):
     """Each drawn contract's PDF from the CUAD repo, its mixed copy and 3 questions by the agent test 4 rule."""
-    from huggingface_hub import hf_hub_download
-    from scripts.p1_cuad_download import CUAD_DIR, REPO_ID, doc_id_for
+    from scripts.p1_cuad_download import doc_id_for
     rows, documents = [], []
     for title in sorted(drawn["contract"]):
         doc_id = doc_id_for(title)
-        original = Path(hf_hub_download(REPO_ID, paths[title][0], repo_type="dataset", local_dir=CUAD_DIR))
+        original = cuad_pdf(paths[title][0])
         located = parse(original, "pdfplumber", doc_id)  # gold located in the original, before rasterising (g)
         characters = characters_per_page(original)
         replaced = pages_to_replace(len(characters))
@@ -248,9 +275,11 @@ def freeze(machine):
     outputs = [OUTPUT / name for name in (*QUESTION_FILES.values(), ALL_QUESTIONS)]
     if MANIFEST.exists() or any(path.exists() for path in outputs):
         raise SystemExit(f"stopped: already frozen ({project_path(MANIFEST)} or data/rq6 question lists exist)")
+    if (OUTPUT / "mixed").is_dir() and any((OUTPUT / "mixed").iterdir()):
+        raise SystemExit(f"stopped: {project_path(OUTPUT / 'mixed')} holds files from an earlier attempt; move them away first")
     mmlb_rows, mmlb_documents = mmlb_questions()
     mixed_rows, mixed_documents = mixed_questions(*cuad_draw(), OUTPUT / "mixed")
-    known = known_hashes() | set(pd.read_csv(AT4_PICKS, dtype=str)["sha256"])
+    known = used_hashes()
     reused = [entry["doc_id"] for entry in mmlb_documents if entry["sha256"] in known]
     reused += [entry["doc_id"] for entry in mixed_documents if entry["original_sha256"] in known]
     if reused:
