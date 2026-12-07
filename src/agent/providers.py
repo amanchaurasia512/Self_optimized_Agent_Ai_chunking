@@ -4,6 +4,7 @@ an overload waits and retries the same entry. Keys are read only here, from each
 are never printed, logged or stored, and error messages are redacted before they are raised."""
 import json
 import logging
+import os
 import re
 import time
 from datetime import datetime, timedelta, timezone
@@ -181,7 +182,59 @@ def next_reset(moment):
     return midnight.astimezone(timezone.utc)
 
 
+def secret(name):
+    """The value of an environment variable, else of a Kaggle Secret of that name; None when neither has it. Used for
+    the RQ6 Kaggle run (spec v1.2, RQ6 test (q)); the value is never printed, logged or stored."""
+    if os.environ.get(name):
+        return os.environ[name]
+    try:
+        from kaggle_secrets import UserSecretsClient
+    except ImportError:
+        return None
+    try:
+        return UserSecretsClient().get_secret(name) or None
+    except Exception:  # Kaggle raises when the secret is not attached to the notebook
+        return None
+
+
+GEMINI_KEY_PREFIX, MOST_KEYS = "GEMINI_KEY_", 20
+
+
+def gemini_key_entries(model, lookup=secret, prefix=GEMINI_KEY_PREFIX):
+    """One entry per key GEMINI_KEY_1, GEMINI_KEY_2, ... (environment or Kaggle Secrets), stopping at the first number
+    that is missing; the entry names the secret (its alias), never holds the key (spec v1.2, RQ6 test (o))."""
+    entries = []
+    for number in range(1, MOST_KEYS + 1):
+        if not lookup(f"{prefix}{number}"):
+            break
+        entries.append({"name": f"{prefix}{number}", "provider": "gemini", "model": model, "key_secret": f"{prefix}{number}"})
+    return entries
+
+
+def secrets_present(names, lookup=secret):
+    """{name: True/False}: whether each secret exists, without returning any value."""
+    return {name: bool(lookup(name)) for name in names}
+
+
+ANTHROPIC_KEY = "ANTHROPIC_API_KEY"
+
+
+def anthropic_client(lookup=secret):
+    """The Anthropic SDK client, its key from ANTHROPIC_API_KEY (environment or Kaggle Secrets) and passed explicitly,
+    so nothing else in the code reads it."""
+    import anthropic
+    key = lookup(ANTHROPIC_KEY)
+    if not key:
+        raise ProviderError(f"no {ANTHROPIC_KEY} in the environment or Kaggle Secrets")
+    return anthropic.Anthropic(api_key=key)
+
+
 def read_key(entry):
+    if "key_secret" in entry:
+        key = secret(entry["key_secret"])
+        if not key:
+            raise ProviderError(f"provider entry '{entry['name']}': secret {entry['key_secret']} not found")
+        return key
     path = entry["key_path"]
     if not path.is_file():
         raise ProviderError(f"provider entry '{entry['name']}': key file {entry['key_file']} not found")

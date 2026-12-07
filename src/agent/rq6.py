@@ -4,6 +4,7 @@ splitter) and the three top-ranked tuning chunkers, on unseen PDFs: (A) MMLongBe
 "Not answerable" questions; (B) 50 unused CUAD contracts with 30% of pages replaced by images without a text layer.
 Steps, from the repo root:
     .venv/bin/python -m src.agent.rq6 freeze                          question lists, mixed PDFs, docs/rq6_manifest.json
+    .venv/bin/python -m src.agent.rq6 check                           every frozen input against the manifest hashes
     .venv-docling/bin/python -m src.agent.rq6 index [--setup ...]     index per setup (default: all five)
     .venv-docling/bin/python -m src.agent.rq6 contexts [--setup ...]  context per question and setup, no API calls
     .venv/bin/python -m src.agent.rq6 measures                        retrieval measures, switch rate, time, peak RAM
@@ -96,12 +97,12 @@ def chunker_info(name):
             "settings": {**setup["settings"], "heading_prefix": setup["prefix"]}}
 
 
-def write_record(record, records_dir):
-    """runs/<id>.json, or <records_dir>/test_rq6_<id>.json for trials; never rewritten."""
+def write_record(record, records_dir, test_prefix="test_rq6_"):
+    """runs/<id>.json, or <records_dir>/<test_prefix><id>.json for trials; never rewritten."""
     records_dir = Path(records_dir)
     if records_dir.resolve() == manifest.RUNS_DIR.resolve():
         return manifest.write_manifest(record)
-    path = records_dir / f"test_rq6_{record['run_id']}.json"
+    path = records_dir / f"{test_prefix}{record['run_id']}.json"
     if path.exists():
         raise FileExistsError(f"run record already exists: {path}")
     records_dir.mkdir(parents=True, exist_ok=True)
@@ -439,6 +440,50 @@ def open_setup(pdf, name, cache_root, logger, run_id, embed, build=False):
             "cache_hit": bool(found)}
 
 
+def frozen_hashes(manifest_file=MANIFEST):
+    """{project path: SHA-256} of every frozen input (amendment (q)): the 126 MMLongBench PDFs, the 50 mixed PDFs and the
+    three question lists, as docs/rq6_manifest.json holds them."""
+    frozen = json.loads(Path(manifest_file).read_text(encoding="utf-8"))
+    found = {project_path(MMLB_DIR / "documents" / document["doc_id"]): document["sha256"]
+             for document in frozen["mmlongbench"]["documents"]}
+    found |= {document["pdf"]: document["sha256"] for document in frozen["mixed"]["documents"]}
+    return found | {path: entry["sha256"] for path, entry in frozen["question_lists"].items()}
+
+
+def changed_inputs(expected, root=PROJECT_ROOT):
+    """{path: problem} for each input that is missing or whose SHA-256 is not the frozen one."""
+    problems = {}
+    for path, digest in expected.items():
+        if not (root / path).is_file():
+            problems[path] = "missing"
+        elif file_sha256(root / path) != digest:
+            problems[path] = "SHA-256 differs from docs/rq6_manifest.json"
+    return problems
+
+
+def refuse_changed(pdfs):
+    """Stops before any use when a PDF or the full question list is missing, changed, or not in the frozen manifest."""
+    expected = frozen_hashes()
+    unknown = {pdf: "not in docs/rq6_manifest.json" for pdf in pdfs if pdf not in expected}
+    problems = unknown | changed_inputs({path: expected[path] for path in [*pdfs, project_path(OUTPUT / ALL_QUESTIONS)]
+                                         if path in expected})
+    if problems:
+        raise SystemExit("refused, inputs differ from the frozen manifest: "
+                         + "; ".join(f"{path}: {problem}" for path, problem in sorted(problems.items())))
+
+
+def check(machine):
+    """Every frozen input against docs/rq6_manifest.json; exits non-zero on any problem (the Kaggle notebook runs it
+    before any stage)."""
+    expected = frozen_hashes()
+    problems = changed_inputs(expected)
+    for path, problem in sorted(problems.items()):
+        print(f"{path}: {problem}")
+    print(f"checked {len(expected)} frozen inputs on {machine}: {len(expected) - len(problems)} OK, {len(problems)} not")
+    if problems:
+        raise SystemExit(1)
+
+
 def refuse_sealed(pdfs):
     sealed = sealed_pdfs(pdfs)
     if sealed:
@@ -457,6 +502,7 @@ def index_documents(names, records_dir, machine, limit=None, embed=None):
     kinds = dict(zip(questions["pdf"], questions["kind"]))
     pdfs = list(kinds)
     refuse_sealed(pdfs)
+    refuse_changed(pdfs)
     for name in names:
         logger, run_id, started = CostLogger(), session_id(records_dir), now()
         load_embedder(embed, logger)
@@ -496,6 +542,7 @@ def contexts(names, records_dir, machine, limit=None, embed=None):
     questions_path = questions_file(limit)
     questions = read_questions(questions_path)
     refuse_sealed(list(dict.fromkeys(row["pdf"] for row in questions)))
+    refuse_changed(list(dict.fromkeys(row["pdf"] for row in questions)))
     for name in names:
         output = root / name / CONTEXTS
         saved = {line["qid"] for line in read_lines(output)}
@@ -639,23 +686,24 @@ def measures(records_dir, machine, limit=None):
 
 def answers(name, records_dir, machine, limit=None):
     """Gemini answers from the saved contexts of setup 1 or 2, by test4_llm.answers (model, prompt, settings, pacing,
-    rate-limit stop and continues as in agent test 4)."""
-    from src.agent import test4_llm
+    rate-limit stop and continues as in agent test 4); keys GEMINI_KEY_1..n in turn when set (amendment (o))."""
+    from src.agent import providers, test4_llm
     if name not in ANSWER_SETUPS:
         raise SystemExit(f"answers only for {', '.join(ANSWER_SETUPS)}")
     root, records_dir = place(limit, records_dir)
+    keys = providers.gemini_key_entries(test4_llm.MODELS["gemini"]["model"])  # GEMINI_KEY_1..n, else gemini-a
     test4_llm.answers("gemini", questions_file(limit), root / name, records_dir, machine, mode="rq6_answers_gemini",
-                      test_prefix="test_rq6_")
+                      test_prefix="test_rq6_", gemini_entries=keys or None)
 
 
 # ---------- analyse ----------
 
-def answer_rows(root, questions):
-    """One row per answered question of setups 1 and 2: F1, answer contained and not found on answerable questions;
-    on "Not answerable" questions, whether the answer is "not found"."""
+def answer_rows(root, questions, file=MODELS["gemini"]["file"], setups=ANSWER_SETUPS):
+    """One row per answered question of setups 1 and 2 (or the given setups and answer file): F1, answer contained and
+    not found on answerable questions; on "Not answerable" questions, whether the answer is "not found"."""
     rows = []
-    for name in ANSWER_SETUPS:
-        for line in read_lines(root / name / MODELS["gemini"]["file"]):
+    for name in setups:
+        for line in read_lines(root / name / file):
             if "answer" not in line:
                 continue
             question = questions[line["qid"]]
@@ -743,7 +791,7 @@ def analyse(records_dir, machine, limit=None):
 
 def main():
     arg_parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    arg_parser.add_argument("step", choices=("freeze", "index", "contexts", "measures", "answers", "analyse"))
+    arg_parser.add_argument("step", choices=("freeze", "check", "index", "contexts", "measures", "answers", "analyse"))
     arg_parser.add_argument("--setup", nargs="+", choices=tuple(SETUPS), help="index, contexts: default all; answers: one")
     arg_parser.add_argument("--records-dir", default=str(manifest.RUNS_DIR))
     arg_parser.add_argument("--limit", type=int, help="trial: first N documents and questions per kind; runs/tests only")
@@ -754,6 +802,8 @@ def main():
         if args.limit:
             arg_parser.error("freeze has no trial")
         freeze(args.machine)
+    elif args.step == "check":
+        check(args.machine)
     elif args.step == "index":
         index_documents(names, args.records_dir, args.machine, args.limit)
     elif args.step == "contexts":

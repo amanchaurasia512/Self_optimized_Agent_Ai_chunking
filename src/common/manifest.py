@@ -1,6 +1,7 @@
 """Run manifest: one JSON per run in runs/, recording code version, stack, environment, inputs, outputs and costs."""
 import hashlib
 import json
+import os
 import platform
 import subprocess
 from datetime import datetime, timezone
@@ -33,6 +34,13 @@ def package_versions():
         except PackageNotFoundError:
             return None
     return {name: installed(name) for name in PACKAGES}
+
+
+def pip_freeze():
+    """{"pip_freeze": [lines]} from the file PIP_FREEZE_FILE names (set by the RQ6 Kaggle notebook, spec v1.2 RQ6 test
+    (q)); {} when it is not set, so other records keep their shape."""
+    path = os.environ.get("PIP_FREEZE_FILE")
+    return {"pip_freeze": Path(path).read_text(encoding="utf-8").splitlines()} if path and Path(path).is_file() else {}
 
 
 def file_sha256(path):
@@ -73,7 +81,7 @@ def build_manifest(run_id, spec_version, stack, inputs, outputs, costs, machine,
         "config": {"path": project_path(config_path), "sha256": file_sha256(config_path)} if config_path else None,
         "stack": stack,
         "environment": {"machine": machine, "host": platform.node(), "python": platform.python_version(), "os": platform.platform(),
-                        "packages": package_versions()},
+                        "packages": package_versions(), **pip_freeze()},
         "inputs": [{"path": project_path(path), "sha256": file_sha256(path)} for path in inputs],
         "outputs": [project_path(path) for path in outputs],
         "output_sha256": output_hashes(outputs),

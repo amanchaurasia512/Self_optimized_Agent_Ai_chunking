@@ -179,20 +179,29 @@ def contexts(questions_file, output_dir, cache_root, records_dir, machine, limit
 # ---------- step B: answers ----------
 
 class GeminiCaller:
-    """gemini-a only, paced one start every INTERVAL seconds; thinking off, or the lowest level if off is refused."""
+    """gemini-a only (default), or the given entries in turn (spec v1.2, RQ6 test (o)): a daily limit moves to the next
+    entry, and the last one's daily limit stops the session as before. Paced one start every INTERVAL seconds; thinking
+    off, or the lowest level if off is refused. Each reply names the entry that gave it (an alias, never the key)."""
 
-    def __init__(self, spec, sleep, clock):
-        self.entry = providers.named_entry(spec["entry"])
-        if self.entry["model"] != spec["model"] or self.entry["provider"] != "gemini":
-            raise SystemExit(f"entry {spec['entry']} is {self.entry['provider']}/{self.entry['model']}, not gemini/{spec['model']}")
+    def __init__(self, spec, sleep, clock, entries=None):
+        self.entries = list(entries) if entries else [providers.named_entry(spec["entry"])]
+        for entry in self.entries:
+            if entry["model"] != spec["model"] or entry["provider"] != "gemini":
+                raise SystemExit(f"entry {entry['name']} is {entry['provider']}/{entry['model']}, not gemini/{spec['model']}")
+        self.position, self.switches = 0, []
         self.choices, self.sleep, self.clock, self.last_start = list(spec["thinking"]), sleep, clock, None
         self.fallback_reason, self.accepted = None, False
+
+    @property
+    def entry(self):
+        return self.entries[self.position]
 
     def settings(self):
         return {"max_output_tokens": MAX_OUTPUT_TOKENS, "thinking_config": self.choices[0]}
 
     def info(self):
-        return {"entry": self.entry["name"], "provider": "gemini", "model": self.entry["model"], "temperature": 0,
+        return {"entry": self.entry["name"], "entries": [entry["name"] for entry in self.entries],
+                "switches": self.switches, "provider": "gemini", "model": self.entry["model"], "temperature": 0,
                 "max_output_tokens": MAX_OUTPUT_TOKENS, "thinking_sent": self.choices[0],
                 "thinking_fallback_reason": self.fallback_reason, "paced_seconds": round(INTERVAL, 3)}
 
@@ -202,6 +211,12 @@ class GeminiCaller:
         self.last_start = self.clock()
         try:
             reply = providers.ask_entry(self.entry, prompt, self.settings())
+        except providers.RateLimit as limit:
+            if limit.kind != "daily" or self.position + 1 == len(self.entries):
+                raise
+            self.switches.append({"from": self.entry["name"], "to": self.entries[self.position + 1]["name"], "at": now()})
+            self.position += 1
+            return self(prompt)
         except providers.ProviderError as error:
             # Gemini's 400 does not name the field; before any call is accepted it is taken as the thinking setting
             # being refused (the other fields are those aq_run and providers already send), and the next one is tried.
@@ -210,7 +225,7 @@ class GeminiCaller:
             self.fallback_reason = f"{self.choices.pop(0)} refused: {str(error)[-160:]}"
             return self(prompt)
         self.accepted = True
-        return reply
+        return {**reply, "entry": self.entry["name"]}
 
 
 class QwenCaller:
@@ -246,8 +261,9 @@ def answer_with_retries(caller, prompt, sleep):
 
 
 def answers(model_key, questions_file, output_dir, records_dir, machine, limit=None, sleep=time.sleep,
-            clock=time.monotonic, mode=None, test_prefix="test_at4llm_"):
-    """mode names the step in the run records (default test4_answers_<model>; src.agent.rq6 passes its own)."""
+            clock=time.monotonic, mode=None, test_prefix="test_at4llm_", gemini_entries=None):
+    """mode names the step in the run records (default test4_answers_<model>; src.agent.rq6 passes its own);
+    gemini_entries: the Gemini keys to use in turn (default: entry gemini-a only)."""
     spec, mode = MODELS[model_key], mode or f"test4_answers_{model_key}"
     questions = read_questions(questions_file)
     context_lines = {line["qid"]: line for line in read_lines(Path(output_dir) / CONTEXTS)}
@@ -260,7 +276,7 @@ def answers(model_key, questions_file, output_dir, records_dir, machine, limit=N
     todo = [line for line in answerable if line["qid"] not in saved][:limit]
     run_id, started = session_id(records_dir), now()
     continues = previous_session(records_dir, mode, output)
-    caller = GeminiCaller(spec, sleep, clock) if model_key == "gemini" else QwenCaller(spec)
+    caller = GeminiCaller(spec, sleep, clock, gemini_entries) if model_key == "gemini" else QwenCaller(spec)
     done, failures, stopped = [], [], None
     with output.open("a", encoding="utf-8") as handle:
         for line in todo:
