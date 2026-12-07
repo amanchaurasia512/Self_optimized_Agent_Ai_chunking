@@ -1,5 +1,6 @@
 # paper-v1.4 lock (2026-12-07): SHA-256 of the inputs added after paper-v1.3 (agent test 4 runs 1 and 2, current split.csv, score files not yet locked).
 # Inputs locked at paper-v1.2 and paper-v1.3 stay in docs/paper_checksums.txt and docs/paper_checksums_v1.3.txt (unchanged).
+# Also includes the run records (runs/*.json) of agent test 4 runs 1 and 2 and of P4-H2-20261124-4.
 82d73145e70b568082c234dce5c0cdf83d10d434e8cf65dbc8b627a3cb72aa9e  pdfs/split.csv
 635d640ca0b2b3a510b0b8abdd2a0dceacfff1f109fc6f559fce7196338bdae4  data/agent_test4/contexts.jsonl
 fc7e4168f3e6fe06dbae0f954ec229ebb6f5b9540e3a8d31eb9a08222d47a327  data/agent_test4/answers_gemini-3.5-flash-lite.jsonl
@@ -19,3 +20,12 @@ b9d61b4e23d28c071c8639ed5fc85b557c3cd53c16bebee47ffb9177a761b349  data/results/r
 8777379546507ee78c65ddce9b0a29aa3d75f5f544b9171471d8b60399e8c041  data/results/p3/P3-H2-20261124-2.csv.gz
 393d01cd63aab5e812b543d33206e88f43ff0b92e11465de25a240e5c004802c  data/results/p3/P3-H2-20261124-3.csv.gz
 d4af821988e0c50221336c17627702d89a99ca1b12b28585c7d8247f2ac21538  data/results/h2/P4-H2-20261124-4_side.csv
+e34337de8553fffb76248e8e900ae09037d1323f6cb1bf3ea0b29d83bb9f1be2  runs/A-AT4-KN01-20261120-1.json
+3b5e0b58bd451aec13186f599063e8dd3350d720c2ab49d885531fc29e9664ce  runs/A-LOCAL-20261123-1.json
+e271df6ddea8ebaf562110247a1bbaa4f8fbb9050f421213e497ee21c0b9ca4e  runs/A-LOCAL-20261123-2.json
+e229c731bfefaeca49e5b6888f96ab13235c6a9c32e384141ae644ec384a8347  runs/A-LOCAL-20261123-3.json
+bec3cf7cf8b47e4866633b13e49305b1e3ac68482c57d4cb3028f91e0e97da10  runs/A-LOCAL-20261127-1.json
+0730713cdb765942789d44b2739c5923f101ff17343714cc7beed0068a54f77b  runs/A-LOCAL-20261127-2.json
+939b9a367c9f71e6104a9bd85ea60d57f1528610f2f650fdff849daffb9b8db3  runs/A-LOCAL-20261127-3.json
+8947715552606f1a2b3551668c35f4c7c9d327a9e675f6a6bdc575dcd2739120  runs/A-LOCAL-20261207-1.json
+ca98e7937724d5cfc247143045cd111cf5434942032104081efe7ffdc5542488  runs/P4-H2-20261124-4.json
