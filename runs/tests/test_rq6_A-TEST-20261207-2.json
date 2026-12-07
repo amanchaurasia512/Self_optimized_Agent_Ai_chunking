@@ -1,0 +1,295 @@
+{
+  "run_id": "A-TEST-20261207-2",
+  "created_at": "2026-12-07T08:57:09+00:00",
+  "code": {
+    "commit": "b50362303e096694833dc5266e9d7ea3d1208376",
+    "uncommitted_changes": false
+  },
+  "spec_version": "spec_v1.2-rq6",
+  "config": null,
+  "stack": {
+    "agent_mode": "rq6_index",
+    "setup": "baseline",
+    "chunker": {
+      "name": "langchain_default",
+      "version": "1.0+langchain-text-splitters-1.1.3",
+      "settings": {
+        "heading_prefix": false
+      }
+    },
+    "setting": "langchain_default_noprefix",
+    "scan_check": false,
+    "embedder": {
+      "name": "BAAI/bge-m3",
+      "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+      "dimension": 1024,
+      "max_length": 8192,
+      "dtype": "float32",
+      "normalized": true
+    },
+    "root": "data/rq6/trial",
+    "cache_root": "data/rq6/trial/cache",
+    "started_at": "2026-12-07T08:55:39+00:00",
+    "ended_at": "2026-12-07T08:57:09+00:00",
+    "documents": [
+      {
+        "pdf": "data/external/mmlongbench_doc/documents/05-03-18-political-release.pdf",
+        "kind": "mmlb",
+        "pdf_sha256": "a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49",
+        "parser": "pdfplumber",
+        "parser_reason": "baseline: pdfplumber only, no scan check",
+        "pages": null,
+        "pages_without_text": [],
+        "cache_hit": false,
+        "chunks": 8,
+        "folder": "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/pdfplumber_langchain_default_noprefix"
+      },
+      {
+        "pdf": "data/rq6/mixed/cuad_alamogordofinancialcorp_12_16_1999_ex_1_agency_agreement.pdf",
+        "kind": "mixed",
+        "pdf_sha256": "c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283",
+        "parser": "pdfplumber",
+        "parser_reason": "baseline: pdfplumber only, no scan check",
+        "pages": null,
+        "pages_without_text": [],
+        "cache_hit": false,
+        "chunks": 31,
+        "folder": "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix"
+      }
+    ],
+    "failures": []
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": "2.143.0",
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/rq6/trial/questions_limit2.csv",
+      "sha256": "864bd3334e61b86c90af8ff5eedd3f000ad37e041fca37b821488378983c6d70"
+    }
+  ],
+  "outputs": [
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/extraction_pdfplumber.json",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/pdfplumber_langchain_default_noprefix/chunks.json",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/pdfplumber_langchain_default_noprefix/chunks.keys.json",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/pdfplumber_langchain_default_noprefix/chunks.npy",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/pdfplumber_langchain_default_noprefix/embedder.json",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/pdfplumber_langchain_default_noprefix/extraction.json",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/pdfplumber_langchain_default_noprefix/index.json",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/scan.json",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/extraction_docling.json",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/extraction_pdfplumber.json",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/chunks.json",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/chunks.keys.json",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/chunks.npy",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/embedder.json",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/extraction.json",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/index.json",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/scan.json"
+  ],
+  "output_sha256": {
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/extraction_pdfplumber.json": "95e5a0228c4a3f24cf17e972d2f5c1a33022ca9f62ab8e0eb85b86251a3be210",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/pdfplumber_langchain_default_noprefix/chunks.json": "1cfb71608db0419667e3c8303e91fa7f3887d307c3c36c8e61209645c800372c",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/pdfplumber_langchain_default_noprefix/chunks.keys.json": "212892317c2b49d78bc125a2466fe26c2cbbea567d419f54002888a197357f45",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/pdfplumber_langchain_default_noprefix/chunks.npy": "ae6a252d4f4fddd1398a00bcf830391ea1431c5e42003f1b6d714bc812b0c6ea",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/pdfplumber_langchain_default_noprefix/embedder.json": "dd0cb0445fad6074feb3681cf9735ea6801ac3b02f7609c95f51d06ea93bd180",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/pdfplumber_langchain_default_noprefix/extraction.json": "95e5a0228c4a3f24cf17e972d2f5c1a33022ca9f62ab8e0eb85b86251a3be210",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/pdfplumber_langchain_default_noprefix/index.json": "8ef3d549c80ee0fe1afb16402e6c62e623ebf4312d646894b9ca13415395e755",
+    "data/rq6/trial/cache/a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49/scan.json": "75f97b2792fccc690ed8713fb5a10890ecc497df027300778afdeaadfcc465c5",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/extraction_docling.json": "669f737dc9ed97bc7bced5381073ca3fe00d3d1b971bd23fe385d8916eaa0934",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/extraction_pdfplumber.json": "9d7781ad961c71b7e70d61fc480af426d810240f7f154dcd0f7bd5b5c222cd1a",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/chunks.json": "0ff364239e11c4d0c6d1c1d7186db00c1b136667bfad8d617eb8147eeb764e72",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/chunks.keys.json": "fac27ef5db2a2c2405232342f9f95f71575d2f1cc2f15c1bc02b819d5be363f4",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/chunks.npy": "38c685b6ef5bb9120a4b02cce3ec551581fbab89d3c5ec8e526e3ae676f4f5a5",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/embedder.json": "dd0cb0445fad6074feb3681cf9735ea6801ac3b02f7609c95f51d06ea93bd180",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/extraction.json": "9d7781ad961c71b7e70d61fc480af426d810240f7f154dcd0f7bd5b5c222cd1a",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/pdfplumber_langchain_default_noprefix/index.json": "8ef3d549c80ee0fe1afb16402e6c62e623ebf4312d646894b9ca13415395e755",
+    "data/rq6/trial/cache/c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283/scan.json": "6f3dd8cf1c60474599671a03be64da06edc01062f9c8b01f226f38d099d0d421"
+  },
+  "costs": {
+    "stages": [
+      {
+        "stage": "load_embedder",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.0,
+        "peak_ram_mb": 4853.7,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      },
+      {
+        "stage": "load_index",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.0,
+        "peak_ram_mb": 4853.7,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/external/mmlongbench_doc/documents/05-03-18-political-release.pdf",
+        "kind": "mmlb"
+      },
+      {
+        "stage": "parse",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "parser": "pdfplumber",
+        "cached": true,
+        "wall_seconds": 0.001,
+        "peak_ram_mb": 4853.7,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/external/mmlongbench_doc/documents/05-03-18-political-release.pdf",
+        "kind": "mmlb"
+      },
+      {
+        "stage": "chunk",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 8,
+        "wall_seconds": 0.064,
+        "peak_ram_mb": 4854.8,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/external/mmlongbench_doc/documents/05-03-18-political-release.pdf",
+        "kind": "mmlb"
+      },
+      {
+        "stage": "embed",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 8,
+        "wall_seconds": 24.479,
+        "peak_ram_mb": 5358.4,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/external/mmlongbench_doc/documents/05-03-18-political-release.pdf",
+        "kind": "mmlb"
+      },
+      {
+        "stage": "load_vectors",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.001,
+        "peak_ram_mb": 4858.7,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/external/mmlongbench_doc/documents/05-03-18-political-release.pdf",
+        "kind": "mmlb"
+      },
+      {
+        "stage": "load_index",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.0,
+        "peak_ram_mb": 4858.7,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/rq6/mixed/cuad_alamogordofinancialcorp_12_16_1999_ex_1_agency_agreement.pdf",
+        "kind": "mixed"
+      },
+      {
+        "stage": "parse",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "parser": "pdfplumber",
+        "cached": false,
+        "wall_seconds": 2.132,
+        "peak_ram_mb": 4876.1,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/rq6/mixed/cuad_alamogordofinancialcorp_12_16_1999_ex_1_agency_agreement.pdf",
+        "kind": "mixed"
+      },
+      {
+        "stage": "chunk",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 31,
+        "wall_seconds": 0.107,
+        "peak_ram_mb": 4869.7,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/rq6/mixed/cuad_alamogordofinancialcorp_12_16_1999_ex_1_agency_agreement.pdf",
+        "kind": "mixed"
+      },
+      {
+        "stage": "embed",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 31,
+        "wall_seconds": 63.086,
+        "peak_ram_mb": 5553.8,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/rq6/mixed/cuad_alamogordofinancialcorp_12_16_1999_ex_1_agency_agreement.pdf",
+        "kind": "mixed"
+      },
+      {
+        "stage": "load_vectors",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.007,
+        "peak_ram_mb": 4869.6,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "pdf": "data/rq6/mixed/cuad_alamogordofinancialcorp_12_16_1999_ex_1_agency_agreement.pdf",
+        "kind": "mixed"
+      }
+    ],
+    "totals": {
+      "wall_seconds": 89.877,
+      "llm_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "paid_credits": 0.0,
+      "peak_ram_mb": 5553.8,
+      "gpu_peak_mb": 0.0
+    }
+  }
+}
