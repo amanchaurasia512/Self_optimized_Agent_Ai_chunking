@@ -1,0 +1,90 @@
+{
+  "run_id": "A-TEST-20261207-61",
+  "created_at": "2026-12-07T17:40:24+00:00",
+  "code": {
+    "commit": "1f6562258a924f2a76f6cf4f6f29ef52709f67d9",
+    "uncommitted_changes": false
+  },
+  "spec_version": "spec_v1.2-rq6-amendment-p-u",
+  "config": null,
+  "stack": {
+    "agent_mode": "haiku_results",
+    "batch": "first",
+    "batch_id": "msgbatch_014eRaR9NCUe5fefmogCfPih",
+    "request_counts": {
+      "succeeded": 28,
+      "errored": 0,
+      "canceled": 0,
+      "expired": 0
+    },
+    "errored_custom_ids": [],
+    "errored_reasons": {},
+    "saved_lines": 28,
+    "next": null
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/haiku/trial2/requests_first.jsonl",
+      "sha256": "8065bbc7f17a91821864305d4ccbec220dbd56bb663d3c87ceaaf5b07625662d"
+    }
+  ],
+  "outputs": [
+    "data/haiku/trial2/rq6/tool/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/rq6/baseline/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/rq6/top_method1_tree/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/rq6/top_recursive/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/rq6/top_fixed_token/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/rq4/method1_tree_T256_noprefix/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/rq4/method1_tree_T384_noprefix/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/rq4/langchain_recursive_size256_overlap0_noprefix/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/rq4/langchain_recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/rq4/recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/rq4/fixed_token_size1024_overlap0_noprefix/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/rq4/langchain_default_noprefix/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/at4/run1/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/at4/run2/answers_claude-haiku-5-5.jsonl",
+    "data/haiku/trial2/batches.json"
+  ],
+  "output_sha256": {
+    "data/haiku/trial2/rq6/tool/answers_claude-haiku-5-5.jsonl": "947a9df57a947da61947089406f3e346bdc3201885282960552705d56b616caa",
+    "data/haiku/trial2/rq6/baseline/answers_claude-haiku-5-5.jsonl": "ca5e5ecd1f34178950b579a6e724e344155e160fc8f41c7725ecb70b471ed50c",
+    "data/haiku/trial2/rq6/top_method1_tree/answers_claude-haiku-5-5.jsonl": "061760534560d6aade7e38533e68d5375890af4aae75fb62380bee53cd464fec",
+    "data/haiku/trial2/rq6/top_recursive/answers_claude-haiku-5-5.jsonl": "7de968b6b656ed42c682fd8c9d374ce6de81f3d0f805fd3479a16d04b0700008",
+    "data/haiku/trial2/rq6/top_fixed_token/answers_claude-haiku-5-5.jsonl": "7e7682e4347c8b39465b63ad35462dfac9abbfc685242af06c0c969337493d66",
+    "data/haiku/trial2/rq4/method1_tree_T256_noprefix/answers_claude-haiku-5-5.jsonl": "a03ece524b240e70f723f77e0301063a97c3c385d21e6664197908ab4cfa35ae",
+    "data/haiku/trial2/rq4/method1_tree_T384_noprefix/answers_claude-haiku-5-5.jsonl": "1b53579db1ce11578fd4e4df7a069cfd6bcbcbd3bb4b00a56efbccf8bd325967",
+    "data/haiku/trial2/rq4/langchain_recursive_size256_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": "3918ceee7da41967f14b976b5867d3ae11ff00fd58e1ca1df6ef37c07606bcae",
+    "data/haiku/trial2/rq4/langchain_recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": "e86fe9b47a5ad8a8ab7a1ca9a10106a90cc38133c459e30941a772028e18d16b",
+    "data/haiku/trial2/rq4/recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": "b0ca694db280d171516975be91a01b01dc4619e30c69188d454918d71a6c8258",
+    "data/haiku/trial2/rq4/fixed_token_size1024_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": "5aa8ed71777f54e8c1d41caae2f04b4b081fdd4bbacab3c9c41baef884f7f162",
+    "data/haiku/trial2/rq4/langchain_default_noprefix/answers_claude-haiku-5-5.jsonl": "e2e8343822b9cc4a84eb86ac2b450883816502ae7311528f0e50156308c0ba2b",
+    "data/haiku/trial2/at4/run1/answers_claude-haiku-5-5.jsonl": "1b75c4da25001b5d1a72e6e5f5c07f506d6f49fc369f8da3694a516aa4829076",
+    "data/haiku/trial2/at4/run2/answers_claude-haiku-5-5.jsonl": "8b38539f6849088c6b3f6b0a0313e410dd00c46c811f327855db65eca1f4b2e7",
+    "data/haiku/trial2/batches.json": "ec11045b658c34a31357d6ca21fccaf9f582abbe99a0eb1b3ba4ea55f29d742c"
+  },
+  "costs": {
+    "input_tokens": 54998,
+    "output_tokens": 4594,
+    "usd": 0.0039,
+    "prices_per_million_usd": {
+      "input": 0.05,
+      "output": 0.25
+    }
+  }
+}

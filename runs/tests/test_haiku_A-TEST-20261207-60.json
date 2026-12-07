@@ -1,0 +1,136 @@
+{
+  "run_id": "A-TEST-20261207-60",
+  "created_at": "2026-12-07T17:36:03+00:00",
+  "code": {
+    "commit": "1f6562258a924f2a76f6cf4f6f29ef52709f67d9",
+    "uncommitted_changes": false
+  },
+  "spec_version": "spec_v1.2-rq6-amendment-p-u",
+  "config": null,
+  "stack": {
+    "agent_mode": "haiku_submit",
+    "batch": "first",
+    "batch_id": "msgbatch_014eRaR9NCUe5fefmogCfPih",
+    "params": {
+      "model": "claude-haiku-5-5",
+      "max_tokens": 1024,
+      "thinking": {
+        "type": "disabled"
+      },
+      "output_config": {
+        "effort": "low"
+      }
+    },
+    "answer_prompt": "Answer the question using only the context below, which comes from one document. If the context does not contain the answer, reply exactly: not found\n\nContext:\n{context}\n\nQuestion: {question}\nAnswer (briefly):",
+    "requests": 28,
+    "requests_per_part": {
+      "at4/run1": 2,
+      "at4/run2": 2,
+      "rq4/fixed_token_size1024_overlap0_noprefix": 2,
+      "rq4/langchain_default_noprefix": 2,
+      "rq4/langchain_recursive_size256_overlap0_noprefix": 2,
+      "rq4/langchain_recursive_size512_overlap0_noprefix": 2,
+      "rq4/method1_tree_T256_noprefix": 2,
+      "rq4/method1_tree_T384_noprefix": 2,
+      "rq4/recursive_size512_overlap0_noprefix": 2,
+      "rq6/baseline": 2,
+      "rq6/tool": 2,
+      "rq6/top_fixed_token": 2,
+      "rq6/top_method1_tree": 2,
+      "rq6/top_recursive": 2
+    },
+    "contexts_sha256": {
+      "data/rq6/trial3/tool/contexts.jsonl": "b4aa045ac74e8ce764c90231ff6d9c2a5b879cbb506692132db38b598c63c7f4",
+      "data/rq6/trial3/baseline/contexts.jsonl": "306383b60c8e8284469f1594b24a8cae59a353ceb72053398792342bfe5aa5be",
+      "data/rq6/trial3/top_method1_tree/contexts.jsonl": "85cb0abe039a49464dc30dc57c09a17e328c7ba6ba179a6d1a2bba772a47476a",
+      "data/rq6/trial3/top_recursive/contexts.jsonl": "9555fa6eb48b70216cc484f1d35b5446c82e59ca28b2b4ccbde75eda3c713920",
+      "data/rq6/trial3/top_fixed_token/contexts.jsonl": "05dc6b2080ab44b6de1e2d95fa30247b202eca6d4575dd15296b3dbc2d839b72",
+      "data/haiku/rq4_contexts.jsonl": "a2ce229e2b481ad64bd9c2d6becb587a63f068c4c488d73f2dc94cbf45797d24",
+      "data/agent_test4/contexts.jsonl": "635d640ca0b2b3a510b0b8abdd2a0dceacfff1f109fc6f559fce7196338bdae4",
+      "data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/contexts.jsonl": "0bf0fd1bdf0e899771e7419eadc5060da77d38e41e90b0da0603e64c7fb9d3cc"
+    }
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/rq6/trial3/tool/contexts.jsonl",
+      "sha256": "b4aa045ac74e8ce764c90231ff6d9c2a5b879cbb506692132db38b598c63c7f4"
+    },
+    {
+      "path": "data/rq6/trial3/baseline/contexts.jsonl",
+      "sha256": "306383b60c8e8284469f1594b24a8cae59a353ceb72053398792342bfe5aa5be"
+    },
+    {
+      "path": "data/rq6/trial3/top_method1_tree/contexts.jsonl",
+      "sha256": "85cb0abe039a49464dc30dc57c09a17e328c7ba6ba179a6d1a2bba772a47476a"
+    },
+    {
+      "path": "data/rq6/trial3/top_recursive/contexts.jsonl",
+      "sha256": "9555fa6eb48b70216cc484f1d35b5446c82e59ca28b2b4ccbde75eda3c713920"
+    },
+    {
+      "path": "data/rq6/trial3/top_fixed_token/contexts.jsonl",
+      "sha256": "05dc6b2080ab44b6de1e2d95fa30247b202eca6d4575dd15296b3dbc2d839b72"
+    },
+    {
+      "path": "data/haiku/rq4_contexts.jsonl",
+      "sha256": "a2ce229e2b481ad64bd9c2d6becb587a63f068c4c488d73f2dc94cbf45797d24"
+    },
+    {
+      "path": "data/haiku/rq4_contexts.jsonl",
+      "sha256": "a2ce229e2b481ad64bd9c2d6becb587a63f068c4c488d73f2dc94cbf45797d24"
+    },
+    {
+      "path": "data/haiku/rq4_contexts.jsonl",
+      "sha256": "a2ce229e2b481ad64bd9c2d6becb587a63f068c4c488d73f2dc94cbf45797d24"
+    },
+    {
+      "path": "data/haiku/rq4_contexts.jsonl",
+      "sha256": "a2ce229e2b481ad64bd9c2d6becb587a63f068c4c488d73f2dc94cbf45797d24"
+    },
+    {
+      "path": "data/haiku/rq4_contexts.jsonl",
+      "sha256": "a2ce229e2b481ad64bd9c2d6becb587a63f068c4c488d73f2dc94cbf45797d24"
+    },
+    {
+      "path": "data/haiku/rq4_contexts.jsonl",
+      "sha256": "a2ce229e2b481ad64bd9c2d6becb587a63f068c4c488d73f2dc94cbf45797d24"
+    },
+    {
+      "path": "data/haiku/rq4_contexts.jsonl",
+      "sha256": "a2ce229e2b481ad64bd9c2d6becb587a63f068c4c488d73f2dc94cbf45797d24"
+    },
+    {
+      "path": "data/agent_test4/contexts.jsonl",
+      "sha256": "635d640ca0b2b3a510b0b8abdd2a0dceacfff1f109fc6f559fce7196338bdae4"
+    },
+    {
+      "path": "data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/contexts.jsonl",
+      "sha256": "0bf0fd1bdf0e899771e7419eadc5060da77d38e41e90b0da0603e64c7fb9d3cc"
+    }
+  ],
+  "outputs": [
+    "data/haiku/trial2/requests_first.jsonl",
+    "data/haiku/trial2/batches.json"
+  ],
+  "output_sha256": {
+    "data/haiku/trial2/requests_first.jsonl": "8065bbc7f17a91821864305d4ccbec220dbd56bb663d3c87ceaaf5b07625662d",
+    "data/haiku/trial2/batches.json": "147447f7417e069869014e8f5f4415bd819ef4727e2b3da388dfa1a064519295"
+  },
+  "costs": {}
+}
