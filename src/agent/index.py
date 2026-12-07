@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from scripts.p3_score import load_chunks
-from src.chunk.base import TOKENIZER
+from src.chunk.base import TOKENIZER, pages_of
 from src.common.manifest import file_sha256
 from src.common.paths import AGENT_CACHE
 from src.eval.embed import EMBEDDER, load_cache, save_part, text_key
@@ -103,9 +103,16 @@ def chunk_vectors(folder, chunks):
     return vectors[[cached[text_key(chunk["index_text"])] for chunk in chunks]]
 
 
-def retrieve(question, question_vector, chunks, vectors, text, budget):
-    """(context, tokens read, chunk indexes read in reading order), as scripts/aq_run.contexts: hybrid ranking of BM25
-    and dense, read within the budget, read parts joined by blank lines."""
+def read_spans(taken, pages):
+    """Each read part as {start, end, pages}: the pages of the extraction it overlaps, so a partly read last chunk
+    counts only the pages of the part read (spec v1.2, RQ6 clarification (f))."""
+    return [{"start": start, "end": end, "pages": pages_of((start, end), pages)} for position, start, end in taken]
+
+
+def retrieve(question, question_vector, chunks, vectors, text, budget, pages=()):
+    """(context, tokens read, chunk indexes read in reading order, read spans), as scripts/aq_run.contexts: hybrid
+    ranking of BM25 and dense, read within the budget, read parts joined by blank lines. pages is the extraction's
+    page list; without it the read spans carry no pages."""
     if budget not in BUDGETS:
         raise ValueError(f"budget must be one of {BUDGETS}, not {budget}")
     order = hybrid_ranking(BM25([chunk["index_text"] for chunk in chunks]).ranking(question),
@@ -113,4 +120,4 @@ def retrieve(question, question_vector, chunks, vectors, text, budget):
     taken, used = read_ranking(order, chunks, text, budget)
     read = list(dict.fromkeys(next(index for index in order if chunks[index]["start"] <= start < chunks[index]["end"])
                               for position, start, end in taken))
-    return "\n\n".join(text[start:end] for position, start, end in taken), used, read
+    return "\n\n".join(text[start:end] for position, start, end in taken), used, read, read_spans(taken, pages)

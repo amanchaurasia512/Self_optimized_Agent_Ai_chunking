@@ -1,0 +1,702 @@
+"""RQ6 test, agent run 3 (spec v1.2 notes "RQ6 test, agent run 3" and "Clarification before any code", 7 Dec 2026).
+The tool (fast mode, LangChain recursive 256) against a library-defaults baseline (pdfplumber only, LangChain's default
+splitter) and the three top-ranked tuning chunkers, on unseen PDFs: (A) MMLongBench-Doc, plain-text/table and
+"Not answerable" questions; (B) 50 unused CUAD contracts with 30% of pages replaced by images without a text layer.
+Steps, from the repo root:
+    .venv/bin/python -m src.agent.rq6 freeze                          question lists, mixed PDFs, docs/rq6_manifest.json
+    .venv-docling/bin/python -m src.agent.rq6 index [--setup ...]     index per setup (default: all five)
+    .venv-docling/bin/python -m src.agent.rq6 contexts [--setup ...]  context per question and setup, no API calls
+    .venv/bin/python -m src.agent.rq6 measures                        retrieval measures, switch rate, time, peak RAM
+    .venv/bin/python -m src.agent.rq6 answers --setup tool|baseline   Gemini answers (test4_llm; continues)
+    .venv/bin/python -m src.agent.rq6 analyse                         tool minus baseline, bootstrap, Holm
+--limit N (every step but freeze): a trial on the first N documents and N questions of each kind, written to
+data/rq6/trial/ with run records in runs/tests/ only. Prints ids and counts only."""
+import argparse
+import ast
+import io
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from scripts.aq_run import contained, token_f1
+from scripts.p4_analyse import resampled_means
+from scripts.rq5_parser_compare import holm
+from src.agent.batch import sealed_pdfs, tag
+from src.agent.pipeline import (CHUNKER_NAME, CHUNKER_SETTINGS, HEADING_PREFIX, choose_parser, parse, scan,
+                                setting_name)
+from src.agent.test4 import PICKS as AT4_PICKS, digital_questions, known_hashes
+from src.agent.test4_llm import (CONTEXTS, MODELS, append_line, document_mean, now, previous_session, read_lines,
+                                 read_questions, session_id)
+from src.agent.unseen_scanned import MIN_QUESTIONS, SEED
+from src.common import manifest
+from src.common.manifest import PROJECT_ROOT, file_sha256, project_path
+from src.common.paths import DATA
+from src.eval.stats import LEVEL, RESAMPLES
+
+SPEC = "spec_v1.2-rq6"
+BUDGET = 1250
+OUTPUT = DATA / "rq6"
+TRIAL = OUTPUT / "trial"
+MANIFEST = PROJECT_ROOT / "docs" / "rq6_manifest.json"
+QUESTION_FILES = {"mmlb": "mmlb_questions.csv", "mixed": "mixed_questions.csv"}
+ALL_QUESTIONS = "questions.csv"
+
+# (A) MMLongBench-Doc, as downloaded on 27 Nov (revision pinned); PDFs referred to by dataset ID, not redistributed.
+MMLB_REPO, MMLB_REVISION = "yubo2333/MMLongBench-Doc", "2ff6aa9237fc777b6627dc57a486e9225ac5fb86"
+MMLB_DIR = DATA / "external" / "mmlongbench_doc"
+MMLB_PARQUET = MMLB_DIR / "data" / "train-00000-of-00001.parquet"
+OVERLAP = ("2021-Apple-Catalog.pdf", "AMAZON_2017_10K.pdf", "e79deb02a0c0e87511080836c5d4347b.pdf", "mi_phone.pdf",
+           "nova_y70.pdf")
+FAILED_DOWNLOADS = ("mi_phone.pdf", "dr-vorapptchapter1emissionsources-121120210508-phpapp02_95.pdf")
+TEXT_SOURCES = {"Pure-text (Plain-text)", "Table"}  # clarification (a): layout excluded
+NOT_ANSWERABLE = "Not answerable"
+EXPECTED_MMLB = (126, 518)  # documents, questions (clarification (e))
+
+# (B) mixed PDFs from unused CUAD contracts (clarification (c)).
+EXPECTED_CUAD_ELIGIBLE, MIXED_DOCUMENTS = 434, 50
+IMAGE_PERCENT, IMAGE_DPI = 30, 200
+
+# Setups (RQ6 note, Setups; setup 3 list from clarification (d)). scan: the fast-mode scan check and parser switch.
+SETUPS = {
+    "tool": {"chunker": CHUNKER_NAME, "settings": CHUNKER_SETTINGS, "prefix": HEADING_PREFIX, "scan": True},
+    "baseline": {"chunker": "langchain_default", "settings": {}, "prefix": False, "scan": False},
+    "top_method1_tree": {"chunker": "method1_tree", "settings": {"T": 256}, "prefix": False, "scan": True},
+    "top_recursive": {"chunker": "recursive", "settings": {"size": 256, "overlap": 64}, "prefix": False, "scan": True},
+    "top_fixed_token": {"chunker": "fixed_token", "settings": {"size": 256, "overlap": 0}, "prefix": False, "scan": True},
+}
+ANSWER_SETUPS = ("tool", "baseline")
+COMPARISONS = (("mmlb", "evidence_page_hit"), ("mmlb", "word_for_word"), ("mixed", "gold_contained"),
+               ("mmlb", "f1"), ("mmlb", "answer_contained"), ("mmlb", "not_found"), ("mmlb", "unanswerable_not_found"),
+               ("mixed", "f1"), ("mixed", "answer_contained"), ("mixed", "not_found"))
+
+
+def setting_of(name):
+    setup = SETUPS[name]
+    return setting_name(setup["chunker"], setup["settings"], setup["prefix"])
+
+
+def chunker_info(name):
+    from src.chunk.chunkers import CHUNKERS
+    setup = SETUPS[name]
+    return {"name": setup["chunker"], "version": CHUNKERS[setup["chunker"]]["version"],
+            "settings": {**setup["settings"], "heading_prefix": setup["prefix"]}}
+
+
+def write_record(record, records_dir):
+    """runs/<id>.json, or <records_dir>/test_rq6_<id>.json for trials; never rewritten."""
+    records_dir = Path(records_dir)
+    if records_dir.resolve() == manifest.RUNS_DIR.resolve():
+        return manifest.write_manifest(record)
+    path = records_dir / f"test_rq6_{record['run_id']}.json"
+    if path.exists():
+        raise FileExistsError(f"run record already exists: {path}")
+    records_dir.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=2), encoding="utf-8")
+    return path
+
+
+# ---------- freeze: (A) MMLongBench-Doc ----------
+
+def mmlb_table(parquet=MMLB_PARQUET):
+    frame = pd.read_parquet(parquet)
+    return frame.assign(domain=frame["doc_type"].str.split(" / ").str[0],
+                        sources=frame["evidence_sources"].map(ast.literal_eval),
+                        pages=frame["evidence_pages"].map(ast.literal_eval))
+
+
+def keep_mmlb(frame):
+    """Drops the overlapping and failed documents; keeps questions whose evidence sources are only plain text and/or
+    table, and every "Not answerable" question. page_hit: answerable, with evidence pages, none listed as 0 (b)."""
+    kept = frame[~frame["doc_id"].isin(set(OVERLAP) | set(FAILED_DOWNLOADS))]
+    answerable = kept["answer"] != NOT_ANSWERABLE
+    text_only = kept["sources"].map(lambda sources: bool(sources) and set(sources) <= TEXT_SOURCES)
+    kept = kept[text_only | ~answerable]
+    return kept.assign(answerable=kept["answer"] != NOT_ANSWERABLE,
+                       page_hit=(kept["answer"] != NOT_ANSWERABLE) & kept["pages"].map(lambda pages: bool(pages) and 0 not in pages))
+
+
+def mmlb_questions():
+    kept = keep_mmlb(mmlb_table())
+    counts = (kept["doc_id"].nunique(), len(kept))
+    if counts != EXPECTED_MMLB:
+        raise SystemExit(f"stopped: MMLongBench gives {counts} (documents, questions), the spec says {EXPECTED_MMLB}")
+    missing = [doc_id for doc_id in kept["doc_id"].unique() if not (MMLB_DIR / "documents" / doc_id).is_file()]
+    if missing:
+        raise SystemExit(f"stopped: MMLongBench PDFs missing: {', '.join(missing)}")
+    # clarification (g): word-for-word eligibility fixed here, from the pdfplumber extraction of the original PDF
+    texts = {doc_id: parse(MMLB_DIR / "documents" / doc_id, "pdfplumber", Path(doc_id).stem)["text"]
+             for doc_id in kept["doc_id"].unique()}
+    rows = [{"pdf": project_path(MMLB_DIR / "documents" / row.doc_id), "question": row.question, "gold": row.answer,
+             "kind": "mmlb", "doc_id": row.doc_id, "domain": row.domain, "answer_format": row.answer_format,
+             "evidence_pages": json.dumps(list(row.pages)), "evidence_sources": json.dumps(list(row.sources)),
+             "answerable": bool(row.answerable), "page_hit_eligible": bool(row.page_hit),
+             "word_for_word_eligible": bool(row.answerable) and word_for_word(row.answer, texts[row.doc_id])}
+            for row in kept.sort_values("doc_id", kind="stable").itertuples()]
+    documents = [{"doc_id": doc_id, "sha256": file_sha256(MMLB_DIR / "documents" / doc_id),
+                  "questions": int((kept["doc_id"] == doc_id).sum())} for doc_id in sorted(kept["doc_id"].unique())]
+    return rows, documents
+
+
+# ---------- freeze: (B) mixed CUAD PDFs ----------
+
+def cuad_eligible(usable, study_titles, study_ids, excluded_ids, path_counts):
+    """The agent test 4 CUAD rule (test4.digital_draw) with excluded_ids also left out: contracts that are not study
+    documents (title or doc id), not excluded, with at least MIN_QUESTIONS usable categories and exactly one PDF."""
+    from scripts.p1_cuad_download import doc_id_for
+    contracts = usable.groupby("contract")["category"].nunique().rename("questions").reset_index()
+    ids = contracts["contract"].map(doc_id_for)
+    keep = (~contracts["contract"].isin(study_titles) & ~ids.isin(study_ids) & ~ids.isin(excluded_ids)
+            & (contracts["questions"] >= MIN_QUESTIONS) & contracts["contract"].map(lambda title: path_counts.get(title, 0) == 1))
+    return contracts[keep]
+
+
+def draw_contracts(eligible, count=MIXED_DOCUMENTS):
+    return eligible.sort_values("contract").sample(count, random_state=SEED)
+
+
+def cuad_draw():
+    from scripts.p1_cuad_download import pdf_paths_by_title
+    from scripts.p1_cuad_select import CUAD_JSON, gold_spans
+    from src.common.pdf_catalog import PDF_MANIFEST
+    from src.common.split import SPLIT_FILE
+    spans = gold_spans(json.loads(CUAD_JSON.read_text(encoding="utf-8"))["data"])
+    usable = spans[spans["occurrences"] == 1]
+    catalog = pd.read_csv(PDF_MANIFEST, dtype=str)
+    study_ids = set(catalog["doc_id"]) | set(pd.read_csv(SPLIT_FILE)["doc_id"])
+    study_titles = set(catalog.loc[catalog["source_dataset"] == "CUAD v1", "source_title"])
+    paths = pdf_paths_by_title()
+    excluded = set(pd.read_csv(AT4_PICKS, dtype=str)["doc_id"])
+    eligible = cuad_eligible(usable, study_titles, study_ids, excluded, {title: len(found) for title, found in paths.items()})
+    if len(eligible) != EXPECTED_CUAD_ELIGIBLE:
+        raise SystemExit(f"stopped: {len(eligible)} eligible CUAD contracts, the spec says {EXPECTED_CUAD_ELIGIBLE}")
+    return draw_contracts(eligible), usable, paths
+
+
+def pages_to_replace(page_count, seed=SEED):
+    """30% of the pages, rounded up (integer arithmetic), at least one, drawn with the seed; numbered from 1."""
+    count = max(1, -(-page_count * IMAGE_PERCENT // 100))
+    return sorted(int(page) + 1 for page in np.random.default_rng(seed).choice(page_count, count, replace=False))
+
+
+def replace_with_images(source, target, pages, dpi=IMAGE_DPI):
+    """A copy of source in which the given pages (from 1) are grey-scale images of themselves, with no text layer."""
+    import img2pdf
+    import pypdfium2
+    from pypdf import PdfReader, PdfWriter
+    reader, rendered, writer = PdfReader(source), pypdfium2.PdfDocument(source), PdfWriter()
+    layout = img2pdf.get_fixed_dpi_layout_fun((dpi, dpi))
+    for number, page in enumerate(reader.pages, start=1):
+        if number in pages:
+            image = io.BytesIO()
+            rendered[number - 1].render(scale=dpi / 72).to_pil().convert("L").save(image, "PNG")
+            writer.append(PdfReader(io.BytesIO(img2pdf.convert(image.getvalue(), layout_fun=layout))))
+        else:
+            writer.add_page(page)
+    rendered.close()
+    Path(target).parent.mkdir(parents=True, exist_ok=True)
+    with open(target, "wb") as handle:
+        writer.write(handle)
+
+
+def characters_per_page(pdf_path):
+    import pdfplumber
+    with pdfplumber.open(pdf_path) as pdf:
+        return [len(page.chars) for page in pdf.pages]
+
+
+def mixed_questions(drawn, usable, paths, mixed_dir):
+    """Each drawn contract's PDF from the CUAD repo, its mixed copy and 3 questions by the agent test 4 rule."""
+    from huggingface_hub import hf_hub_download
+    from scripts.p1_cuad_download import CUAD_DIR, REPO_ID, doc_id_for
+    rows, documents = [], []
+    for title in sorted(drawn["contract"]):
+        doc_id = doc_id_for(title)
+        original = Path(hf_hub_download(REPO_ID, paths[title][0], repo_type="dataset", local_dir=CUAD_DIR))
+        located = parse(original, "pdfplumber", doc_id)  # gold located in the original, before rasterising (g)
+        characters = characters_per_page(original)
+        replaced = pages_to_replace(len(characters))
+        target = Path(mixed_dir) / f"{doc_id}.pdf"
+        replace_with_images(original, target, replaced)
+        after = characters_per_page(target)
+        if len(after) != len(characters) or any(after[page - 1] for page in replaced):
+            raise SystemExit(f"stopped: {doc_id}: replaced pages keep characters or the page count changed")
+        documents.append({"doc_id": doc_id, "source_path": paths[title][0], "original_sha256": file_sha256(original),
+                          "pdf": project_path(target), "sha256": file_sha256(target), "pages": len(characters),
+                          "replaced_pages": replaced,
+                          "pages_without_text_before": [page for page, count in enumerate(characters, start=1) if not count]})
+        for row in digital_questions(usable[usable["contract"] == title], project_path(target), title, "mixed"):
+            pages = answer_pages(row["gold"], located)  # every question is kept, also on a replaced page
+            rows.append({**row, "doc_id": doc_id, "gold_pages": json.dumps(pages),
+                         "on_replaced_page": bool(set(pages) & set(replaced))})
+    return rows, documents
+
+
+def answer_pages(answer, document):
+    """Pages (from 1) of an extraction whose normalised text holds any ' | ' alternative of the answer; [] if none."""
+    alternatives = [normalised(alternative) for alternative in str(answer).split(" | ") if alternative.strip()]
+    return [page["page"] for page in document["pages"]
+            if any(alternative in normalised(document["text"][page["start_char"]:page["end_char"]])
+                   for alternative in alternatives)]
+
+
+def freeze(machine):
+    """The frozen question lists, the mixed PDFs and the committed manifest; refuses to run twice."""
+    from src.agent.pipeline import agent_run_id
+    from src.agent.test4_llm import qid
+    outputs = [OUTPUT / name for name in (*QUESTION_FILES.values(), ALL_QUESTIONS)]
+    if MANIFEST.exists() or any(path.exists() for path in outputs):
+        raise SystemExit(f"stopped: already frozen ({project_path(MANIFEST)} or data/rq6 question lists exist)")
+    mmlb_rows, mmlb_documents = mmlb_questions()
+    mixed_rows, mixed_documents = mixed_questions(*cuad_draw(), OUTPUT / "mixed")
+    known = known_hashes() | set(pd.read_csv(AT4_PICKS, dtype=str)["sha256"])
+    reused = [entry["doc_id"] for entry in mmlb_documents if entry["sha256"] in known]
+    reused += [entry["doc_id"] for entry in mixed_documents if entry["original_sha256"] in known]
+    if reused:
+        raise SystemExit(f"stopped: PDFs with the SHA-256 of a study or agent-test PDF: {', '.join(reused)}")
+    frames = {kind: pd.DataFrame(rows) for kind, rows in (("mmlb", mmlb_rows), ("mixed", mixed_rows))}
+    for frame in frames.values():
+        frame.insert(0, "qid", [qid(pdf, question) for pdf, question in zip(frame["pdf"], frame["question"])])
+    every = pd.concat(frames.values(), ignore_index=True)
+    duplicated = every.loc[every["qid"].duplicated(), "qid"].tolist()
+    if duplicated:
+        raise SystemExit(f"stopped: duplicate (pdf, question) pairs, qids {', '.join(duplicated)}")
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    mmlb, mixed = frames["mmlb"], frames["mixed"]
+    word_for_word_eligible = mmlb.loc[mmlb["word_for_word_eligible"], "qid"].tolist()
+    gold_located = mixed[["qid", "gold_pages", "on_replaced_page"]].assign(
+        gold_pages=mixed["gold_pages"].map(json.loads)).to_dict("records")
+    for kind, frame in frames.items():
+        frame.to_csv(OUTPUT / QUESTION_FILES[kind], index=False)
+    every.to_csv(OUTPUT / ALL_QUESTIONS, index=False)
+    lists = {project_path(path): {"sha256": file_sha256(path),
+                                  "qids": pd.read_csv(path, dtype=str)["qid"].tolist()} for path in outputs}
+    MANIFEST.write_text(json.dumps({
+        "spec": "spec/spec_v1.2.md: RQ6 test, agent run 3; Clarification before any code (7 Dec 2026)",
+        "created_at": now(),
+        "mmlongbench": {"repo": MMLB_REPO, "revision": MMLB_REVISION, "dropped_overlap": list(OVERLAP),
+                        "dropped_failed_download": list(FAILED_DOWNLOADS), "documents": mmlb_documents,
+                        "word_for_word_eligible": word_for_word_eligible},
+        "mixed": {"seed": SEED, "image_percent": IMAGE_PERCENT, "dpi": IMAGE_DPI, "documents": mixed_documents,
+                  "gold_located": gold_located},
+        "question_lists": lists}, indent=2), encoding="utf-8")
+    pdfs = [PROJECT_ROOT / entry["pdf"] for entry in mixed_documents]
+    stack = {"agent_mode": "rq6_freeze", "mmlb": {"documents": len(mmlb_documents), "questions": len(mmlb_rows)},
+             "mixed": {"documents": len(mixed_documents), "questions": len(mixed_rows)}}
+    from scripts.p1_cuad_select import CUAD_JSON
+    record = manifest.build_manifest(agent_run_id(), SPEC, stack, [MMLB_PARQUET, CUAD_JSON, AT4_PICKS],
+                                     [*outputs, MANIFEST, *pdfs], {}, machine)
+    path = manifest.write_manifest(record)
+    print(f"frozen: mmlb {len(mmlb_documents)} documents, {len(mmlb_rows)} questions | mixed {len(mixed_documents)} "
+          f"documents, {len(mixed_rows)} questions -> {project_path(OUTPUT)}, {project_path(MANIFEST)}\nrun record: "
+          f"{project_path(path)}")
+
+
+# ---------- trial selection ----------
+
+def questions_file(limit=None):
+    """data/rq6/questions.csv, or for a trial a copy holding the first `limit` questions of each kind from the first
+    `limit` documents of each kind (data/rq6/trial/)."""
+    full = OUTPUT / ALL_QUESTIONS
+    if not full.exists():
+        raise SystemExit("no frozen question lists: run freeze first")
+    if not limit:
+        return full
+    frame = pd.read_csv(full, dtype=str, keep_default_na=False)
+    trial = frame[frame["pdf"].isin(trial_pdfs(frame, limit))].groupby("kind", sort=False).head(limit)
+    path = TRIAL / f"questions_limit{limit}.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    trial.to_csv(path, index=False)
+    return path
+
+
+def trial_pdfs(frame, limit):
+    return set(frame.drop_duplicates("pdf").groupby("kind", sort=False).head(limit)["pdf"])
+
+
+def place(limit, records_dir):
+    """(data root, records dir): a trial writes to data/rq6/trial and runs/tests only."""
+    return (TRIAL, manifest.RUNS_DIR / "tests") if limit else (OUTPUT, Path(records_dir))
+
+
+# ---------- index and contexts ----------
+
+def extraction(pdf, pdf_sha, parser, reason, cache_root, logger):
+    """The parser's extraction of the PDF, parsed once and shared by every setup that uses this parser."""
+    path = Path(cache_root) / pdf_sha / f"extraction_{parser}.json"
+    with logger.stage("parse") as stage:
+        stage.update(parser=parser, cached=path.exists())
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))
+        document = parse(pdf, parser, pdf.stem, reason)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
+    return document
+
+
+def chunk(document, name, run_id, source):
+    """As pipeline.build chunks: the study's chunker function and chunk_document, layer-1 report."""
+    from src.chunk.base import chunk_document
+    from src.chunk.chunkers import CHUNKERS
+    from src.common.validate import layer1_report, load_validator
+    setup = SETUPS[name]
+    entry = CHUNKERS[setup["chunker"]]
+    nodes = entry["nodes"](document) if "nodes" in entry else None
+    prefix_budget = int(entry["prefix_share"] * setup["settings"]["T"]) if "prefix_share" in entry else None
+    spans = entry["function"](document, **setup["settings"])
+    chunk_doc = chunk_document(document, spans, chunker_info(name), run_id, source, setup["prefix"], nodes, prefix_budget)
+    chunk_doc["quality"]["layer1"] = layer1_report(chunk_doc, document["text"], load_validator())
+    return chunk_doc
+
+
+def open_setup(pdf, name, cache_root, logger, run_id, embed, build=False):
+    """Parser choice (fast-mode scan check, or pdfplumber for the baseline), then the cached index of this setup or,
+    with build, a new one (parse once per parser, chunk, embed); then its chunks and vectors."""
+    from src.agent import index
+    setup, pdf = SETUPS[name], Path(pdf)
+    pdf_sha = file_sha256(pdf)
+    empty_pages, page_count = [], None
+    if setup["scan"]:
+        with logger.stage("scan_check") as stage:
+            stage["cached"] = (Path(cache_root) / pdf_sha / "scan.json").exists()
+            empty_pages, page_count = scan(pdf, pdf_sha, cache_root)
+            stage.update(pages=page_count, pages_without_text=len(empty_pages))
+        parser, reason = choose_parser(True, empty_pages, page_count)
+    else:
+        parser, reason = "pdfplumber", "baseline: pdfplumber only, no scan check"
+    folder = Path(cache_root) / pdf_sha / f"{parser}_{setting_of(name)}"
+    with logger.stage("load_index"):
+        found = index.cached_index(folder, parser, chunker_info(name))
+    if found:
+        document, chunk_doc, info = found
+    elif not build:
+        raise LookupError(f"no complete {name} index in {project_path(cache_root)}: run index first")
+    else:
+        document = extraction(pdf, pdf_sha, parser, reason, cache_root, logger)
+        with logger.stage("chunk") as stage:
+            chunk_doc = chunk(document, name, run_id, {"sha256": pdf_sha, "file": pdf.name})
+            stage["chunks"] = len(chunk_doc["chunks"])
+        with logger.stage("embed") as stage:
+            index.save_index(folder, document, chunk_doc, index.index_info(document["parser"], chunker_info(name)), embed)
+            stage["chunks"] = len(chunk_doc["chunks"])
+    with logger.stage("load_vectors"):
+        chunks = index.load_chunks(folder / "chunks.json")
+        vectors = index.chunk_vectors(folder, chunks)
+    return {"pdf_sha": pdf_sha, "parser": parser, "reason": reason, "pages": page_count, "empty_pages": empty_pages,
+            "folder": folder, "document": document, "chunk_doc": chunk_doc, "chunks": chunks, "vectors": vectors,
+            "cache_hit": bool(found)}
+
+
+def refuse_sealed(pdfs):
+    sealed = sealed_pdfs(pdfs)
+    if sealed:
+        raise SystemExit(f"refused, not tuning documents in pdfs/split.csv: {', '.join(sorted(sealed.values()))}")
+
+
+def index_documents(names, records_dir, machine, limit=None, embed=None):
+    from src.agent import index
+    from src.agent.ask import load_embedder
+    from src.common.cost_logger import CostLogger
+    from src.eval.embed import EMBEDDER
+    embed = embed or index.embed
+    root, records_dir = place(limit, records_dir)
+    questions_path = questions_file(limit)
+    questions = pd.read_csv(questions_path, dtype=str, keep_default_na=False)
+    kinds = dict(zip(questions["pdf"], questions["kind"]))
+    pdfs = list(kinds)
+    refuse_sealed(pdfs)
+    for name in names:
+        logger, run_id, started = CostLogger(), session_id(records_dir), now()
+        load_embedder(embed, logger)
+        documents, failures = [], []
+        for pdf in pdfs:
+            start = len(logger.stages)
+            try:
+                session = open_setup(pdf, name, root / "cache", logger, run_id, embed, build=True)
+                documents.append({"pdf": pdf, "kind": kinds[pdf], "pdf_sha256": session["pdf_sha"],
+                                  "parser": session["parser"], "parser_reason": session["reason"],
+                                  "pages": session["pages"], "pages_without_text": session["empty_pages"],
+                                  "cache_hit": session["cache_hit"], "chunks": len(session["chunks"]),
+                                  "folder": project_path(session["folder"])})
+            except Exception as error:  # a failure is recorded, never re-run silently
+                failures.append({"pdf": pdf, "reason": f"{type(error).__name__}: {error}"})
+            tag(logger, start, pdf=pdf, kind=kinds[pdf])
+        stack = {"agent_mode": "rq6_index", "setup": name, "chunker": chunker_info(name), "setting": setting_of(name),
+                 "scan_check": SETUPS[name]["scan"], "embedder": EMBEDDER, "root": project_path(root),
+                 "cache_root": project_path(root / "cache"), "started_at": started, "ended_at": now(),
+                 "documents": documents, "failures": failures}
+        folders = [PROJECT_ROOT / entry["folder"] for entry in documents]  # the index, plus the shared scan and extraction
+        outputs = sorted({path for folder in folders for path in [*folder.iterdir(), *folder.parent.iterdir()]
+                          if path.is_file()})
+        record = write_record(manifest.build_manifest(run_id, SPEC, stack, [questions_path], outputs, logger.summary(),
+                                                      machine), records_dir)
+        print(f"index {name}: {len(documents)} documents ({sum(not entry['cache_hit'] for entry in documents)} built), "
+              f"{len(failures)} failed\nrun record: {project_path(record)}")
+
+
+def contexts(names, records_dir, machine, limit=None, embed=None):
+    from src.agent import index
+    from src.agent.ask import load_embedder
+    from src.common.cost_logger import CostLogger
+    from src.eval.embed import EMBEDDER
+    embed = embed or index.embed
+    root, records_dir = place(limit, records_dir)
+    questions_path = questions_file(limit)
+    questions = read_questions(questions_path)
+    refuse_sealed(list(dict.fromkeys(row["pdf"] for row in questions)))
+    for name in names:
+        output = root / name / CONTEXTS
+        saved = {line["qid"] for line in read_lines(output)}
+        todo = [row for row in questions if row["qid"] not in saved]
+        run_id, started = session_id(records_dir), now()
+        continues = previous_session(records_dir, "rq6_contexts", output)
+        logger, done, failures, current = CostLogger(), [], [], (None, None)
+        if todo:
+            load_embedder(embed, logger)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with output.open("a", encoding="utf-8") as handle:
+            for row in todo:
+                base = {key: row[key] for key in ("qid", "pdf", "kind", "question", "gold")} | {"setup": name}
+                start = len(logger.stages)
+                try:
+                    if current[0] != row["pdf"]:  # one open index at a time; questions come grouped by PDF
+                        current = (row["pdf"], open_setup(row["pdf"], name, root / "cache", logger, run_id, embed))
+                    session = current[1]
+                    with logger.stage("retrieve"):
+                        context, used, read, spans = index.retrieve(
+                            row["question"], embed([row["question"]])[0], session["chunks"], session["vectors"],
+                            session["document"]["text"], BUDGET, session["document"]["pages"])
+                    line = {**base, "parser": session["parser"], "context": context, "tokens_read": int(used),
+                            "chunk_ids": [session["chunk_doc"]["chunks"][position]["chunk_id"] for position in read],
+                            "read_spans": spans}
+                    done.append(row["qid"])
+                except Exception as error:  # recorded and reported, never re-run silently
+                    line = {**base, "failure": f"{type(error).__name__}: {error}"}
+                    failures.append({"qid": row["qid"], "reason": line["failure"]})
+                tag(logger, start, qid=row["qid"], kind=row["kind"])
+                append_line(handle, line)
+        stack = {"agent_mode": "rq6_contexts", "setup": name, "setting": setting_of(name), "budget": BUDGET,
+                 "embedder": EMBEDDER, "root": project_path(root), "questions": project_path(questions_path),
+                 "output": project_path(output), "continues": continues, "started_at": started, "ended_at": now(),
+                 "skipped_already_saved": len(questions) - len(todo), "qids_done": done, "failures": failures}
+        record = write_record(manifest.build_manifest(run_id, SPEC, stack, [questions_path], [output], logger.summary(),
+                                                      machine), records_dir)
+        print(f"contexts {name}: {len(done)} new, {len(failures)} failed, {stack['skipped_already_saved']} skipped as "
+              f"saved -> {project_path(output)}\nrun record: {project_path(record)}")
+
+
+# ---------- measures ----------
+
+def normalised(text):
+    return " ".join(str(text).lower().split())
+
+
+def word_for_word(answer, text):
+    """The answer inside the text after case and whitespace normalisation."""
+    return normalised(answer) in normalised(text)
+
+
+def evidence_page_hit(read_spans, evidence_pages):
+    """True if any read part has text from an annotated evidence page (pages from 1)."""
+    return bool({page for span in read_spans for page in span["pages"]} & set(evidence_pages))
+
+
+def flag(value):
+    return np.nan if value is None else float(value)
+
+
+def measure_rows(root, questions):
+    """One row per question and setup with a context: the retrieval measures of its kind (NaN where not eligible).
+    Eligibility comes from the frozen lists, the same for every setup (clarification (g))."""
+    rows = []
+    for name in SETUPS:
+        for line in read_lines(root / name / CONTEXTS):
+            if "context" not in line:
+                continue
+            question = questions[line["qid"]]
+            row = {"qid": line["qid"], "pdf": line["pdf"], "kind": line["kind"], "doc_id": question["doc_id"],
+                   "domain": question.get("domain", ""), "setup": name, "parser": line["parser"],
+                   "tokens_read": line["tokens_read"]}
+            if line["kind"] == "mmlb":
+                row |= {"answerable": question["answerable"] == "True",
+                        "evidence_page_hit": flag(evidence_page_hit(line["read_spans"], json.loads(question["evidence_pages"]))
+                                                  if question["page_hit_eligible"] == "True" else None),
+                        "word_for_word": flag(word_for_word(question["gold"], line["context"])
+                                              if question["word_for_word_eligible"] == "True" else None)}
+            else:
+                row |= {"on_replaced_page": question["on_replaced_page"] == "True",
+                        "gold_contained": flag(contained(line["context"], line["gold"]))}
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def stage_rows(records_dir, root):
+    """Every index and contexts step of this data root's records: setup, kind, step, seconds, peak RAM, cached."""
+    rows = []
+    for path in Path(records_dir).glob("*A-*.json"):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        stack = record["stack"]
+        if stack.get("agent_mode") in ("rq6_index", "rq6_contexts") and stack.get("root") == project_path(root):
+            rows += [{"setup": stack["setup"], "mode": stack["agent_mode"], "kind": stage.get("kind"),
+                      "step": stage["stage"], "seconds": stage["wall_seconds"], "peak_ram_mb": stage.get("peak_ram_mb"),
+                      "cached": bool(stage.get("cached"))} for stage in record["costs"].get("stages", [])]
+    return pd.DataFrame(rows, columns=["setup", "mode", "kind", "step", "seconds", "peak_ram_mb", "cached"])
+
+
+def step_summary(stages):
+    """Per setup, kind and step (steps that read a cache left out): count, median, 95th percentile, max seconds, peak RAM."""
+    ran = stages[~stages["cached"] & stages["kind"].notna()]
+    return (ran.groupby(["setup", "kind", "step"])
+            .agg(steps=("seconds", "size"), median_seconds=("seconds", "median"),
+                 p95_seconds=("seconds", lambda values: values.quantile(0.95)), max_seconds=("seconds", "max"),
+                 peak_ram_mb=("peak_ram_mb", "max")).round(3).reset_index())
+
+
+def measures(records_dir, machine, limit=None):
+    root, records_dir = place(limit, records_dir)
+    questions_path = questions_file(limit)
+    questions = {row["qid"]: row for row in read_questions(questions_path)}
+    frame = measure_rows(root, questions)
+    frame.to_csv(root / "measures.csv", index=False)
+    steps = step_summary(stage_rows(records_dir, root))
+    steps.to_csv(root / "steps.csv", index=False)
+    columns = ("evidence_page_hit", "word_for_word", "gold_contained", "tokens_read")
+    per_document = frame.drop_duplicates(["setup", "pdf"])
+    summary = {
+        "document_means": {name: {kind: {column: document_mean(group, column) for column in columns
+                                         if column in group and group[column].notna().any()}
+                                  for kind, group in by_setup.groupby("kind")}
+                           for name, by_setup in frame.groupby("setup")},
+        "questions": {name: {kind: int(len(group)) for kind, group in by_setup.groupby("kind")}
+                      for name, by_setup in frame.groupby("setup")},
+        "switch_to_docling": {name: {kind: round(float((group["parser"] == "docling").mean()), 3)
+                                     for kind, group in by_setup.groupby("kind")}
+                              for name, by_setup in per_document.groupby("setup")},
+        "context_failures": {name: sum("failure" in line for line in read_lines(root / name / CONTEXTS)) for name in SETUPS}}
+    (root / "measures_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    outputs = [root / name for name in ("measures.csv", "steps.csv", "measures_summary.json")]
+    inputs = [questions_path, *(root / name / CONTEXTS for name in SETUPS if (root / name / CONTEXTS).exists())]
+    run_id = session_id(records_dir)
+    record = write_record(manifest.build_manifest(run_id, SPEC, {"agent_mode": "rq6_measures", "root": project_path(root)},
+                                                  inputs, outputs, {}, machine), records_dir)
+    print(json.dumps({key: summary[key] for key in ("document_means", "switch_to_docling", "context_failures")}),
+          f"\n-> {', '.join(project_path(path) for path in outputs)}\nrun record: {project_path(record)}")
+
+
+# ---------- answers ----------
+
+def answers(name, records_dir, machine, limit=None):
+    """Gemini answers from the saved contexts of setup 1 or 2, by test4_llm.answers (model, prompt, settings, pacing,
+    rate-limit stop and continues as in agent test 4)."""
+    from src.agent import test4_llm
+    if name not in ANSWER_SETUPS:
+        raise SystemExit(f"answers only for {', '.join(ANSWER_SETUPS)}")
+    root, records_dir = place(limit, records_dir)
+    test4_llm.answers("gemini", questions_file(limit), root / name, records_dir, machine, mode="rq6_answers_gemini",
+                      test_prefix="test_rq6_")
+
+
+# ---------- analyse ----------
+
+def answer_rows(root, questions):
+    """One row per answered question of setups 1 and 2: F1, answer contained and not found on answerable questions;
+    on "Not answerable" questions, whether the answer is "not found"."""
+    rows = []
+    for name in ANSWER_SETUPS:
+        for line in read_lines(root / name / MODELS["gemini"]["file"]):
+            if "answer" not in line:
+                continue
+            question = questions[line["qid"]]
+            not_found = line["answer"].strip().lower().startswith("not found")
+            answerable = question["kind"] == "mixed" or question["answerable"] == "True"
+            row = {"qid": line["qid"], "setup": name}
+            if answerable:
+                row |= {"f1": token_f1(line["answer"], question["gold"]),
+                        "answer_contained": float(contained(line["answer"], question["gold"])), "not_found": float(not_found)}
+            else:
+                row["unanswerable_not_found"] = float(not_found)
+            rows.append(row)
+    return pd.DataFrame(rows, columns=["qid", "setup", "f1", "answer_contained", "not_found", "unanswerable_not_found"])
+
+
+def paired_bootstrap(frame, column):
+    """Tool minus baseline over the frozen eligible questions that have a context (and answer) in both setups, so a
+    recorded failure is left out of the pair: document means of the difference, 2,000 document resamples (seed 42),
+    95% interval, two-sided p. None without paired questions."""
+    if column not in frame:
+        return None
+    wide = frame.dropna(subset=[column]).pivot(index=["pdf", "qid"], columns="setup", values=column)
+    wide = wide.reindex(columns=list(ANSWER_SETUPS)).dropna()
+    if wide.empty:
+        return None
+    difference = (wide["tool"] - wide["baseline"]).groupby(level="pdf").mean()
+    means = resampled_means(difference.to_numpy()[:, None], np.random.default_rng(SEED))[:, 0]
+    low, high = np.quantile(means, [(1 - LEVEL) / 2, (1 + LEVEL) / 2])
+    return {"documents": len(difference), "questions": len(wide), "difference": round(float(difference.mean()), 4),
+            "low": round(float(low), 4), "high": round(float(high), 4),
+            "p": float(min(1.0, 2 * min((means <= 0).mean(), (means >= 0).mean())))}
+
+
+def analyse(records_dir, machine, limit=None):
+    root, records_dir = place(limit, records_dir)
+    questions_path = questions_file(limit)
+    questions = {row["qid"]: row for row in read_questions(questions_path)}
+    retrieval = pd.read_csv(root / "measures.csv")
+    frame = retrieval.merge(answer_rows(root, questions), on=["qid", "setup"], how="left")
+    frame.to_csv(root / "analysis_rows.csv", index=False)
+    results = [{"kind": kind, "measure": column, **(paired_bootstrap(frame[frame["kind"] == kind], column) or {})}
+               for kind, column in COMPARISONS]
+    tested = [result for result in results if "p" in result]
+    for result, holm_p in zip(tested, holm(np.array([result["p"] for result in tested])) if tested else []):
+        result["holm_p"] = float(holm_p)
+    comparisons = pd.DataFrame(results)
+    comparisons.to_csv(root / "analysis_comparisons.csv", index=False)
+    columns = ("evidence_page_hit", "word_for_word", "gold_contained", "tokens_read")
+    descriptive = {name: {kind: {column: document_mean(group, column) for column in columns
+                                 if column in group and group[column].notna().any()}
+                          for kind, group in by_setup.groupby("kind")}
+                   for name, by_setup in retrieval.groupby("setup")}
+    result = {"tool_minus_baseline": {"resamples": RESAMPLES, "seed": SEED, "level": LEVEL, "holm_over": len(tested),
+                                      "comparisons": results},
+              "retrieval_document_means_all_setups": descriptive}
+    (root / "analysis.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    outputs = [root / name for name in ("analysis_rows.csv", "analysis_comparisons.csv", "analysis.json")]
+    inputs = [questions_path, root / "measures.csv",
+              *(root / name / MODELS["gemini"]["file"] for name in ANSWER_SETUPS if (root / name / MODELS["gemini"]["file"]).exists())]
+    record = write_record(manifest.build_manifest(session_id(records_dir), SPEC,
+                                                  {"agent_mode": "rq6_analyse", "root": project_path(root)},
+                                                  inputs, outputs, {}, machine), records_dir)
+    print(comparisons.to_string(index=False), f"\n-> {', '.join(project_path(path) for path in outputs)}\n"
+          f"run record: {project_path(record)}")
+
+
+def main():
+    arg_parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    arg_parser.add_argument("step", choices=("freeze", "index", "contexts", "measures", "answers", "analyse"))
+    arg_parser.add_argument("--setup", nargs="+", choices=tuple(SETUPS), help="index, contexts: default all; answers: one")
+    arg_parser.add_argument("--records-dir", default=str(manifest.RUNS_DIR))
+    arg_parser.add_argument("--limit", type=int, help="trial: first N documents and questions per kind; runs/tests only")
+    arg_parser.add_argument("--machine", default="laptop")
+    args = arg_parser.parse_args()
+    names = args.setup or list(SETUPS)
+    if args.step == "freeze":
+        if args.limit:
+            arg_parser.error("freeze has no trial")
+        freeze(args.machine)
+    elif args.step == "index":
+        index_documents(names, args.records_dir, args.machine, args.limit)
+    elif args.step == "contexts":
+        contexts(names, args.records_dir, args.machine, args.limit)
+    elif args.step == "measures":
+        measures(args.records_dir, args.machine, args.limit)
+    elif args.step == "analyse":
+        analyse(args.records_dir, args.machine, args.limit)
+    elif not args.setup or len(args.setup) != 1:
+        arg_parser.error("answers needs one --setup: tool or baseline")
+    else:
+        answers(args.setup[0], args.records_dir, args.machine, args.limit)
+
+
+if __name__ == "__main__":
+    main()

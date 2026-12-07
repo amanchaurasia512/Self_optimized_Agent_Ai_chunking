@@ -92,13 +92,13 @@ def previous_session(records_dir, mode, output):
     return found[-1]["run_id"] if found else None
 
 
-def write_session(records_dir, run_id, stack, inputs, output, costs, machine):
-    """runs/<id>.json, or runs/tests/test_at4llm_<id>.json for test sessions; never rewritten."""
+def write_session(records_dir, run_id, stack, inputs, output, costs, machine, test_prefix="test_at4llm_"):
+    """runs/<id>.json, or runs/tests/<test_prefix><id>.json for test sessions; never rewritten."""
     record = manifest.build_manifest(run_id, SPEC, stack, inputs, [output], costs, machine)
     records_dir = Path(records_dir)
     if records_dir.resolve() == RUNS_DIR.resolve():
         return manifest.write_manifest(record)
-    path = records_dir / f"test_at4llm_{run_id}.json"
+    path = records_dir / f"{test_prefix}{run_id}.json"
     if path.exists():
         raise FileExistsError(f"run record already exists: {path}")
     records_dir.mkdir(parents=True, exist_ok=True)
@@ -158,7 +158,8 @@ def contexts(questions_file, output_dir, cache_root, records_dir, machine, limit
                                                       cache_root, index.embed, setting))
                 result = ask_index(current[1], row["question"], logger, BUDGET, context_only=True)
                 line = {**base, "context": result["context"], "tokens_read": result["tokens_read"],
-                        "chunk_ids": [source["chunk_id"] for source in result["sources"]]}
+                        "chunk_ids": [source["chunk_id"] for source in result["sources"]],
+                        "read_spans": result["read_spans"]}
                 done.append(row["qid"])
             except Exception as error:  # a test of the tool: record the step-A failure and go on
                 line = {**base, "failure": f"{type(error).__name__}: {error}"}
@@ -245,8 +246,9 @@ def answer_with_retries(caller, prompt, sleep):
 
 
 def answers(model_key, questions_file, output_dir, records_dir, machine, limit=None, sleep=time.sleep,
-            clock=time.monotonic):
-    spec = MODELS[model_key]
+            clock=time.monotonic, mode=None, test_prefix="test_at4llm_"):
+    """mode names the step in the run records (default test4_answers_<model>; src.agent.rq6 passes its own)."""
+    spec, mode = MODELS[model_key], mode or f"test4_answers_{model_key}"
     questions = read_questions(questions_file)
     context_lines = {line["qid"]: line for line in read_lines(Path(output_dir) / CONTEXTS)}
     missing = [row["qid"] for row in questions if row["qid"] not in context_lines]
@@ -257,7 +259,7 @@ def answers(model_key, questions_file, output_dir, records_dir, machine, limit=N
     answerable = [context_lines[row["qid"]] for row in questions if "context" in context_lines[row["qid"]]]
     todo = [line for line in answerable if line["qid"] not in saved][:limit]
     run_id, started = session_id(records_dir), now()
-    continues = previous_session(records_dir, f"test4_answers_{model_key}", output)
+    continues = previous_session(records_dir, mode, output)
     caller = GeminiCaller(spec, sleep, clock) if model_key == "gemini" else QwenCaller(spec)
     done, failures, stopped = [], [], None
     with output.open("a", encoding="utf-8") as handle:
@@ -276,14 +278,14 @@ def answers(model_key, questions_file, output_dir, records_dir, machine, limit=N
             else:
                 done.append(line["qid"])
                 append_line(handle, {**base, **reply, "answer_seconds": detail})
-    stack = {"agent_mode": f"test4_answers_{model_key}", "llm": caller.info(), "answer_prompt": ANSWER_PROMPT,
+    stack = {"agent_mode": mode, "llm": caller.info(), "answer_prompt": ANSWER_PROMPT,
              "contexts": project_path(Path(output_dir) / CONTEXTS), "questions": project_path(questions_file),
              "output": project_path(output), "continues": continues, "started_at": started, "ended_at": now(),
              "skipped_already_saved": len(answerable) - len([line for line in answerable if line["qid"] not in saved]),
              "skipped_step_a_failures": len(questions) - len(answerable), "qids_done": done, "failures": failures,
              "stopped": stopped, "bge_m3_loaded": "sentence_transformers" in sys.modules}
     record = write_session(records_dir, run_id, stack, [Path(questions_file), Path(output_dir) / CONTEXTS], output,
-                           {}, machine)
+                           {}, machine, test_prefix)
     print(f"answers {spec['model']}: {len(done)} new, {len(failures)} failed, {stack['skipped_already_saved']} skipped "
           f"as saved{f' | stopped: {stopped}' if stopped else ''} | {len(saved) + len(done) + len(failures)} of "
           f"{len(answerable)} saved -> {project_path(output)}\nrun record: {project_path(record)}")

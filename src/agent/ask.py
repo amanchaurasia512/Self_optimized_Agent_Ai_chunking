@@ -69,8 +69,8 @@ def ask_index(session, question, logger, budget=1250, context_only=False, embed=
     if budget not in index.BUDGETS:
         raise ValueError(f"budget must be one of {index.BUDGETS}, not {budget}")
     with logger.stage("retrieve"):
-        context, used, read = index.retrieve(question, embed([question])[0], session["chunks"], session["vectors"],
-                                             session["document"]["text"], budget)
+        context, used, read, spans = index.retrieve(question, embed([question])[0], session["chunks"], session["vectors"],
+                                                    session["document"]["text"], budget, session["document"]["pages"])
     chunk_list = session["chunk_doc"]["chunks"]
     sources = [{"chunk_id": chunk_list[position]["chunk_id"], "pages": chunk_list[position]["pages"]} for position in read]
     reply = None
@@ -79,7 +79,7 @@ def ask_index(session, question, logger, budget=1250, context_only=False, embed=
             reply = answer(question, context)
     return {"answer": reply["answer"] if reply else None,
             "provider": {key: reply[key] for key in ("entry", "provider", "model")} if reply else None,
-            "context": context, "sources": sources, "tokens_read": int(used)}
+            "context": context, "sources": sources, "tokens_read": int(used), "read_spans": spans}
 
 
 def write_ask_record(run_id, session, question, result, logger, budget, context_only, record_text, machine, mode="ask"):

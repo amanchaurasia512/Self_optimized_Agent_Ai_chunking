@@ -141,14 +141,21 @@ def build_digital(drawn, usable, paths):
         picks.append({"kind": "digital", "doc_id": doc_id_for(title), "source": "CUAD v1", "pages": len(PdfReader(target).pages),
                       "questions": int(spans["category"].nunique()), "files": source_path, "revision": None,
                       "pdf": project_path(target), "sha256": file_sha256(target)})
-        categories = pd.Series(sorted(spans["category"].unique())).sample(QUESTIONS_PER_DOC, random_state=SEED)
-        for category in categories:
-            group = spans[spans["category"] == category]
-            answers = list(dict.fromkeys(group["answer_text"].str.strip()))
-            assert not any(SEPARATOR in answer for answer in answers), f"{title}: an answer holds '{SEPARATOR}'"
-            rows.append({"pdf": project_path(target), "question": group["question"].iloc[0],
-                         "gold": SEPARATOR.join(answers), "kind": "digital"})
+        rows += digital_questions(spans, project_path(target), title)
     return picks, rows
+
+
+def digital_questions(spans, pdf, title, kind="digital"):
+    """The agent test 4 question rule for one contract: 3 of its usable categories (sorted by name, seed 42); the gold
+    is every usable span of the category, as ' | ' alternatives."""
+    categories = pd.Series(sorted(spans["category"].unique())).sample(QUESTIONS_PER_DOC, random_state=SEED)
+    rows = []
+    for category in categories:
+        group = spans[spans["category"] == category]
+        answers = list(dict.fromkeys(group["answer_text"].str.strip()))
+        assert not any(SEPARATOR in answer for answer in answers), f"{title}: an answer holds '{SEPARATOR}'"
+        rows.append({"pdf": pdf, "question": group["question"].iloc[0], "gold": SEPARATOR.join(answers), "kind": kind})
+    return rows
 
 
 def known_hashes():
