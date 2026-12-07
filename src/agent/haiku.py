@@ -8,7 +8,8 @@ Steps, from the repo root:
     .venv/bin/python -m src.agent.haiku wait             poll every few minutes, then save the answers
     .venv/bin/python -m src.agent.haiku retry            errored requests once more, in a second batch (listed)
     .venv/bin/python -m src.agent.haiku summary          RQ6 tool minus baseline (outside Holm), RQ4 and test 4 descriptive
---limit N: a trial on the first N contexts of each part and setup, written to data/haiku/trial/ and runs/tests/ only.
+--limit N: a trial on the first N contexts of each part and setup, written to data/haiku/trial2/ and runs/tests/ only
+(data/haiku/trial/ is the first trial at the 256-token cap, kept as written; clarification (u)).
 The key is read only through src/agent/providers.py. Prints ids and counts only."""
 import argparse
 import hashlib
@@ -22,20 +23,22 @@ import pandas as pd
 
 from scripts.aq_run import ANSWER_PROMPT, contained, token_f1
 from src.agent import providers, rq6
-from src.agent.test4_llm import (CONTEXTS, MAX_OUTPUT_TOKENS, OUTPUT as AT4_OUTPUT, RUN1_SETTING, document_mean, now,
+from src.agent.test4_llm import (CONTEXTS, OUTPUT as AT4_OUTPUT, RUN1_SETTING, document_mean, now,
                                  qid, read_lines, run_dir, session_id)
 from src.common import manifest
 from src.common.manifest import PROJECT_ROOT, file_sha256, project_path
 from src.common.paths import DATA
 
-SPEC = "spec_v1.2-rq6-amendment-p"
+SPEC = "spec_v1.2-rq6-amendment-p-u"
 MODEL = "claude-haiku-5-5"
+# Clarification (u): 1,024 output tokens for Haiku (Gemini keeps 256); the answer prompt is unchanged.
+MAX_OUTPUT_TOKENS = 1024
 # No temperature: Haiku 5.5 accepts only the default sampling settings. Thinking off is accepted at effort low to high.
 PARAMS = {"model": MODEL, "max_tokens": MAX_OUTPUT_TOKENS, "thinking": {"type": "disabled"},
           "output_config": {"effort": "low"}}
 ANSWER_FILE = f"answers_{MODEL}.jsonl"
 OUTPUT = DATA / "haiku"
-TRIAL = OUTPUT / "trial"
+TRIAL = OUTPUT / "trial2"
 RQ4_CONTEXTS = OUTPUT / "rq4_contexts.jsonl"
 RUN2_SETTING = "langchain_recursive_size256_overlap0_noprefix"
 CUSTOM_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")  # the Batches API's custom_id rule: no "/", so parts are joined by "-"
@@ -410,10 +413,21 @@ def at4_summary(root):
     return found
 
 
+def stopped_at_cap(root):
+    """Per answers file: answered lines, and those whose stop_reason is max_tokens (cut at the output cap)."""
+    counts = {}
+    for path in sorted(Path(root).rglob(ANSWER_FILE)):
+        answered = [line for line in read_lines(path) if "answer" in line]
+        counts[project_path(path)] = {"answered": len(answered),
+                                      "max_tokens": sum(line.get("stop_reason") == "max_tokens" for line in answered)}
+    return {"max_tokens": MAX_OUTPUT_TOKENS, "total": sum(count["max_tokens"] for count in counts.values()),
+            "files": counts}
+
+
 def summary(limit=None):
     root = root_of(limit)[0]
     result = {"model": MODEL, "params": PARAMS, "note": "robustness check (amendment (p)): outside the Holm family",
-              "rq6": rq6_summary(root, limit), "at4": at4_summary(root)}
+              "stopped_at_max_tokens": stopped_at_cap(root), "rq6": rq6_summary(root, limit), "at4": at4_summary(root)}
     if RQ4_CONTEXTS.exists():
         result["rq4"] = rq4_summary(root)
     (root / "haiku_summary.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")

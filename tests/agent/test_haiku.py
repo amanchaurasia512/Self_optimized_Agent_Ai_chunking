@@ -49,7 +49,7 @@ def test_one_request_per_saved_context(tmp_path):
         params = request["params"]
         assert {key: value for key, value in params.items() if key != "messages"} == haiku.PARAMS
         assert "temperature" not in params and params["thinking"] == {"type": "disabled"}
-        assert params["max_tokens"] == 256 and params["output_config"] == {"effort": "low"}
+        assert params["max_tokens"] == 1024 and params["output_config"] == {"effort": "low"}
         prompt = params["messages"][0]["content"]
         assert "SECRET GOLD" not in prompt and prompt.startswith("Answer the question using only the context below")
     assert len(haiku.build_requests(found, limit=1)) == 2  # the trial: first context of each part and setup
@@ -70,9 +70,20 @@ def test_reply_line_keeps_the_test4_format():
     line = haiku.reply_line(request, {"type": "succeeded", "message": message}, "batch_1", 1)
     assert line["answer"] == "five years" and line["input_tokens"] == 1300 and line["tries"] == 1
     assert line["batch_id"] == "batch_1" and "temperature" not in line["settings"]
+    assert line["settings"]["max_tokens"] == 1024 and line["stop_reason"] == "end_turn"
     failed = haiku.reply_line(request, {"type": "errored", "error": "overloaded"}, "batch_2", 2)
     assert failed["failure"] == "errored: overloaded" and "answer" not in failed
     assert haiku.cost([line])["usd"] == pytest.approx((1300 * 0.05 + 3 * 0.25) / 1e6, abs=1e-4)
+
+
+def test_stopped_at_cap_counts_max_tokens_answers(tmp_path):
+    write_lines(tmp_path / "rq6" / "tool" / haiku.ANSWER_FILE,
+                [{"qid": "q1", "answer": "cut", "stop_reason": "max_tokens"},
+                 {"qid": "q2", "answer": "five years", "stop_reason": "end_turn"}, {"qid": "q3", "failure": "errored"}])
+    write_lines(tmp_path / "at4" / "run1" / haiku.ANSWER_FILE, [{"qid": "q4", "answer": "cut", "stop_reason": "max_tokens"}])
+    counts = haiku.stopped_at_cap(tmp_path)
+    assert counts["max_tokens"] == 1024 and counts["total"] == 2
+    assert sorted((value["answered"], value["max_tokens"]) for value in counts["files"].values()) == [(1, 1), (2, 1)]
 
 
 # ---------- Gemini key rotation ----------
