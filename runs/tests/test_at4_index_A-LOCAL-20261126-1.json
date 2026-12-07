@@ -1,0 +1,805 @@
+{
+  "run_id": "A-LOCAL-20261126-1",
+  "created_at": "2026-11-26T17:43:34+00:00",
+  "code": {
+    "commit": "430044951769aab77bd0c5ae23ef1f5c4b4b33eb",
+    "uncommitted_changes": false
+  },
+  "spec_version": "agent_v1",
+  "config": null,
+  "stack": {
+    "agent_mode": "test4_index",
+    "parser_mode": "thorough",
+    "setting": "langchain_recursive_size256_overlap0_noprefix",
+    "chunker": {
+      "name": "langchain_recursive",
+      "version": "1.0+langchain-text-splitters-1.1.3",
+      "settings": {
+        "size": 256,
+        "overlap": 0,
+        "heading_prefix": false
+      }
+    },
+    "embedder": {
+      "name": "BAAI/bge-m3",
+      "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+      "dimension": 1024,
+      "max_length": 8192,
+      "dtype": "float32",
+      "normalized": true
+    },
+    "cache_root": "data/agent_test4/tests/run2_timing5/cache",
+    "limit": 5,
+    "documents": [
+      {
+        "document": 1,
+        "pdf": "data/agent_test4/pdfs/mpdocvqa_fgvh0227.pdf",
+        "kind": "scanned",
+        "parser_mode": "thorough",
+        "parser": {
+          "name": "docling",
+          "version": "2.143.0",
+          "settings": {
+            "do_ocr": true,
+            "do_table_structure": true,
+            "force_full_page_ocr": false,
+            "ocr_engine": "OcrAutoOptions",
+            "ocr_lang": []
+          }
+        },
+        "parser_reason": "from existing extraction data/agent_test4/cache/f5fb09a1e06266d6826c273fb2d20b99a778367d378446af7258c030f3b53431/docling_method1_tree_T384_noprefix/extraction.json",
+        "from_extraction": "data/agent_test4/cache/f5fb09a1e06266d6826c273fb2d20b99a778367d378446af7258c030f3b53431/docling_method1_tree_T384_noprefix/extraction.json",
+        "pages": 20,
+        "pages_without_text": 20,
+        "pages_without_text_list": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "chunker": {
+          "name": "langchain_recursive",
+          "version": "1.0+langchain-text-splitters-1.1.3",
+          "settings": {
+            "size": 256,
+            "overlap": 0,
+            "heading_prefix": false
+          }
+        },
+        "tokenizer": {
+          "name": "BAAI/bge-m3",
+          "revision": "5617a9f61b028005a4858fdac845db406aefb181"
+        },
+        "pdf_sha256": "f5fb09a1e06266d6826c273fb2d20b99a778367d378446af7258c030f3b53431",
+        "cache_hit": false,
+        "chunks": 64
+      },
+      {
+        "document": 2,
+        "pdf": "data/agent_test4/pdfs/mpdocvqa_fqdg0072.pdf",
+        "kind": "scanned",
+        "parser_mode": "thorough",
+        "parser": {
+          "name": "docling",
+          "version": "2.143.0",
+          "settings": {
+            "do_ocr": true,
+            "do_table_structure": true,
+            "force_full_page_ocr": false,
+            "ocr_engine": "OcrAutoOptions",
+            "ocr_lang": []
+          }
+        },
+        "parser_reason": "from existing extraction data/agent_test4/cache/9e7be6860133ed6ea61ed99c635d5f2351b7802b82d6a6a2d53f5b60493e3af7/docling_method1_tree_T384_noprefix/extraction.json",
+        "from_extraction": "data/agent_test4/cache/9e7be6860133ed6ea61ed99c635d5f2351b7802b82d6a6a2d53f5b60493e3af7/docling_method1_tree_T384_noprefix/extraction.json",
+        "pages": 10,
+        "pages_without_text": 10,
+        "pages_without_text_list": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "chunker": {
+          "name": "langchain_recursive",
+          "version": "1.0+langchain-text-splitters-1.1.3",
+          "settings": {
+            "size": 256,
+            "overlap": 0,
+            "heading_prefix": false
+          }
+        },
+        "tokenizer": {
+          "name": "BAAI/bge-m3",
+          "revision": "5617a9f61b028005a4858fdac845db406aefb181"
+        },
+        "pdf_sha256": "9e7be6860133ed6ea61ed99c635d5f2351b7802b82d6a6a2d53f5b60493e3af7",
+        "cache_hit": false,
+        "chunks": 5
+      },
+      {
+        "document": 3,
+        "pdf": "data/agent_test4/pdfs/mpdocvqa_fsgv0079.pdf",
+        "kind": "scanned",
+        "parser_mode": "thorough",
+        "parser": {
+          "name": "docling",
+          "version": "2.143.0",
+          "settings": {
+            "do_ocr": true,
+            "do_table_structure": true,
+            "force_full_page_ocr": false,
+            "ocr_engine": "OcrAutoOptions",
+            "ocr_lang": []
+          }
+        },
+        "parser_reason": "from existing extraction data/agent_test4/cache/9d1987e886b6607e103c5a4ad4926a7c8e1f667867b84e926f70fb2b1e8fbe51/docling_method1_tree_T384_noprefix/extraction.json",
+        "from_extraction": "data/agent_test4/cache/9d1987e886b6607e103c5a4ad4926a7c8e1f667867b84e926f70fb2b1e8fbe51/docling_method1_tree_T384_noprefix/extraction.json",
+        "pages": 19,
+        "pages_without_text": 19,
+        "pages_without_text_list": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "chunker": {
+          "name": "langchain_recursive",
+          "version": "1.0+langchain-text-splitters-1.1.3",
+          "settings": {
+            "size": 256,
+            "overlap": 0,
+            "heading_prefix": false
+          }
+        },
+        "tokenizer": {
+          "name": "BAAI/bge-m3",
+          "revision": "5617a9f61b028005a4858fdac845db406aefb181"
+        },
+        "pdf_sha256": "9d1987e886b6607e103c5a4ad4926a7c8e1f667867b84e926f70fb2b1e8fbe51",
+        "cache_hit": false,
+        "chunks": 60
+      },
+      {
+        "document": 4,
+        "pdf": "data/agent_test4/pdfs/mpdocvqa_fxcv0079.pdf",
+        "kind": "scanned",
+        "parser_mode": "thorough",
+        "parser": {
+          "name": "docling",
+          "version": "2.143.0",
+          "settings": {
+            "do_ocr": true,
+            "do_table_structure": true,
+            "force_full_page_ocr": false,
+            "ocr_engine": "OcrAutoOptions",
+            "ocr_lang": []
+          }
+        },
+        "parser_reason": "from existing extraction data/agent_test4/cache/298acd8c888b00ec9a8d5f2b990257f990049162544ce01dccc0ed61605af550/docling_method1_tree_T384_noprefix/extraction.json",
+        "from_extraction": "data/agent_test4/cache/298acd8c888b00ec9a8d5f2b990257f990049162544ce01dccc0ed61605af550/docling_method1_tree_T384_noprefix/extraction.json",
+        "pages": 10,
+        "pages_without_text": 10,
+        "pages_without_text_list": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "chunker": {
+          "name": "langchain_recursive",
+          "version": "1.0+langchain-text-splitters-1.1.3",
+          "settings": {
+            "size": 256,
+            "overlap": 0,
+            "heading_prefix": false
+          }
+        },
+        "tokenizer": {
+          "name": "BAAI/bge-m3",
+          "revision": "5617a9f61b028005a4858fdac845db406aefb181"
+        },
+        "pdf_sha256": "298acd8c888b00ec9a8d5f2b990257f990049162544ce01dccc0ed61605af550",
+        "cache_hit": false,
+        "chunks": 7
+      },
+      {
+        "document": 5,
+        "pdf": "data/agent_test4/pdfs/mpdocvqa_fxyn0081.pdf",
+        "kind": "scanned",
+        "parser_mode": "thorough",
+        "parser": {
+          "name": "docling",
+          "version": "2.143.0",
+          "settings": {
+            "do_ocr": true,
+            "do_table_structure": true,
+            "force_full_page_ocr": false,
+            "ocr_engine": "OcrAutoOptions",
+            "ocr_lang": []
+          }
+        },
+        "parser_reason": "from existing extraction data/agent_test4/cache/3a992ab49791d95eacb1339eda4e827d197b1f246741bb87be0fb833096fbf1e/docling_method1_tree_T384_noprefix/extraction.json",
+        "from_extraction": "data/agent_test4/cache/3a992ab49791d95eacb1339eda4e827d197b1f246741bb87be0fb833096fbf1e/docling_method1_tree_T384_noprefix/extraction.json",
+        "pages": 14,
+        "pages_without_text": 14,
+        "pages_without_text_list": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "chunker": {
+          "name": "langchain_recursive",
+          "version": "1.0+langchain-text-splitters-1.1.3",
+          "settings": {
+            "size": 256,
+            "overlap": 0,
+            "heading_prefix": false
+          }
+        },
+        "tokenizer": {
+          "name": "BAAI/bge-m3",
+          "revision": "5617a9f61b028005a4858fdac845db406aefb181"
+        },
+        "pdf_sha256": "3a992ab49791d95eacb1339eda4e827d197b1f246741bb87be0fb833096fbf1e",
+        "cache_hit": false,
+        "chunks": 3
+      }
+    ],
+    "failures": []
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": "2.143.0",
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/agent_test4/questions.csv",
+      "sha256": "3891150678ee51c4dc6e4c7259a708b6e424e19a7cf4e3bf068592df6966fd81"
+    },
+    {
+      "path": "data/agent_test4/pdfs/mpdocvqa_fgvh0227.pdf",
+      "sha256": "f5fb09a1e06266d6826c273fb2d20b99a778367d378446af7258c030f3b53431"
+    },
+    {
+      "path": "data/agent_test4/pdfs/mpdocvqa_fqdg0072.pdf",
+      "sha256": "9e7be6860133ed6ea61ed99c635d5f2351b7802b82d6a6a2d53f5b60493e3af7"
+    },
+    {
+      "path": "data/agent_test4/pdfs/mpdocvqa_fsgv0079.pdf",
+      "sha256": "9d1987e886b6607e103c5a4ad4926a7c8e1f667867b84e926f70fb2b1e8fbe51"
+    },
+    {
+      "path": "data/agent_test4/pdfs/mpdocvqa_fxcv0079.pdf",
+      "sha256": "298acd8c888b00ec9a8d5f2b990257f990049162544ce01dccc0ed61605af550"
+    },
+    {
+      "path": "data/agent_test4/pdfs/mpdocvqa_fxyn0081.pdf",
+      "sha256": "3a992ab49791d95eacb1339eda4e827d197b1f246741bb87be0fb833096fbf1e"
+    },
+    {
+      "path": "data/agent_test4/cache/f5fb09a1e06266d6826c273fb2d20b99a778367d378446af7258c030f3b53431/docling_method1_tree_T384_noprefix/extraction.json",
+      "sha256": "4ef6845c97f2f0fb028c2705f8be98eca70250aae56bfef2fb8ec96f3a425948"
+    },
+    {
+      "path": "data/agent_test4/cache/9e7be6860133ed6ea61ed99c635d5f2351b7802b82d6a6a2d53f5b60493e3af7/docling_method1_tree_T384_noprefix/extraction.json",
+      "sha256": "4502b294bc83ef917026641009d369d0615ad1e44540d3f3db9eab8f18556a9c"
+    },
+    {
+      "path": "data/agent_test4/cache/9d1987e886b6607e103c5a4ad4926a7c8e1f667867b84e926f70fb2b1e8fbe51/docling_method1_tree_T384_noprefix/extraction.json",
+      "sha256": "8f2fef03c3fee5dea277f0b914203e5cef540961d91897caeeb82c9a518f71a2"
+    },
+    {
+      "path": "data/agent_test4/cache/298acd8c888b00ec9a8d5f2b990257f990049162544ce01dccc0ed61605af550/docling_method1_tree_T384_noprefix/extraction.json",
+      "sha256": "afd3902f1aa3330c2aa75a5e01eadf4b4da1c2f5f74adf4ea3ed7fbc77ab7bb5"
+    },
+    {
+      "path": "data/agent_test4/cache/3a992ab49791d95eacb1339eda4e827d197b1f246741bb87be0fb833096fbf1e/docling_method1_tree_T384_noprefix/extraction.json",
+      "sha256": "71303d7fb68779ac981be4e2a6db4bf26b9b085d08345f36d5c89709c3f69631"
+    }
+  ],
+  "outputs": [
+    "data/agent_test4/tests/run2_timing5/batch_questions.csv"
+  ],
+  "costs": {
+    "stages": [
+      {
+        "stage": "load_embedder",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 9.362,
+        "peak_ram_mb": 1394.8,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      },
+      {
+        "stage": "scan_check",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "pages": 20,
+        "pages_without_text": 20,
+        "wall_seconds": 0.022,
+        "peak_ram_mb": 1347.9,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 1
+      },
+      {
+        "stage": "load_index",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.001,
+        "peak_ram_mb": 1348.0,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 1
+      },
+      {
+        "stage": "parse",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.004,
+        "peak_ram_mb": 1348.0,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 1
+      },
+      {
+        "stage": "chunk",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 64,
+        "wall_seconds": 0.995,
+        "peak_ram_mb": 1623.3,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 1
+      },
+      {
+        "stage": "embed",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 64,
+        "wall_seconds": 58.162,
+        "peak_ram_mb": 3186.4,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 1
+      },
+      {
+        "stage": "load_vectors",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.003,
+        "peak_ram_mb": 2901.1,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 1
+      },
+      {
+        "stage": "scan_check",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "pages": 10,
+        "pages_without_text": 10,
+        "wall_seconds": 0.014,
+        "peak_ram_mb": 2901.1,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 2
+      },
+      {
+        "stage": "load_index",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.001,
+        "peak_ram_mb": 2901.1,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 2
+      },
+      {
+        "stage": "parse",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.004,
+        "peak_ram_mb": 2901.1,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 2
+      },
+      {
+        "stage": "chunk",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 5,
+        "wall_seconds": 0.051,
+        "peak_ram_mb": 2901.1,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 2
+      },
+      {
+        "stage": "embed",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 5,
+        "wall_seconds": 5.13,
+        "peak_ram_mb": 2979.9,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 2
+      },
+      {
+        "stage": "load_vectors",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.002,
+        "peak_ram_mb": 2871.8,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 2
+      },
+      {
+        "stage": "scan_check",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "pages": 19,
+        "pages_without_text": 19,
+        "wall_seconds": 0.025,
+        "peak_ram_mb": 2880.2,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 3
+      },
+      {
+        "stage": "load_index",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.001,
+        "peak_ram_mb": 2880.2,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 3
+      },
+      {
+        "stage": "parse",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.004,
+        "peak_ram_mb": 2880.2,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 3
+      },
+      {
+        "stage": "chunk",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 60,
+        "wall_seconds": 0.194,
+        "peak_ram_mb": 2881.6,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 3
+      },
+      {
+        "stage": "embed",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 60,
+        "wall_seconds": 53.526,
+        "peak_ram_mb": 3308.1,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 3
+      },
+      {
+        "stage": "load_vectors",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.002,
+        "peak_ram_mb": 2976.3,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 3
+      },
+      {
+        "stage": "scan_check",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "pages": 10,
+        "pages_without_text": 10,
+        "wall_seconds": 0.012,
+        "peak_ram_mb": 2976.3,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 4
+      },
+      {
+        "stage": "load_index",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.001,
+        "peak_ram_mb": 2976.3,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 4
+      },
+      {
+        "stage": "parse",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.004,
+        "peak_ram_mb": 2976.3,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 4
+      },
+      {
+        "stage": "chunk",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 7,
+        "wall_seconds": 0.053,
+        "peak_ram_mb": 2976.4,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 4
+      },
+      {
+        "stage": "embed",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 7,
+        "wall_seconds": 6.54,
+        "peak_ram_mb": 3094.0,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 4
+      },
+      {
+        "stage": "load_vectors",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.002,
+        "peak_ram_mb": 2960.1,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 4
+      },
+      {
+        "stage": "scan_check",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "pages": 14,
+        "pages_without_text": 14,
+        "wall_seconds": 0.017,
+        "peak_ram_mb": 2962.7,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 5
+      },
+      {
+        "stage": "load_index",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.001,
+        "peak_ram_mb": 2962.7,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 5
+      },
+      {
+        "stage": "parse",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.004,
+        "peak_ram_mb": 2962.8,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 5
+      },
+      {
+        "stage": "chunk",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 3,
+        "wall_seconds": 0.047,
+        "peak_ram_mb": 2962.8,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 5
+      },
+      {
+        "stage": "embed",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "chunks": 3,
+        "wall_seconds": 2.328,
+        "peak_ram_mb": 3020.4,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 5
+      },
+      {
+        "stage": "load_vectors",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.001,
+        "peak_ram_mb": 2969.1,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0,
+        "document": 5
+      }
+    ],
+    "totals": {
+      "wall_seconds": 136.513,
+      "llm_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "paid_credits": 0.0,
+      "peak_ram_mb": 3308.1,
+      "gpu_peak_mb": 0.0
+    }
+  }
+}
