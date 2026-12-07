@@ -49,8 +49,10 @@ def ask_gemini(model, key, prompt, settings=None):
 
 
 def gemini_reply(model, key, prompt, settings=None):
-    """{answer, input_tokens, output_tokens, thinking_tokens, model_version}, the counts from the response's usage
-    metadata (None where Gemini reports none). settings: extra GenerateContentConfig fields; none by default."""
+    """{answer, input_tokens, output_tokens, thinking_tokens, model_version, finish_reason}, the counts from the
+    response's usage metadata (None where Gemini reports none); finish_reason as Gemini names it, e.g. STOP or
+    MAX_TOKENS (clarification (v)), None without a candidate. settings: extra GenerateContentConfig fields; none by
+    default."""
     from google import genai
     from google.genai import errors, types
     try:
@@ -68,9 +70,11 @@ def gemini_reply(model, key, prompt, settings=None):
             raise Overloaded() from None
         raise
     usage = response.usage_metadata
+    reason = response.candidates[0].finish_reason if response.candidates else None
     return {"answer": response.text or "", "input_tokens": usage.prompt_token_count if usage else None,
             "output_tokens": usage.candidates_token_count if usage else None,
-            "thinking_tokens": usage.thoughts_token_count if usage else None, "model_version": response.model_version}
+            "thinking_tokens": usage.thoughts_token_count if usage else None, "model_version": response.model_version,
+            "finish_reason": getattr(reason, "value", reason)}
 
 
 def ask_groq(model, key, prompt):

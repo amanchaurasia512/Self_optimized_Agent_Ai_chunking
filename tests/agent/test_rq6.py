@@ -232,3 +232,13 @@ def test_paired_bootstrap_on_a_tiny_table():
     assert result["difference"] == pytest.approx(1 / 3, abs=1e-4)
     assert rq6.paired_bootstrap(frame, "absent") is None
     assert json.dumps(result)
+
+
+def test_stopped_at_cap_counts_gemini_max_tokens(tmp_path):
+    file = rq6.MODELS["gemini"]["file"]
+    (tmp_path / "tool").mkdir()
+    (tmp_path / "tool" / file).write_text("".join(json.dumps(line) + "\n" for line in [
+        {"qid": "q1", "answer": "cut", "finish_reason": "MAX_TOKENS"}, {"qid": "q2", "answer": "five", "finish_reason": "STOP"},
+        {"qid": "q3", "answer": "old line"}, {"qid": "q4", "failure": "rate limit"}]), encoding="utf-8")
+    assert rq6.stopped_at_cap(tmp_path) == {"tool": {"answered": 3, "max_tokens": 1, "no_finish_reason": 1},
+                                            "baseline": {"answered": 0, "max_tokens": 0, "no_finish_reason": 0}}

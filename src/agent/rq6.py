@@ -29,8 +29,8 @@ from src.agent.batch import sealed_pdfs, tag
 from src.agent.pipeline import (CHUNKER_NAME, CHUNKER_SETTINGS, HEADING_PREFIX, choose_parser, parse, scan,
                                 setting_name)
 from src.agent.test4 import PICKS as AT4_PICKS, digital_questions, known_hashes
-from src.agent.test4_llm import (CONTEXTS, MODELS, append_line, document_mean, now, previous_session, read_lines,
-                                 read_questions, session_id)
+from src.agent.test4_llm import (CONTEXTS, MAX_OUTPUT_TOKENS, MODELS, append_line, document_mean, now, previous_session,
+                                 read_lines, read_questions, session_id)
 from src.agent.unseen_scanned import MIN_QUESTIONS, SEED
 from src.common import manifest
 from src.common.manifest import PROJECT_ROOT, file_sha256, project_path
@@ -719,6 +719,18 @@ def answer_rows(root, questions, file=MODELS["gemini"]["file"], setups=ANSWER_SE
     return pd.DataFrame(rows, columns=["qid", "setup", "f1", "answer_contained", "not_found", "unanswerable_not_found"])
 
 
+def stopped_at_cap(root, file=MODELS["gemini"]["file"], setups=ANSWER_SETUPS):
+    """Per setup: answered lines, those Gemini stopped at the output cap (finish reason MAX_TOKENS) and those saved
+    without a finish reason (clarification (v))."""
+    counts = {}
+    for name in setups:
+        answered = [line for line in read_lines(root / name / file) if "answer" in line]
+        counts[name] = {"answered": len(answered),
+                        "max_tokens": sum(line.get("finish_reason") == "MAX_TOKENS" for line in answered),
+                        "no_finish_reason": sum(line.get("finish_reason") is None for line in answered)}
+    return counts
+
+
 def paired_bootstrap(frame, column):
     """Tool minus baseline over the frozen eligible questions that have a context (and answer) in both setups, so a
     recorded failure is left out of the pair: document means of the difference, 2,000 document resamples (seed 42),
@@ -777,7 +789,9 @@ def analyse(records_dir, machine, limit=None):
                    for name, by_setup in retrieval.groupby("setup")}
     result = {"tool_minus_baseline": {"resamples": RESAMPLES, "seed": SEED, "level": LEVEL, "holm_over": len(tested),
                                       "comparisons": results},
-              "retrieval_document_means_all_setups": descriptive}
+              "retrieval_document_means_all_setups": descriptive,
+              "answers_stopped_at_max_tokens": {"max_output_tokens": MAX_OUTPUT_TOKENS,
+                                                "setups": stopped_at_cap(root)}}
     (root / "analysis.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     outputs = [root / name for name in ("analysis_rows.csv", "analysis_comparisons.csv", "analysis.json")]
     inputs = [questions_path, root / "measures.csv",

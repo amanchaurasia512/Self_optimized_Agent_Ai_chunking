@@ -228,3 +228,32 @@ def test_real_client_rate_limit_is_classified(adapter_name, body, headers, kind,
         getattr(providers, adapter_name)("some-model", "FAKE-KEY-not-real-0000", "What is the term?")
     assert (limit.value.kind, limit.value.retry_after) == (kind, retry_after)
     assert send.seen and all(call["open"] for call in send.seen)
+
+
+def test_gemini_reply_returns_the_finish_reason(monkeypatch):
+    from types import SimpleNamespace
+
+    from google import genai
+    from google.genai import types
+
+    from src.agent import providers
+    response = SimpleNamespace(text="five years", model_version="v1",
+                               candidates=[SimpleNamespace(finish_reason=types.FinishReason.MAX_TOKENS)],
+                               usage_metadata=SimpleNamespace(prompt_token_count=10, candidates_token_count=256,
+                                                              thoughts_token_count=None))
+
+    class FakeClient:
+        def __init__(self, api_key):
+            self.models = SimpleNamespace(generate_content=lambda **request: response)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc_info):
+            return False
+
+    monkeypatch.setattr(genai, "Client", FakeClient)
+    reply = providers.gemini_reply("model", "key", "prompt")
+    assert reply["finish_reason"] == "MAX_TOKENS" and reply["answer"] == "five years" and reply["output_tokens"] == 256
+    response.candidates = []
+    assert providers.gemini_reply("model", "key", "prompt")["finish_reason"] is None
