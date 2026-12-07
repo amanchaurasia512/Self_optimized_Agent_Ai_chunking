@@ -200,10 +200,10 @@ def secret(name):
 GEMINI_KEY_PREFIX, MOST_KEYS = "GEMINI_KEY_", 20
 
 
-def gemini_key_entries(model, lookup=secret, prefix=GEMINI_KEY_PREFIX):
+def gemini_key_entries(model, lookup=None, prefix=GEMINI_KEY_PREFIX):
     """One entry per key GEMINI_KEY_1, GEMINI_KEY_2, ... (environment or Kaggle Secrets), stopping at the first number
     that is missing; the entry names the secret (its alias), never holds the key (spec v1.2, RQ6 test (o))."""
-    entries = []
+    lookup, entries = lookup or secret, []
     for number in range(1, MOST_KEYS + 1):
         if not lookup(f"{prefix}{number}"):
             break
@@ -211,19 +211,19 @@ def gemini_key_entries(model, lookup=secret, prefix=GEMINI_KEY_PREFIX):
     return entries
 
 
-def secrets_present(names, lookup=secret):
+def secrets_present(names, lookup=None):
     """{name: True/False}: whether each secret exists, without returning any value."""
-    return {name: bool(lookup(name)) for name in names}
+    return {name: bool((lookup or secret)(name)) for name in names}
 
 
 ANTHROPIC_KEY = "ANTHROPIC_API_KEY"
 
 
-def anthropic_client(lookup=secret):
+def anthropic_client(lookup=None):
     """The Anthropic SDK client, its key from ANTHROPIC_API_KEY (environment or Kaggle Secrets) and passed explicitly,
     so nothing else in the code reads it."""
     import anthropic
-    key = lookup(ANTHROPIC_KEY)
+    key = (lookup or secret)(ANTHROPIC_KEY)
     if not key:
         raise ProviderError(f"no {ANTHROPIC_KEY} in the environment or Kaggle Secrets")
     return anthropic.Anthropic(api_key=key)

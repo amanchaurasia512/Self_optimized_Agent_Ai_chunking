@@ -1,7 +1,8 @@
 """Fail-fast check of the RQ6 Kaggle run (spec v1.2, RQ6 test (q)), before any stage: package versions against the
 expected ones, two GPUs, one page of one mixed PDF converted by Docling with OCR on, one sentence embedded by bge-m3,
 one MMLongBench PDF opened by pdfplumber, and the API key secrets present (never printed). Exits 1 on any failure.
-    python -m src.agent.kaggle_check --anthropic <version>"""
+    python -m src.agent.kaggle_check --anthropic <version>
+    python -m src.agent.kaggle_check keys     one minimal call per key with the run's own models; writes nothing"""
 import argparse
 import sys
 from importlib.metadata import PackageNotFoundError, version
@@ -81,7 +82,72 @@ def keys_present():
     return f"{providers.ANTHROPIC_KEY} present, {len(gemini)} Gemini keys (GEMINI_KEY_1..{len(gemini)})"
 
 
+# ---------- keys: one minimal call per key ----------
+
+PROMPT, MAX_TOKENS = "Hi", 5
+
+
+def failure_kind(error):
+    """invalid key, quota, rate limit, network or other, from the error's type (and for quota its message); the message
+    itself is never printed."""
+    from src.agent import providers
+    name, text = type(error).__name__, str(error)
+    if isinstance(error, providers.RateLimit):
+        return "quota" if error.kind == "daily" else "rate limit"
+    if name in ("AuthenticationError", "PermissionDeniedError") or any(
+            marker in text for marker in ("API_KEY_INVALID", "API key not valid", "UNAUTHENTICATED", "PERMISSION_DENIED")):
+        return "invalid key"
+    if "credit balance" in text or "quota" in text.lower():
+        return "quota"
+    if name == "RateLimitError":
+        return "rate limit"
+    if name in ("APIConnectionError", "APITimeoutError", "ConnectError", "ConnectTimeout") or any(
+            marker in text for marker in ("ConnectError", "ConnectionError", "Timeout")):
+        return "network"
+    return f"other ({name})"
+
+
+def claude_call():
+    from src.agent import providers
+    from src.agent.haiku import PARAMS
+    client = providers.anthropic_client()
+    client.messages.create(**(PARAMS | {"max_tokens": MAX_TOKENS}), messages=[{"role": "user", "content": PROMPT}])
+
+
+def gemini_call(entry):
+    from src.agent import providers
+    providers.ask_entry(entry, PROMPT, {"max_output_tokens": MAX_TOKENS})
+
+
+def key_calls():
+    """(alias, call) for each key that exists: ANTHROPIC_API_KEY with claude-haiku-5-5, each GEMINI_KEY_n with the agent
+    test 4 Gemini model."""
+    from src.agent import providers
+    from src.agent.test4_llm import MODELS
+    calls = [(providers.ANTHROPIC_KEY, claude_call)] if providers.secret(providers.ANTHROPIC_KEY) else []
+    return calls + [(entry["name"], lambda entry=entry: gemini_call(entry))
+                    for entry in providers.gemini_key_entries(MODELS["gemini"]["model"])]
+
+
+def keys():
+    """Prints alias and OK, or FAIL with the error kind; exits 1 when a key fails or none exists. No run record."""
+    calls, failed = key_calls(), []
+    for alias, call in calls:
+        try:
+            call()
+            print(f"{alias}: OK", flush=True)
+        except Exception as error:
+            failed.append(alias)
+            print(f"{alias}: FAIL ({failure_kind(error)})", flush=True)
+    print(f"{len(calls)} keys checked, {len(failed)} failed")
+    if failed or not calls:
+        sys.exit(1)
+
+
 def main():
+    if sys.argv[1:2] == ["keys"]:
+        keys()
+        return
     arg_parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     arg_parser.add_argument("--anthropic", required=True, help="expected anthropic version (as in .venv)")
     args = arg_parser.parse_args()

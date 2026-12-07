@@ -239,3 +239,61 @@ def test_submit_wait_retry_once(tmp_path, monkeypatch):
     assert len(records) == 4
     first = json.loads(records[1].read_text())
     assert first["stack"]["errored_custom_ids"] == ["rq6-tool-q2"] and first["stack"]["batch_id"] == "batch_1"
+
+
+# ---------- kaggle_check keys: one minimal call per key ----------
+
+class AuthenticationError(Exception):
+    """Named as the anthropic SDK's class, so failure_kind sees the same type name."""
+
+
+def test_keys_check_reports_each_alias_without_the_key(monkeypatch, capsys):
+    from src.agent import kaggle_check
+    secrets = {"ANTHROPIC_API_KEY": "sk-secret-anthropic", "GEMINI_KEY_1": "g-secret-one", "GEMINI_KEY_2": "g-secret-two"}
+    monkeypatch.setattr(providers, "secret", secrets.get)
+    sent = []
+
+    def create(**params):
+        sent.append(params)
+        raise AuthenticationError("invalid x-api-key")
+
+    monkeypatch.setattr(providers, "anthropic_client",
+                        lambda: SimpleNamespace(messages=SimpleNamespace(create=create)))
+    outcomes = {"GEMINI_KEY_1": {"answer": "Hello"}, "GEMINI_KEY_2": providers.RateLimit("daily")}
+
+    def ask_entry(entry, prompt, settings):
+        assert settings == {"max_output_tokens": 5} and entry["model"] == test4_llm.MODELS["gemini"]["model"]
+        outcome = outcomes[entry["name"]]
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr(providers, "ask_entry", ask_entry)
+    with pytest.raises(SystemExit) as stop:
+        kaggle_check.keys()
+    assert stop.value.code == 1
+    printed = capsys.readouterr().out
+    assert "ANTHROPIC_API_KEY: FAIL (invalid key)" in printed and "GEMINI_KEY_1: OK" in printed
+    assert "GEMINI_KEY_2: FAIL (quota)" in printed and "3 keys checked, 2 failed" in printed
+    assert not any(value in printed or value[:6] in printed for value in secrets.values())
+    assert sent[0]["model"] == "claude-haiku-5-5" and sent[0]["max_tokens"] == 5
+    assert not list(manifest.RUNS_DIR.rglob("*.json"))  # a check, not a run
+
+
+def test_keys_check_passes_when_every_key_works(monkeypatch, capsys):
+    from src.agent import kaggle_check
+    monkeypatch.setattr(providers, "secret", {"GEMINI_KEY_1": "g"}.get)
+    monkeypatch.setattr(providers, "ask_entry", lambda entry, prompt, settings: {"answer": "Hi"})
+    kaggle_check.keys()
+    assert "GEMINI_KEY_1: OK" in capsys.readouterr().out
+
+
+def test_failure_kinds():
+    from src.agent import kaggle_check
+    named = lambda name, text="": type(name, (Exception,), {})(text)
+    assert kaggle_check.failure_kind(providers.RateLimit("minute")) == "rate limit"
+    assert kaggle_check.failure_kind(named("RateLimitError")) == "rate limit"
+    assert kaggle_check.failure_kind(named("BadRequestError", "Your credit balance is too low")) == "quota"
+    assert kaggle_check.failure_kind(named("APIConnectionError")) == "network"
+    assert kaggle_check.failure_kind(providers.ProviderError("failed: ClientError: 400 API key not valid")) == "invalid key"
+    assert kaggle_check.failure_kind(ValueError("x")) == "other (ValueError)"
