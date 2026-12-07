@@ -1,0 +1,3952 @@
+{
+  "spec": "spec/spec_v1.2.md: RQ6 test, agent run 3; Clarification before any code (7 Dec 2026)",
+  "created_at": "2026-12-07T07:26:55+00:00",
+  "mmlongbench": {
+    "repo": "yubo2333/MMLongBench-Doc",
+    "revision": "2ff6aa9237fc777b6627dc57a486e9225ac5fb86",
+    "dropped_overlap": [
+      "2021-Apple-Catalog.pdf",
+      "AMAZON_2017_10K.pdf",
+      "e79deb02a0c0e87511080836c5d4347b.pdf",
+      "mi_phone.pdf",
+      "nova_y70.pdf"
+    ],
+    "dropped_failed_download": [
+      "mi_phone.pdf",
+      "dr-vorapptchapter1emissionsources-121120210508-phpapp02_95.pdf"
+    ],
+    "documents": [
+      {
+        "doc_id": "05-03-18-political-release.pdf",
+        "sha256": "a1d9fc716060605412a10127c4e158febc9e2ae13af04cbcf88bcc789c474d49",
+        "questions": 6
+      },
+      {
+        "doc_id": "0b85477387a9d0cc33fca0f4becaa0e5.pdf",
+        "sha256": "004b6c63f504f3868b678e04339be94361434e405ff2cf54fbf84e894a71183c",
+        "questions": 3
+      },
+      {
+        "doc_id": "0e94b4197b10096b1f4c699701570fbf.pdf",
+        "sha256": "13ff22623b747d1facbb405369001c6d3793322b24a56365bb8cef89db2f903e",
+        "questions": 2
+      },
+      {
+        "doc_id": "11-21-16-Updated-Post-Election-Release.pdf",
+        "sha256": "8f49f93f1665fd5ff604e66ffed9649d8b18ce7f114ab43463aeac46cd3d00cb",
+        "questions": 1
+      },
+      {
+        "doc_id": "12-15-15-ISIS-and-terrorism-release-final.pdf",
+        "sha256": "67a67fe7666cc3ffdf8517220eed96b1f6b180b25bea2f2761f9d957d460a619",
+        "questions": 2
+      },
+      {
+        "doc_id": "2005.12872v3.pdf",
+        "sha256": "d4b846bd44896e1d21527f48eddc422c263c9a4f8a3fa4be249750956882698d",
+        "questions": 2
+      },
+      {
+        "doc_id": "2023.acl-long.386.pdf",
+        "sha256": "0928396891b1b209c34dcc16f44f334beaec69cc18c8d15d4d411239d5e40e26",
+        "questions": 4
+      },
+      {
+        "doc_id": "2023.findings-emnlp.248.pdf",
+        "sha256": "9c76e97f3009dac27c830f31c9f126f8650691919b711eab7658f4c1ea9c74b0",
+        "questions": 5
+      },
+      {
+        "doc_id": "2024.ug.eprospectus.pdf",
+        "sha256": "c99d936c7f64f74a7d62b99120eae3c005e0f3dc69d67a07569cc1730570cadc",
+        "questions": 2
+      },
+      {
+        "doc_id": "2210.02442v1.pdf",
+        "sha256": "d21971c4900736af848def300a03954f54a5827c3d14dfef77b5abcd0819555d",
+        "questions": 4
+      },
+      {
+        "doc_id": "2303.05039v2.pdf",
+        "sha256": "d12d658bde0b32460f392b15b75a5b3fa18b0d2528884909de1de34760cd84bc",
+        "questions": 3
+      },
+      {
+        "doc_id": "2303.08559v2.pdf",
+        "sha256": "14cbe24bdb2c54bc82811e9a0984780032ecbfd27a9b9871fb8e12921dcd159d",
+        "questions": 5
+      },
+      {
+        "doc_id": "2305.13186v3.pdf",
+        "sha256": "84d0c4afccf1b776b7a3c752c9f4b18580d199ccdbadc67a27f1fc02e9ea77ac",
+        "questions": 4
+      },
+      {
+        "doc_id": "2305.14160v4.pdf",
+        "sha256": "035b1659c5305a0c8157594cf41446fe72ade8d48efa99eb036dfa522d3431c4",
+        "questions": 2
+      },
+      {
+        "doc_id": "2306.05425v1.pdf",
+        "sha256": "570cc7bda7a340972d3d74f30de647039f3edca3fce42f992bca5ca7bf894579",
+        "questions": 4
+      },
+      {
+        "doc_id": "2307.09288v2.pdf",
+        "sha256": "1df284ce95f783002074bfe8f21d47c646b396ceb1736ea3ec0ea212fc070d91",
+        "questions": 6
+      },
+      {
+        "doc_id": "2310.05634v2.pdf",
+        "sha256": "7cb9c5f18f753325319d7cacf5d5a53d39ce1cf368c28fc85455388955cf0dfe",
+        "questions": 5
+      },
+      {
+        "doc_id": "2310.07609v1.pdf",
+        "sha256": "d42888b4f18c3838dddf1d72e977fb500fea77354246b2f8d1c0a62f92b46bd2",
+        "questions": 3
+      },
+      {
+        "doc_id": "2310.09158v1.pdf",
+        "sha256": "45e8a907fb0c10450be68cd1711548df85f806d66a8bfea9eb7adf51f4a3e227",
+        "questions": 4
+      },
+      {
+        "doc_id": "2311.16502v3.pdf",
+        "sha256": "48d87afcb1770e273491f946193f339c3e86ae85b46064e6e322ec732d42f2d1",
+        "questions": 8
+      },
+      {
+        "doc_id": "2312.04350v3.pdf",
+        "sha256": "6020ba90c4f16fb632cae4f698e565b25f713a58f13ebbdbd330ca5943b2fc24",
+        "questions": 4
+      },
+      {
+        "doc_id": "2312.09390v1.pdf",
+        "sha256": "720656b49d4c00dac26d6ebe10dad0d8482d3bcc87640a66b73867730b89515f",
+        "questions": 4
+      },
+      {
+        "doc_id": "2312.10997v5.pdf",
+        "sha256": "396a0fadeb4cd40f5c8ccc36b73a0815f6cb4d7f6bfa53b6c48c1f9aba7c7e02",
+        "questions": 5
+      },
+      {
+        "doc_id": "2401.18059v1.pdf",
+        "sha256": "01319e2e6e6ecfd504ee1bbda41d023f9e060bd3505ab3c161baa1d6d696cf75",
+        "questions": 4
+      },
+      {
+        "doc_id": "2405.09818v1.pdf",
+        "sha256": "60cc0caec7637ebd490e927f861500a9e191582f5babf1686d08ac454201ab6c",
+        "questions": 3
+      },
+      {
+        "doc_id": "3276a5b991c49cf5f9a4af0f7d6fce67.pdf",
+        "sha256": "03708bc596d91f8d0000bc44b0794b1300fffa24ab96419e361e483d0d47be93",
+        "questions": 3
+      },
+      {
+        "doc_id": "379f44022bb27aa53efd5d322c7b57bf.pdf",
+        "sha256": "08408fea6869f71b8bb85b86143ded39b28fc8b32a9090ceb64211febd446a67",
+        "questions": 6
+      },
+      {
+        "doc_id": "3M_2018_10K.pdf",
+        "sha256": "faf10c53fc6f1a8aa346ec3db79145e3ae6fbb3753c8064924e174d0a973934d",
+        "questions": 4
+      },
+      {
+        "doc_id": "52b3137455e7ca4df65021a200aef724.pdf",
+        "sha256": "b59a69ee9d61996ffb62e8c3db5f8ad41934c803f827f11d6b7da50f7e5026c4",
+        "questions": 1
+      },
+      {
+        "doc_id": "698bba535087fa9a7f9009e172a7f763.pdf",
+        "sha256": "be8b8e31e4804cd3a8dc5e67f4cf877b0295ded30f9db250a5694c3264acbbe0",
+        "questions": 7
+      },
+      {
+        "doc_id": "7c3f6204b3241f142f0f8eb8e1fefe7a.pdf",
+        "sha256": "c6cca153a7681b0af2b51f06f2528affe5b4198e3a3990a64cb0f62eb928f860",
+        "questions": 6
+      },
+      {
+        "doc_id": "8dfc21ec151fb9d3578fc32d5c4e5df9.pdf",
+        "sha256": "b38932583846e5de2daadcf65376621de643541ad2ec54f37ec205e4ebfc8b80",
+        "questions": 7
+      },
+      {
+        "doc_id": "8e7c4cb542ad160f80fb3d795ada35d8.pdf",
+        "sha256": "b5c5a7769d5fbcaf0ffc5bd7d67df17ce0c6c92dcadfa60cf34fff6d2c9161b0",
+        "questions": 5
+      },
+      {
+        "doc_id": "91521110100M_4K_UHD_Display_User_Manual_V1.1.pdf",
+        "sha256": "a3dfbac95e5c99ea9aa9fb830bd5f338d3278c7df28a775bc314acedc22b20d5",
+        "questions": 6
+      },
+      {
+        "doc_id": "936c0e2c2e6c8e0c07c51bfaf7fd0a83.pdf",
+        "sha256": "c340ba25ac7d837244e99d7bd692ae79fd3280682287874eaf0748da60e03171",
+        "questions": 3
+      },
+      {
+        "doc_id": "ACTIVISIONBLIZZARD_2019_10K.pdf",
+        "sha256": "017f1bbc1e37f2945a41fa2b5cf39d822e1e9d435a2c2b9c6b1cc76cd114a2df",
+        "questions": 4
+      },
+      {
+        "doc_id": "ADOBE_2015_10K.pdf",
+        "sha256": "f9ddba652f19e20752d98b1b4cedcebcb1a9a6d11dd23ab2e2f00f009a164c24",
+        "questions": 4
+      },
+      {
+        "doc_id": "BESTBUY_2023_10K.pdf",
+        "sha256": "7ca465d31a08be29e8c08d756644d33d818c7254a1215720f265227005cda696",
+        "questions": 17
+      },
+      {
+        "doc_id": "BRO-GL-MMONEY.pdf",
+        "sha256": "5967410aa6e7e69f0b8dfbcf1dcd15e4ffda0a7f4b87b406c48d73755a19cfeb",
+        "questions": 1
+      },
+      {
+        "doc_id": "Bergen-Brochure-en-2022-23.pdf",
+        "sha256": "f1c950b0504468709292128095a0f7b503b8f4107a42e1258cda7bc01192de7d",
+        "questions": 1
+      },
+      {
+        "doc_id": "COSTCO_2021_10K.pdf",
+        "sha256": "29e05b3862cf6ffa6cfda34ac82a9fa0fe76b67338c5924da3325c2ee3b08748",
+        "questions": 16
+      },
+      {
+        "doc_id": "Campaign_038_Introducing_AC_Whitepaper_v5e.pdf",
+        "sha256": "185095809183fcc58ed8dee7eac4da1011e042639ffa1bf1bdd817ed5049e4a0",
+        "questions": 4
+      },
+      {
+        "doc_id": "DSA-278777.pdf",
+        "sha256": "d7c46ad196d20c276142f7b7615beee9afc38b1f267c244440d1c0f76ee4d03b",
+        "questions": 3
+      },
+      {
+        "doc_id": "GPL-Graduate-Studies-Professional-Learning-Brochure-Jul-2021.pdf",
+        "sha256": "83424ce04cc38c567e121a1f6827e370a878917a8d8b5b7743e05f1c49042f5b",
+        "questions": 2
+      },
+      {
+        "doc_id": "ISEP_student_handbook_2020.pdf",
+        "sha256": "27163e80a71d12f267592d87c1112413ac85ed432c766f45e9558a47e6f9cb80",
+        "questions": 5
+      },
+      {
+        "doc_id": "Independents-Report.pdf",
+        "sha256": "bc1d3a07194f0423b4c2771bbb9bea45f80863518734fff7dab0930a6b467858",
+        "questions": 4
+      },
+      {
+        "doc_id": "Macbook_air.pdf",
+        "sha256": "d99de99131b4d8a5471d3e3d96befaa1e6152560d12a93f854c5dd95e54225aa",
+        "questions": 3
+      },
+      {
+        "doc_id": "NETFLIX_2015_10K.pdf",
+        "sha256": "b22ca874ef08f383bd0b1071677d44f4a242af668f855f00dc9c6d4ac94148e2",
+        "questions": 12
+      },
+      {
+        "doc_id": "NIKE_2021_10K.pdf",
+        "sha256": "73b54e5e0b1b0b33e51ac314f6d9a9db0bcc286269feb24a3445a5f1ff0f7789",
+        "questions": 10
+      },
+      {
+        "doc_id": "NUS-Business-School-BBA-Brochure-2024.pdf",
+        "sha256": "482a559e9e2cae5a831c11565786ac274d67e0f5b1096927e7fdf1c25152358e",
+        "questions": 1
+      },
+      {
+        "doc_id": "NUS-FASS-Graduate-Guidebook-2021-small.pdf",
+        "sha256": "8e7802bfbb70e4126bcc6a5f4d06bcc1c549dd24cf4c90a143eab8971abe66a8",
+        "questions": 5
+      },
+      {
+        "doc_id": "NYU_graduate.pdf",
+        "sha256": "16ee1cfbd58f9c6a3793c66ff5f4ec38dd864ac9fd7a9b7186f8af7db53f870b",
+        "questions": 6
+      },
+      {
+        "doc_id": "PG_20.07.30_U.S.-Views-China_final.pdf",
+        "sha256": "a529a14b12bfa3986b6b86c5ad26622f50e688332c03d4670ec9fe1b7076eb10",
+        "questions": 1
+      },
+      {
+        "doc_id": "PG_2020.03.09_US-Germany_FINAL.pdf",
+        "sha256": "538faebdf5ff106946523de5cf66c2a55dfd5f5cf1fa77558bf8bfad88ba4a86",
+        "questions": 1
+      },
+      {
+        "doc_id": "PG_2020.05.21_International-Cooperation-COVID_FINAL.pdf",
+        "sha256": "7b4ecd097f7fcb980c8cdcc1771915bcd0ff548de2de02194769d1c8c39d163c",
+        "questions": 4
+      },
+      {
+        "doc_id": "PG_2021.03.04_US-Views-on-China_FINAL.pdf",
+        "sha256": "a1d2be648c1752c4ec86c398ae3e199fd0976a61c4fcd4060a5497750425b461",
+        "questions": 2
+      },
+      {
+        "doc_id": "PH_2016.06.08_Economy-Final.pdf",
+        "sha256": "10e57152f44d1a2b2d5325c4aafec4970b573b672ab253fb233731f327e7856c",
+        "questions": 2
+      },
+      {
+        "doc_id": "PIP_Seniors-and-Tech-Use_040314.pdf",
+        "sha256": "11fc8671985f4a810ed635ba2df7ae29c2fc0632de230b2a02386b2fbad08103",
+        "questions": 8
+      },
+      {
+        "doc_id": "PI_2017.10.04_Automation_FINAL.pdf",
+        "sha256": "9c60be28b53db3b25cb758c7c50285f1ce475f94f926b77e53f59633f26c589c",
+        "questions": 2
+      },
+      {
+        "doc_id": "PI_2018.11.19_algorithms_FINAL.pdf",
+        "sha256": "4f8f9048760c3ef36fd08737cdf925628b6401a38164655571ac7ac1ce5f2450",
+        "questions": 2
+      },
+      {
+        "doc_id": "PP_2019.01.17_Trump-economy_FINAL2.pdf",
+        "sha256": "35450aabe044f8af225c0ef26cb770a4e36e87623ed1185aed25853bc3ba90bb",
+        "questions": 3
+      },
+      {
+        "doc_id": "PP_2020.08.06_COVID-19-Restrictions_FINAL-1.pdf",
+        "sha256": "db945aff713c1b81938db35a35cb27e3630c31c9f0a5c77d435df2d82e2d6ecf",
+        "questions": 3
+      },
+      {
+        "doc_id": "PP_2021.04.22_voting-access_REPORT.pdf",
+        "sha256": "192f585da0105856e0b56f286049fa5a23ae36b81bf54ae87ed2bb08b6f9778f",
+        "questions": 1
+      },
+      {
+        "doc_id": "PRE_2022.09.29_NSL-politics_REPORT.pdf",
+        "sha256": "e04912074ec706c890bae376722b87b6cb626b2b53b33d43bc029d5a17ac7601",
+        "questions": 1
+      },
+      {
+        "doc_id": "PS_2018.01.09_STEM_FINAL.pdf",
+        "sha256": "6fff1e95a1b944a416a0b4e5d9d4112b9716106cfdd16c3b2b21d9bca8b6bafa",
+        "questions": 4
+      },
+      {
+        "doc_id": "PWC_opportunity_of_lifetime.pdf",
+        "sha256": "ba92752271eac6db634d84d9ae29840f08e252b71a7e2ab0dc068e9e91a4ba4b",
+        "questions": 3
+      },
+      {
+        "doc_id": "Pew-Research-Center_Hispanic-Identity-Report_12.20.2017.pdf",
+        "sha256": "29502cf5dbeeed56204d62786c9a6e8c55579d72bce57b84d370c9fff503d164",
+        "questions": 1
+      },
+      {
+        "doc_id": "RAR.pdf",
+        "sha256": "154b7ddf558e01be8b11ded9aec5645b5a8db1052877e2c0aa6909cf9596377c",
+        "questions": 4
+      },
+      {
+        "doc_id": "SAO-StudentSupport_Guidebook-Content.pdf",
+        "sha256": "7515cd264f0a33a782169d938a291e9ec4fc81a094a30a4ecf951d4cfa7ff336",
+        "questions": 3
+      },
+      {
+        "doc_id": "STEPBACK.pdf",
+        "sha256": "1068e568b292ce57a6e980eab659fd084eb8a3c03bcedb2164cafc35337b5ad2",
+        "questions": 5
+      },
+      {
+        "doc_id": "Sinopolis-Chengdu.pdf",
+        "sha256": "850436eff14422e68332c66ad72c58232afe8983ce15dfb04a848a742ca4f0db",
+        "questions": 2
+      },
+      {
+        "doc_id": "SnapNTell.pdf",
+        "sha256": "595241adee0bb0612dc89c287240b8c8b59d1c7f15fe6c15b04e7e43d722a1b9",
+        "questions": 5
+      },
+      {
+        "doc_id": "StudentSupport_Guidebook.pdf",
+        "sha256": "7515cd264f0a33a782169d938a291e9ec4fc81a094a30a4ecf951d4cfa7ff336",
+        "questions": 1
+      },
+      {
+        "doc_id": "User_Manual_1500S_Classic_EN.pdf",
+        "sha256": "ba6a07e262b070f963cf1f4ef3372074d08e5820a833f130e67d597af211359c",
+        "questions": 5
+      },
+      {
+        "doc_id": "a4f3ced0696009fec3179f493e4f28c4.pdf",
+        "sha256": "702351312f3241cc51d140064ba02ac63ec50581c3a8a664c9249908d8c0c30b",
+        "questions": 3
+      },
+      {
+        "doc_id": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+        "sha256": "b49aac986f8b13cdca3c429013ab668304e64eca8c72e85f9961acf3616d793e",
+        "questions": 9
+      },
+      {
+        "doc_id": "afe620b9beac86c1027b96d31d396407.pdf",
+        "sha256": "a7b0ae685a743a0acedd57477fd20e3ad0a09e15ec73203b83ea531facb4e5d9",
+        "questions": 14
+      },
+      {
+        "doc_id": "amb-siteaudits-ds15-150204174043-conversion-gate01_95.pdf",
+        "sha256": "181c9f34668397c8ff0e5e0ca7ceed59f2ec023a7fb51ee204983a57e2af779c",
+        "questions": 3
+      },
+      {
+        "doc_id": "asdaaburson-marstellerarabyouthsurvey2014-140407100615-phpapp01_95.pdf",
+        "sha256": "737e16a1aaac8ba108e7dc92d542960b93c07fe723593920b528557394e4986b",
+        "questions": 2
+      },
+      {
+        "doc_id": "b3m5kaeqm2w8n4bwcesw-140602121350-phpapp02_95.pdf",
+        "sha256": "43be9592854c7da10bf011335faec017b726ff2e23bb4ccae7e8fe88d7801f22",
+        "questions": 3
+      },
+      {
+        "doc_id": "bariumswallowpresentation-090810084400-phpapp01_95.pdf",
+        "sha256": "8fc1f4121b4fa69f2f87b37a6236bc40578b0a93e5c94fa886cfef751e0f11b6",
+        "questions": 3
+      },
+      {
+        "doc_id": "bdf54dxa.pdf",
+        "sha256": "d012fa4f6b35eab5507789709b08101d05c0993cc43ac9495165ef896620018b",
+        "questions": 3
+      },
+      {
+        "doc_id": "bigdatatrends-120723191058-phpapp02_95.pdf",
+        "sha256": "8cbcce574c75ffb1e78905910616493ad88242e98047aa93ec648a798a64ece3",
+        "questions": 1
+      },
+      {
+        "doc_id": "c31e6580d0175ab3f9d99d1ff0bfa000.pdf",
+        "sha256": "972056ce39de67fc3eef402099a8f58fa3388a5142b4314a286968e7999bbc74",
+        "questions": 6
+      },
+      {
+        "doc_id": "caltraincapacitymountainview1-150701205750-lva1-app6891_95.pdf",
+        "sha256": "ebe07324dff37acdb4f322bcea916736ce911a4b9e0678099a4e4a0ce2e0f418",
+        "questions": 3
+      },
+      {
+        "doc_id": "camry_ebrochure.pdf",
+        "sha256": "d3f8049bc0c48b735b7c4e0d6399ed9e8188afd332f58829f44e1c39cfb13528",
+        "questions": 3
+      },
+      {
+        "doc_id": "catvsdogdlpycon15se-150512122612-lva1-app6891_95.pdf",
+        "sha256": "40a74d3fc5e73c81465206a4043c19b850daf66fc5617756f5894d25ad054b4b",
+        "questions": 4
+      },
+      {
+        "doc_id": "chapter8-geneticscompatibilitymode-141214140247-conversion-gate02_95.pdf",
+        "sha256": "c4955415e7229ad3460f572dc7a4eac9c82ccdab0156cf22069f52046e5cb914",
+        "questions": 4
+      },
+      {
+        "doc_id": "competitiveoutcomes-091006065143-phpapp01_95.pdf",
+        "sha256": "964fc4748a7698dd5af398a714f97cf430ff93f8646b75021c43bfb392fae870",
+        "questions": 1
+      },
+      {
+        "doc_id": "csewt7zsecmmbzjufbyx-signature-24d91a254426c21c3079384270e1f138dc43a271cfe15d6d520d68205855b2a3-poli-150306115347-conversion-gate01_95.pdf",
+        "sha256": "68edff324f440da6f72a5372bc622f0f81ae3a243b921c6798912402368303df",
+        "questions": 4
+      },
+      {
+        "doc_id": "ddoseattle-150627210357-lva1-app6891_95.pdf",
+        "sha256": "2495123a46df51c4c552350d7bdaefc5a3f0dfb5f16d5b741b65b9bd7126f547",
+        "questions": 4
+      },
+      {
+        "doc_id": "digitalmeasurementframework22feb2011v6novideo-110221233835-phpapp01_95.pdf",
+        "sha256": "13562992665a0bcb5b7ae43f633c32005b03a78f189db00890cefdd4db862ba8",
+        "questions": 3
+      },
+      {
+        "doc_id": "disciplined-agile-business-analysis-160218012713_95.pdf",
+        "sha256": "1d2c0cb82cb55ae00a8121bc6fa476cb16057bd7c291cdd34323852ba125736c",
+        "questions": 2
+      },
+      {
+        "doc_id": "e639029d16094ea71d964e2fb953952b.pdf",
+        "sha256": "773e1fc44166300d1473853e48b2b0c3f16164e3e125b52db8c616a34fdf8ea7",
+        "questions": 4
+      },
+      {
+        "doc_id": "earlybird-110722143746-phpapp02_95.pdf",
+        "sha256": "5d2e813c9f5ff982ed03b16f925fa9b493e788941dbeb2569d83d82e40f9d904",
+        "questions": 2
+      },
+      {
+        "doc_id": "earthlinkweb-150213112111-conversion-gate02_95.pdf",
+        "sha256": "9548d570d5a26812882f7e4a9d022b00dd993fe9f11479d540a189b85ac93d75",
+        "questions": 7
+      },
+      {
+        "doc_id": "ecommerceopportunityindia-141124010546-conversion-gate01_95.pdf",
+        "sha256": "711e018acdc5c26fb0847bf98296d4f3935080d72bc959d7104a183ee376618f",
+        "questions": 6
+      },
+      {
+        "doc_id": "edb88a99670417f64a6b719646aed326.pdf",
+        "sha256": "c7ff0cf6af8e08ec6075f7bae1c4272e170058ac308bb43faa64194a38c6369f",
+        "questions": 4
+      },
+      {
+        "doc_id": "efd88e41c5f2606c57929cac6c1c0605.pdf",
+        "sha256": "6c5b29bf0cba703de3ce7baa19aaf61771596e906d388cee5fb40a1bda740d18",
+        "questions": 7
+      },
+      {
+        "doc_id": "efis-140411041451-phpapp01_95.pdf",
+        "sha256": "fedeac3e243be354fc875321e5f168441f2032e88ccadb9875267cb7cf7d67d6",
+        "questions": 2
+      },
+      {
+        "doc_id": "f1f5242528411b262be447e61e2eb10f.pdf",
+        "sha256": "120054270633261077812b834bf62fe3d60d812adcd750c9f082e71a12725622",
+        "questions": 3
+      },
+      {
+        "doc_id": "f86d073b0d735ac873a65d906ba82758.pdf",
+        "sha256": "712e7090d0c3e1001c184ce23f7c371e3b706a0d1bda4e6de09147160875e0e4",
+        "questions": 7
+      },
+      {
+        "doc_id": "f8d3a162ab9507e021d83dd109118b60.pdf",
+        "sha256": "f2eb17a3ad57b7cf547da596a67f71b00c00d4c7e93d03a5ad9ec2d16c5618dd",
+        "questions": 10
+      },
+      {
+        "doc_id": "fd76bbefe469561966e5387aa709c482.pdf",
+        "sha256": "3fc1c32fe534bc49d025c8699be4421a2abba60c71bdc360121c1f974e36a819",
+        "questions": 3
+      },
+      {
+        "doc_id": "fdac8d1e9ef56519371df7e6532df27d.pdf",
+        "sha256": "df65695cae4e30afe465edf187d334d55fa9a2c0ac7d72269cef09b38d2d39f1",
+        "questions": 3
+      },
+      {
+        "doc_id": "finalmediafindingspdf-141228031149-conversion-gate02_95.pdf",
+        "sha256": "e63ef520ce513cb19132f57d6efe8a59cf180a5a2aee4bbff1c4718804b06caa",
+        "questions": 5
+      },
+      {
+        "doc_id": "finalpresentationdeck-whatwhyhowofcertificationsocial-160324220748_95.pdf",
+        "sha256": "68e5cabd0df9afe788abadb337e5666e9dbfd458a777d25df370d3ff4a52a863",
+        "questions": 5
+      },
+      {
+        "doc_id": "formwork-150318073913-conversion-gate01_95.pdf",
+        "sha256": "7eefebebdb9c5b0f6ba96e7e0e493123e58955ad60f380e0f2bbe3c7427ab366",
+        "questions": 3
+      },
+      {
+        "doc_id": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+        "sha256": "9304adb2d85ad6065e05f832a6f315ea4f74bb4c30080fd103a0a0e014ae7111",
+        "questions": 9
+      },
+      {
+        "doc_id": "guojixueshengshenghuozhinanyingwen9.1.pdf",
+        "sha256": "b82471e5adf0c53bfeebddedf382cf81ee4ee2e3d8f4b21829adf525e7374463",
+        "questions": 1
+      },
+      {
+        "doc_id": "honor_watch_gs_pro.pdf",
+        "sha256": "2d5559e514dc54f616ffea8d8e054117e32da672bdbf9797883dd815fa990ee5",
+        "questions": 2
+      },
+      {
+        "doc_id": "indonesiamobilemarketresearch-ag-150106055934-conversion-gate02_95.pdf",
+        "sha256": "a0635f60d506ec1acaed5f331de89dec23e47c2184fd8f52e802def3540a81be",
+        "questions": 6
+      },
+      {
+        "doc_id": "measuringsuccessonfacebooktwitterlinkedin-160317142140_95.pdf",
+        "sha256": "8d5e3496c76816158c84abc2155284bae16f713c7501bf8da10e58a2bf871374",
+        "questions": 6
+      },
+      {
+        "doc_id": "mmdetection-readthedocs-io-en-v2.18.0.pdf",
+        "sha256": "8d7fccbf5690ad72fadcffda6f4a7aa808a79853398addf89f765e5f34ab8d9b",
+        "questions": 3
+      },
+      {
+        "doc_id": "nielsen2015musicbizpresentation-final-150526143534-lva1-app6891_95.pdf",
+        "sha256": "10adef9ab39eba5eb3679669e323145147d121892b1d3efd65407be301b40c97",
+        "questions": 3
+      },
+      {
+        "doc_id": "obs-productdesc-en.pdf",
+        "sha256": "67356c31d3733fc786b769a585ee7a2e8aae4e98b0dc113e8511d45832c099e9",
+        "questions": 3
+      },
+      {
+        "doc_id": "owners-manual-2170416.pdf",
+        "sha256": "91e70aaf49192b4deb640154a50d0b14976c831be11a7f858f9e953a761b8681",
+        "questions": 4
+      },
+      {
+        "doc_id": "q1-2023-bilibili-inc-investor-presentation.pdf",
+        "sha256": "6371f5760d51eef3ff66d6c4217ed8d3613e30cc59800c262511bc641db8d8c5",
+        "questions": 2
+      },
+      {
+        "doc_id": "reportq32015-151009093138-lva1-app6891_95.pdf",
+        "sha256": "2c9691d3a9dcd6bf400d3b20d2fc7a24bdf01bf0195b6e1ac602997847e2d021",
+        "questions": 2
+      },
+      {
+        "doc_id": "san-francisco-11-contents.pdf",
+        "sha256": "e538e1e713684742ce5d6686efefc8e5c182e6f62f1a79f59ed0b2f0bc1e7e80",
+        "questions": 4
+      },
+      {
+        "doc_id": "stereo_headset.pdf",
+        "sha256": "d17cde8229847cb53926e578d70410cf46f9dbfb8a0d62cf675e18c3625507e3",
+        "questions": 4
+      },
+      {
+        "doc_id": "t480_ug_en.pdf",
+        "sha256": "ee0393dadb951a955032b56dc4ac1a0b34a1ad425814b9f301c1b8f483b5f675",
+        "questions": 5
+      },
+      {
+        "doc_id": "tacl_a_00660.pdf",
+        "sha256": "40b3ef43cd3a003e5f9ed00426ee681d6d83cfa9c4a175f676d80b8fafd8c0cf",
+        "questions": 7
+      },
+      {
+        "doc_id": "transform-software-delivery-with-valueedge-brochure.pdf",
+        "sha256": "659e609bbae0bd631b18a1f20e58cbcaab083a4e99b5475797e95958308cdb85",
+        "questions": 1
+      },
+      {
+        "doc_id": "watch_d.pdf",
+        "sha256": "bb5fd3576ac080c867f200ddc90311cdb351fb8240c70c9468dc433936c136e6",
+        "questions": 3
+      },
+      {
+        "doc_id": "welcome-to-nus.pdf",
+        "sha256": "7dea5266e6c8eaa3e3549c6796dfab684cc7fa808e14386d6cf1e413479a61b3",
+        "questions": 3
+      }
+    ],
+    "word_for_word_eligible": [
+      "5dc343acae58",
+      "23abf72e99a5",
+      "d2e8d27dcfce",
+      "f4c2a78b1d13",
+      "107d7c13dc4f",
+      "a091557c516a",
+      "9011c6dc540d",
+      "773678423cfc",
+      "0a1fd1099e5c",
+      "7e72a1656b19",
+      "bf64560cacfb",
+      "eb8e988738ca",
+      "a92e8dbd62f6",
+      "9db1ad639891",
+      "eb85e74df6de",
+      "b64649d797db",
+      "760ad4371591",
+      "85ea080ebef8",
+      "f96e1aad45bb",
+      "7cdea862b580",
+      "0a51597170cf",
+      "88e6bb2d0489",
+      "eb61872a6047",
+      "ba2b5bea2d63",
+      "2096221ba761",
+      "4004bea0e5fa",
+      "6817f7af40cf",
+      "7bed880da5a5",
+      "5ff573393472",
+      "4372b77790b3",
+      "72fc8cc37634",
+      "8d4d221abfff",
+      "d4a380aa3327",
+      "99ee8adcebc4",
+      "8736a679e56e",
+      "0175a230aa8f",
+      "d9df903e4ab1",
+      "92a1037b0c97",
+      "d6a8a52f6bbd",
+      "6f1cfe864e7b",
+      "2f6a2b667754",
+      "a8b4fb7e7229",
+      "e827a89a8dae",
+      "8fd947a9652a",
+      "ef67e7fd3a8c",
+      "f9adbd449df7",
+      "34d32fe77f4a",
+      "35584c7a1c0a",
+      "c7c5ef1c5e69",
+      "581790b76d5f",
+      "7aea921b4c61",
+      "d876c0c68925",
+      "503e20a3415e",
+      "f95bb1d19c62",
+      "9c0f5f2f03d7",
+      "e8398a303c34",
+      "bf8937baa2b1",
+      "be6839d851bb",
+      "cedf8d84bd22",
+      "b1357862ee10",
+      "b0cf19f185d3",
+      "4c012d704e87",
+      "75f69ad14fbc",
+      "c0c09504fe65",
+      "9858fedc957e",
+      "e4774e43dda6",
+      "60ae475ec218",
+      "bb87d040432c",
+      "6da8feb8e9b1",
+      "eb03304e4f69",
+      "77b650f978aa",
+      "ce44f904854f",
+      "a543fe788438",
+      "56b530321b4b",
+      "edcc0fae1f83",
+      "7989976e874f",
+      "3cb8d3014b26",
+      "3f813a923f01",
+      "ce25fc36e990",
+      "ddc35607bea6",
+      "588ad631bd68",
+      "727ffe28a8ee",
+      "80e84cb78343",
+      "6318799f7e4a",
+      "5ea4ec266cb8",
+      "efcace9e33ce",
+      "677d15ae2b0a",
+      "3cc91141f266",
+      "73c4f6f57ba7",
+      "0df44ee4c3a4",
+      "f1b04b4541ae",
+      "61b74c0cdd77",
+      "3443e481019e",
+      "6b67bf9d82dd",
+      "049383bdea02",
+      "d7f9578b0420",
+      "82bdce2716a5",
+      "a840b8c8d456",
+      "7b28b0b36fed",
+      "a6fce2f57bc6",
+      "d6a504464db4",
+      "073a9436972d",
+      "92e61bb2c36b",
+      "3532ecbb218f",
+      "f96b7065e05b",
+      "414b067206dc",
+      "9d8eaba36ee1",
+      "a7f744c5d186",
+      "ca1457cd7e35",
+      "ff8fca78d39e",
+      "f3712da91562",
+      "fdbe7706ac01"
+    ]
+  },
+  "mixed": {
+    "seed": 42,
+    "image_percent": 30,
+    "dpi": 200,
+    "documents": [
+      {
+        "doc_id": "cuad_alamogordofinancialcorp_12_16_1999_ex_1_agency_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Agency Agreements/ALAMOGORDOFINANCIALCORP_12_16_1999-EX-1-AGENCY AGREEMENT.PDF",
+        "original_sha256": "b1343c741dbea784a4611d74619987d205761bcf5618b6e6d731a20808108bed",
+        "pdf": "data/rq6/mixed/cuad_alamogordofinancialcorp_12_16_1999_ex_1_agency_agreement.pdf",
+        "sha256": "c7b533b98bd646c8df67b63621202cc8b9ff2cbda82efd788dd7ad87575ad283",
+        "pages": 24,
+        "replaced_pages": [
+          2,
+          9,
+          10,
+          13,
+          14,
+          17,
+          19,
+          23
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_arconicrolledproductscorp_20191217_10_12b_ex_2_7_11923804_ex_2_7_trademark_license_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/License_Agreements/ArconicRolledProductsCorp_20191217_10-12B_EX-2.7_11923804_EX-2.7_Trademark License Agreement.pdf",
+        "original_sha256": "0bf080f4a8a0aaddb1d1a96e336f22009068c89090ffbb237ed7f899adf0beba",
+        "pdf": "data/rq6/mixed/cuad_arconicrolledproductscorp_20191217_10_12b_ex_2_7_11923804_ex_2_7_trademark_license_agreement.pdf",
+        "sha256": "3385527d7dbc624b38a6dbcb7e1d41ea7ecd6a546c9d55b91746e567f81f5113",
+        "pages": 6,
+        "replaced_pages": [
+          1,
+          5
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_atninternationalinc_20191108_10_q_ex_10_1_11878541_ex_10_1_maintenance_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Maintenance/AtnInternationalInc_20191108_10-Q_EX-10.1_11878541_EX-10.1_Maintenance Agreement.pdf",
+        "original_sha256": "70d0b708cb1858d18ebfc2711a44595a0e8f7d5256b305cf0d65a4fdb57a37cd",
+        "pdf": "data/rq6/mixed/cuad_atninternationalinc_20191108_10_q_ex_10_1_11878541_ex_10_1_maintenance_agreement.pdf",
+        "sha256": "cede308ff531d1e4c1798d3f6d02a05af66d3b65933029107979f38605fab1df",
+        "pages": 71,
+        "replaced_pages": [
+          5,
+          6,
+          9,
+          12,
+          24,
+          27,
+          32,
+          34,
+          35,
+          36,
+          40,
+          46,
+          48,
+          52,
+          54,
+          56,
+          57,
+          58,
+          60,
+          63,
+          64,
+          69
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_banuestrafinancialcorp_09_08_2006_ex_10_16_agency_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Agency Agreements/BANUESTRAFINANCIALCORP_09_08_2006-EX-10.16-AGENCY AGREEMENT.PDF",
+        "original_sha256": "7ce2c3beb03ac5ef977cb9b40a7af66b4fc17cb56fbeeb83e4aea3416f4f121d",
+        "pdf": "data/rq6/mixed/cuad_banuestrafinancialcorp_09_08_2006_ex_10_16_agency_agreement.pdf",
+        "sha256": "9d0bdc5b0164b80a3f17aa4abff98f35d0f0e2c1a17ef5d3edff8678f35138e3",
+        "pages": 14,
+        "replaced_pages": [
+          1,
+          6,
+          7,
+          8,
+          9
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_bolivarminingcorp_05_23_2003_ex_2_1_visp_web_site_building_and_hosting_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Hosting/BOLIVARMININGCORP_05_23_2003-EX-2.1-VISP WEB SITE BUILDING AND HOSTING AGREEMENT.PDF",
+        "original_sha256": "8f6f507b7b33b05baff66eaeebffc08231813997e1da7e3ef55b0671ef405b26",
+        "pdf": "data/rq6/mixed/cuad_bolivarminingcorp_05_23_2003_ex_2_1_visp_web_site_building_and_hosting_agreement.pdf",
+        "sha256": "521ca42bea69b13e3b25970ec221bf772aec86176a26b340bc59b22317b89163",
+        "pages": 3,
+        "replaced_pages": [
+          1
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_coralgoldresources_ltd_05_28_2020_ex_4_1_consulting_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_II/Commercial Contracts (Part II-A)/Consulting Agreements/CORALGOLDRESOURCES,LTD_05_28_2020-EX-4.1-CONSULTING AGREEMENT.PDF",
+        "original_sha256": "f829a78b942c85525c99258a7e8a62edb637228b9ffd7ce9ceb55f2c94e4a7a9",
+        "pdf": "data/rq6/mixed/cuad_coralgoldresources_ltd_05_28_2020_ex_4_1_consulting_agreement.pdf",
+        "sha256": "b18eca9297758a4cc299317b0a710741fea8b3e36585d31d982c354dd5de732b",
+        "pages": 11,
+        "replaced_pages": [
+          1,
+          5,
+          7,
+          10
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_curaegistechnologies_inc_05_26_2010_ex_1_corporate_sponsorship_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Sponsorship/CURAEGISTECHNOLOGIES,INC_05_26_2010-EX-1-CORPORATE SPONSORSHIP AGREEMENT.PDF",
+        "original_sha256": "3ae56879602068e4bbec185db9a8d940dbdd1a37641a1cf7704394aa01724f21",
+        "pdf": "data/rq6/mixed/cuad_curaegistechnologies_inc_05_26_2010_ex_1_corporate_sponsorship_agreement.pdf",
+        "sha256": "c43eb543a64fc87d9fd916b3930f0e95bd6e1475333244979ed2e48aa88f6dc6",
+        "pages": 3,
+        "replaced_pages": [
+          1
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_cyberianoutpostinc_07_09_1998_ex_10_13_promotion_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Promotion/CYBERIANOUTPOSTINC_07_09_1998-EX-10.13-PROMOTION AGREEMENT.PDF",
+        "original_sha256": "1c0c1c6d00341a428f17135abc1491efac98322d3d03d73c0ad5cbc6df9d45a0",
+        "pdf": "data/rq6/mixed/cuad_cyberianoutpostinc_07_09_1998_ex_10_13_promotion_agreement.pdf",
+        "sha256": "c0295ddb88846905c8c33ef9faf08cf8833198643318bf3fb9d57aef25e699b9",
+        "pages": 5,
+        "replaced_pages": [
+          1,
+          4
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_cardlyticsinc_20180112_s_1_ex_10_16_11002987_ex_10_16_maintenance_agreement3",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Maintenance/CardlyticsInc_20180112_S-1_EX-10.16_11002987_EX-10.16_Maintenance Agreement3.pdf",
+        "original_sha256": "1ba7a9a96e1c74e09dd157fbe9567931489702159d6ad833b60c44306d3d5c46",
+        "pdf": "data/rq6/mixed/cuad_cardlyticsinc_20180112_s_1_ex_10_16_11002987_ex_10_16_maintenance_agreement3.pdf",
+        "sha256": "ac48e6dca27f009078ee68d4ab9649255829d63d4fd9cabf181443dfc4d93e22",
+        "pages": 1,
+        "replaced_pages": [
+          1
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_cardlyticsinc_20180112_s_1_ex_10_16_11002987_ex_10_16_maintenance_agreement4",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Maintenance/CardlyticsInc_20180112_S-1_EX-10.16_11002987_EX-10.16_Maintenance Agreement4.pdf",
+        "original_sha256": "0f94e16d4e894aea708da54cb7d133cb77179917fbdcfac66b1601a830e610b0",
+        "pdf": "data/rq6/mixed/cuad_cardlyticsinc_20180112_s_1_ex_10_16_11002987_ex_10_16_maintenance_agreement4.pdf",
+        "sha256": "eb3aed7146bce8f30a297e8d0d257de4054130e72c2598e5bd89ed73fa79230d",
+        "pages": 4,
+        "replaced_pages": [
+          1,
+          4
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_ccrealestateincomefundadv_20181205_pos_8c_ex_99_h_3_11447739_ex_99_h_3_marketing_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Marketing/CcRealEstateIncomeFundadv_20181205_POS 8C_EX-99.(H)(3)_11447739_EX-99.(H)(3)_Marketing Agreement.pdf",
+        "original_sha256": "50f0d2742c2e4294c12a7a9f4f53498de7b97660fdc3f42c1ce902905c16854e",
+        "pdf": "data/rq6/mixed/cuad_ccrealestateincomefundadv_20181205_pos_8c_ex_99_h_3_11447739_ex_99_h_3_marketing_agreement.pdf",
+        "sha256": "f12affe5fb458d9a0945a8466e8dbf62cf43062fb075e4aba82280f3d1007062",
+        "pages": 14,
+        "replaced_pages": [
+          1,
+          6,
+          7,
+          8,
+          9
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_cerenceinc_20191002_8_k_ex_10_4_11827494_ex_10_4_intellectual_property_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/IP/CerenceInc_20191002_8-K_EX-10.4_11827494_EX-10.4_Intellectual Property Agreement.pdf",
+        "original_sha256": "90f601b037396d105278da91ff3db5edc973a673fa87da986327016e5f9a63d6",
+        "pdf": "data/rq6/mixed/cuad_cerenceinc_20191002_8_k_ex_10_4_11827494_ex_10_4_intellectual_property_agreement.pdf",
+        "sha256": "4321e86e183a3d33d250f0964b9e5ca7368f5dbac7aec47663281a6599e1908e",
+        "pages": 24,
+        "replaced_pages": [
+          2,
+          9,
+          10,
+          13,
+          14,
+          17,
+          19,
+          23
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_dynamexinc_06_06_1996_ex_10_4_transportation_services_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_II/Commercial Contracts (Part II-A)/Transportation/DYNAMEXINC_06_06_1996-EX-10.4-TRANSPORTATION SERVICES AGREEMENT.PDF",
+        "original_sha256": "9a043f22f7f177b9eac551a14fbf41e540d7e94b4404d1b902e8c881024d3776",
+        "pdf": "data/rq6/mixed/cuad_dynamexinc_06_06_1996_ex_10_4_transportation_services_agreement.pdf",
+        "sha256": "4090e36d37e7d943c15e03cded12fb72c9a45cb1527c1d823c563e323a152e8d",
+        "pages": 11,
+        "replaced_pages": [
+          1,
+          5,
+          7,
+          10
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_exactsciencescorp_20180822_8_k_ex_10_1_11331629_ex_10_1_promotion_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Promotion/ExactSciencesCorp_20180822_8-K_EX-10.1_11331629_EX-10.1_Promotion Agreement.pdf",
+        "original_sha256": "78dd8c5b0a62eb5e2882313414cda9d77997b369d6bf19bb970d344790a169c7",
+        "pdf": "data/rq6/mixed/cuad_exactsciencescorp_20180822_8_k_ex_10_1_11331629_ex_10_1_promotion_agreement.pdf",
+        "sha256": "dfc953d80b5c2abbb54b95ec6bef0bfda3a992101a506ad0e6ad8bd829e31937",
+        "pages": 59,
+        "replaced_pages": [
+          4,
+          5,
+          8,
+          11,
+          20,
+          28,
+          29,
+          30,
+          34,
+          35,
+          40,
+          41,
+          42,
+          45,
+          46,
+          51,
+          52,
+          56
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_freecook_20180605_s_1_ex_10_3_11233807_ex_10_3_hosting_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Hosting/Freecook_20180605_S-1_EX-10.3_11233807_EX-10.3_Hosting Agreement.pdf",
+        "original_sha256": "4f7f73fad7d3f00c1f17c11894ac56867d049a7de006b38f172120e5c7bf458e",
+        "pdf": "data/rq6/mixed/cuad_freecook_20180605_s_1_ex_10_3_11233807_ex_10_3_hosting_agreement.pdf",
+        "sha256": "c0d3f594476a531b9ccfdb8cf30c8b45b384bd730ba874a47b34eedce827c46e",
+        "pages": 3,
+        "replaced_pages": [
+          1
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_gwg_holdings_inc_orderly_marketing_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Marketing/GWG HOLDINGS, INC. - ORDERLY MARKETING AGREEMENT.PDF",
+        "original_sha256": "cf9947599defa9a2b46ad1d8704ef246dccaee370bcf21a97f77d063efdededd",
+        "pdf": "data/rq6/mixed/cuad_gwg_holdings_inc_orderly_marketing_agreement.pdf",
+        "sha256": "d8e3fdd83da4b25a33ff1ae4da9c7b22c824a212913160d19d3bd77e188ce5e2",
+        "pages": 17,
+        "replaced_pages": [
+          2,
+          7,
+          10,
+          11,
+          15,
+          16
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_garrettmotioninc_20181001_8_k_ex_2_4_11364532_ex_2_4_intellectual_property_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/IP/GarrettMotionInc_20181001_8-K_EX-2.4_11364532_EX-2.4_Intellectual Property Agreement.pdf",
+        "original_sha256": "f92c484e33943e0adb94e80e52fa17d6dcef3126ad355db4b1307d22a4185d51",
+        "pdf": "data/rq6/mixed/cuad_garrettmotioninc_20181001_8_k_ex_2_4_11364532_ex_2_4_intellectual_property_agreement.pdf",
+        "sha256": "a3bd3834029af74216b61694a02195bac95807fd5a3adb46fa44b0a33e3ccf18",
+        "pages": 22,
+        "replaced_pages": [
+          2,
+          9,
+          12,
+          14,
+          19,
+          20,
+          22
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_glumobileinc_20070319_s_1a_ex_10_09_436630_ex_10_09_content_license_agreement2",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/License_Agreements/GluMobileInc_20070319_S-1A_EX-10.09_436630_EX-10.09_Content License Agreement2.pdf",
+        "original_sha256": "5853806c32720feb0614546c39b5b339dbd2eee9d6d8e03dbedb4f96da681310",
+        "pdf": "data/rq6/mixed/cuad_glumobileinc_20070319_s_1a_ex_10_09_436630_ex_10_09_content_license_agreement2.pdf",
+        "sha256": "59f707c5b37769ddde0c8c6359b58365ea8d31f14adbd71c2fcb57debef00713",
+        "pages": 5,
+        "replaced_pages": [
+          1,
+          4
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_gopagecorp_20140221_10_k_ex_10_1_8432966_ex_10_1_content_license_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/License_Agreements/GopageCorp_20140221_10-K_EX-10.1_8432966_EX-10.1_Content License Agreement.pdf",
+        "original_sha256": "e47c0a306605c8fe15d018a7adfbda09dd19d7995bd0e9693df363ee9a75d4dd",
+        "pdf": "data/rq6/mixed/cuad_gopagecorp_20140221_10_k_ex_10_1_8432966_ex_10_1_content_license_agreement.pdf",
+        "sha256": "6eccba40a3d2cbfab03da3068c7abfcfbc224700cc9987344022b2b5f487fa38",
+        "pages": 20,
+        "replaced_pages": [
+          2,
+          8,
+          9,
+          12,
+          13,
+          18
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_halitron_inc_03_01_2005_ex_10_15_sponsorship_and_development_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_II/Commercial Contracts (Part II-A)/Sponsorship/HALITRON,INC_03_01_2005-EX-10.15-SPONSORSHIP AND DEVELOPMENT AGREEMENT.PDF",
+        "original_sha256": "a319c438c2bc047c63eccb4ad8c2100bf06be21c7515ec2e6959044a41caca1b",
+        "pdf": "data/rq6/mixed/cuad_halitron_inc_03_01_2005_ex_10_15_sponsorship_and_development_agreement.pdf",
+        "sha256": "3affc7d1d917d8fb5aa421db23229782d0cc1a4903a17d65e792bdcf02c3f81b",
+        "pages": 6,
+        "replaced_pages": [
+          1,
+          5
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_hemispherx_sales_marketing_distribution_and_supply_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Supply/HEMISPHERX - Sales, Marketing, Distribution, and Supply Agreement.PDF",
+        "original_sha256": "ba8d8c987145982b3bd71219b4cc78870e26323758cb0028d7bff24a821ad725",
+        "pdf": "data/rq6/mixed/cuad_hemispherx_sales_marketing_distribution_and_supply_agreement.pdf",
+        "sha256": "b5b2dc773ff92ea6aad281a79b0b83fac21998bdc90fc72d1cd992b4a98e5f92",
+        "pages": 28,
+        "replaced_pages": [
+          2,
+          3,
+          6,
+          11,
+          15,
+          17,
+          19,
+          22,
+          24
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_herimports_20161018_8_ka_ex_10_14_9765707_ex_10_14_maintenance_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Maintenance/HerImports_20161018_8-KA_EX-10.14_9765707_EX-10.14_Maintenance Agreement.pdf",
+        "original_sha256": "09f0aa439b6f1b49e8c46972498520d8218b117fa366a4a30ac131e0dc068c3a",
+        "pdf": "data/rq6/mixed/cuad_herimports_20161018_8_ka_ex_10_14_9765707_ex_10_14_maintenance_agreement.pdf",
+        "sha256": "784a7ca6d0948e7adcb1bc7665dfbcf81a4a28adb76cc8dad3cd02dfb06b308c",
+        "pages": 6,
+        "replaced_pages": [
+          1,
+          5
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_inktomicorp_06_08_1998_ex_10_14_software_hosting_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Hosting/INKTOMICORP_06_08_1998-EX-10.14-SOFTWARE HOSTING AGREEMENT.PDF",
+        "original_sha256": "6e2b2de9570b3c5700731532238c140a7f6a4ca7706a10f9dd8cf87bfb646203",
+        "pdf": "data/rq6/mixed/cuad_inktomicorp_06_08_1998_ex_10_14_software_hosting_agreement.pdf",
+        "sha256": "80911a1bb63ef6e77995d33c6f2972907c698e50748a781196b633a187631f71",
+        "pages": 17,
+        "replaced_pages": [
+          2,
+          7,
+          10,
+          11,
+          15,
+          16
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_intelligenthighwaysolutions_inc_01_18_2018_ex_10_1_strategic_alliance_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Strategic Alliance/INTELLIGENTHIGHWAYSOLUTIONS,INC_01_18_2018-EX-10.1-Strategic Alliance Agreement.PDF",
+        "original_sha256": "f9a387ed7292227f0f8f6aaffc102831089c8d8a2b0a900d33b4b3c4a04ec70e",
+        "pdf": "data/rq6/mixed/cuad_intelligenthighwaysolutions_inc_01_18_2018_ex_10_1_strategic_alliance_agreement.pdf",
+        "sha256": "c56a4ead0b5cd1e180e6b93b678c3bd1325442f048ebc8f79ba645d18615af91",
+        "pages": 6,
+        "replaced_pages": [
+          1,
+          5
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_kalloinc_11_03_2011_ex_10_1_strategic_alliance_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Strategic Alliance/KALLOINC_11_03_2011-EX-10.1-STRATEGIC ALLIANCE AGREEMENT.PDF",
+        "original_sha256": "21ea1dc2281ef02e36596c84b3b8bbc9a908a0d5b51a04ab9bad03bb3cf17f60",
+        "pdf": "data/rq6/mixed/cuad_kalloinc_11_03_2011_ex_10_1_strategic_alliance_agreement.pdf",
+        "sha256": "5670c475fd22748f3546fbfb7600b434053168e7441227e3be98246ff3b1e3c4",
+        "pages": 46,
+        "replaced_pages": [
+          3,
+          4,
+          9,
+          16,
+          17,
+          23,
+          27,
+          28,
+          33,
+          34,
+          36,
+          42,
+          43,
+          44
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_kingpharmaceuticalsinc_08_09_2006_ex_10_1_promotion_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Promotion/KINGPHARMACEUTICALSINC_08_09_2006-EX-10.1-PROMOTION AGREEMENT.PDF",
+        "original_sha256": "441259654d79dbb6d805c7b9204abd80757925368d18ebe9d81b1a976e58dc89",
+        "pdf": "data/rq6/mixed/cuad_kingpharmaceuticalsinc_08_09_2006_ex_10_1_promotion_agreement.pdf",
+        "sha256": "93daac3b4d863cb00d5500f28040e952589dd51a9196e90ffff587dba1bd613d",
+        "pages": 59,
+        "replaced_pages": [
+          4,
+          5,
+          8,
+          11,
+          20,
+          28,
+          29,
+          30,
+          34,
+          35,
+          40,
+          41,
+          42,
+          45,
+          46,
+          51,
+          52,
+          56
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_loyaltypointinc_11_16_2004_ex_10_2_reseller_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_II/Commercial Contracts (Part II-A)/Reseller/LOYALTYPOINTINC_11_16_2004-EX-10.2-RESELLER AGREEMENT.PDF",
+        "original_sha256": "3dfe8e61fc1cf051bc2646c19099b51d3c780070c8f2b69b0c53ae53db7bedcb",
+        "pdf": "data/rq6/mixed/cuad_loyaltypointinc_11_16_2004_ex_10_2_reseller_agreement.pdf",
+        "sha256": "f4dc36db8e46ba9f64790e657d65366922a0f9025ad6da5476ce0fba82ad4b7f",
+        "pages": 22,
+        "replaced_pages": [
+          2,
+          9,
+          12,
+          14,
+          19,
+          20,
+          22
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_manakoaservicescorp_11_21_2007_ex_7_5_strategic_alliance_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Strategic Alliance/MANAKOASERVICESCORP_11_21_2007-EX-7.5-STRATEGIC ALLIANCE AGREEMENT.PDF",
+        "original_sha256": "2ef8427550019e9ce3da35ae9f75af6e9cd16de7cc69745ec5774802c81f5b20",
+        "pdf": "data/rq6/mixed/cuad_manakoaservicescorp_11_21_2007_ex_7_5_strategic_alliance_agreement.pdf",
+        "sha256": "c22f8200f5b1cdc9ffea748e520d275be5a1abd227f7d4ed05a544b3ab0115bf",
+        "pages": 5,
+        "replaced_pages": [
+          1,
+          4
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_mphasetechnologiesinc_20030911_10_k_ex_10_15_1560667_ex_10_15_co_branding_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Co_Branding/MphaseTechnologiesInc_20030911_10-K_EX-10.15_1560667_EX-10.15_Co-Branding Agreement.pdf",
+        "original_sha256": "efbc9ae8acbdbba7fb92b6a0c5f561925e08a0e92d6906591b21c39f9935e4aa",
+        "pdf": "data/rq6/mixed/cuad_mphasetechnologiesinc_20030911_10_k_ex_10_15_1560667_ex_10_15_co_branding_agreement.pdf",
+        "sha256": "336fdd369b10c262441d8e28ae2e36ea1e20fda50c8f09767e112c3458ff985e",
+        "pages": 3,
+        "replaced_pages": [
+          1
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_on4communicationsinc_07_02_2009_ex_10_1_promotion_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_II/Commercial Contracts (Part II-A)/Promotion/ON4COMMUNICATIONSINC_07_02_2009-EX-10.1-PROMOTION AGREEMENT.PDF",
+        "original_sha256": "a9b066d1f29d100987170a1249f4067126b8f3cffd016438e64007f63ae6fb65",
+        "pdf": "data/rq6/mixed/cuad_on4communicationsinc_07_02_2009_ex_10_1_promotion_agreement.pdf",
+        "sha256": "789348e773babd3acf0a92cb8cf59cc2ff8ef410c554a24bbe39a7c9fe703fe7",
+        "pages": 5,
+        "replaced_pages": [
+          1,
+          4
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_otisworldwidecorp_04_03_2020_ex_10_4_intellectual_property_agreement_by_and_among_united_technologies_corporation_otis_worldwide_corporation_and_carrier_1",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/IP/OTISWORLDWIDECORP_04_03_2020-EX-10.4-INTELLECTUAL PROPERTY AGREEMENT by and among UNITED TECHNOLOGIES CORPORATION, OTIS WORLDWIDE CORPORATION and CARRIER ~1.PDF",
+        "original_sha256": "63dacf425a934ff9fd0299574b89963eb2f9f9a4176ae1f96ccc79ca05903aed",
+        "pdf": "data/rq6/mixed/cuad_otisworldwidecorp_04_03_2020_ex_10_4_intellectual_property_agreement_by_and_among_united_technologies_corporation_otis_worldwide_corporation_and_carrier_1.pdf",
+        "sha256": "5924a06ebe93f4c31e6b8c119847b5476dfa993a247848dc827f406c4d265dfe",
+        "pages": 23,
+        "replaced_pages": [
+          2,
+          9,
+          10,
+          13,
+          14,
+          19,
+          23
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_pacificsystemscontroltechnologyinc_08_24_2000_ex_10_53_sponsorship_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Sponsorship/PACIFICSYSTEMSCONTROLTECHNOLOGYINC_08_24_2000-EX-10.53-SPONSORSHIP AGREEMENT.PDF",
+        "original_sha256": "151cf6e6fb2a75fa360f2bd047dfd3d5fdb7f4be9bde71c29b3ddcde713e8ed3",
+        "pdf": "data/rq6/mixed/cuad_pacificsystemscontroltechnologyinc_08_24_2000_ex_10_53_sponsorship_agreement.pdf",
+        "sha256": "b29e1ebc0ab427c39cf56e87b09bff9a017574f72ad2215493268b267fdadd7e",
+        "pages": 2,
+        "replaced_pages": [
+          1
+        ],
+        "pages_without_text_before": [
+          2
+        ]
+      },
+      {
+        "doc_id": "cuad_phlvariableinsurancecoct_08_17_2009_ex_10_1_strategic_alliance_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Strategic Alliance/PHLVARIABLEINSURANCECOCT_08_17_2009-EX-10.1-STRATEGIC ALLIANCE AGREEMENT.PDF",
+        "original_sha256": "c72e9df312dd1a9c8bc1104ff1e3f5f83add0f8f6e89045bd90b1399f87e66b6",
+        "pdf": "data/rq6/mixed/cuad_phlvariableinsurancecoct_08_17_2009_ex_10_1_strategic_alliance_agreement.pdf",
+        "sha256": "319eba7df990c28ba39b96adaf611087c95b95080737e87464623d94516cf257",
+        "pages": 39,
+        "replaced_pages": [
+          3,
+          4,
+          8,
+          14,
+          20,
+          21,
+          23,
+          25,
+          29,
+          32,
+          34,
+          39
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_pcquotecominc_19990721_s_1a_ex_10_11_6377149_ex_10_11_co_branding_agreement2",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Co_Branding/PcquoteComInc_19990721_S-1A_EX-10.11_6377149_EX-10.11_Co-Branding Agreement2.pdf",
+        "original_sha256": "151d0b3f985788f2d26de4e1a16b143fad1aa53888c0efb1d2d9d841679a5d56",
+        "pdf": "data/rq6/mixed/cuad_pcquotecominc_19990721_s_1a_ex_10_11_6377149_ex_10_11_co_branding_agreement2.pdf",
+        "sha256": "ac7b9c0f9d217481c83efbe45fb573b14c6ed9a9d0d00e059ffaa72b33c481a0",
+        "pages": 2,
+        "replaced_pages": [
+          1
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_pfhospitalitygroupinc_20150923_10_12g_ex_10_1_9266710_ex_10_1_franchise_agreement1",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Franchise/PfHospitalityGroupInc_20150923_10-12G_EX-10.1_9266710_EX-10.1_Franchise Agreement1.pdf",
+        "original_sha256": "74c17bbd0db5536cf09e6eb2826f765954d4e1624f93448245d28e0bc36cc552",
+        "pdf": "data/rq6/mixed/cuad_pfhospitalitygroupinc_20150923_10_12g_ex_10_1_9266710_ex_10_1_franchise_agreement1.pdf",
+        "sha256": "1101194b8d40446ca7a508113badd62a3628944c00e67087a9235a9eea44d6de",
+        "pages": 42,
+        "replaced_pages": [
+          3,
+          4,
+          8,
+          15,
+          21,
+          22,
+          24,
+          26,
+          31,
+          34,
+          39,
+          41,
+          42
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_rangeresourceslouisianainc_20150417_8_k_ex_10_5_9045501_ex_10_5_transportation_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Transportation/RangeResourcesLouisianaInc_20150417_8-K_EX-10.5_9045501_EX-10.5_Transportation Agreement.pdf",
+        "original_sha256": "9ae3b024ee3a9d07bdd4bfc07df6a0da1e2aeddf735dbf8a0251543268d4052c",
+        "pdf": "data/rq6/mixed/cuad_rangeresourceslouisianainc_20150417_8_k_ex_10_5_9045501_ex_10_5_transportation_agreement.pdf",
+        "sha256": "793e79462e4a347ba7785ffbf30ba51c1074a62dbb474f6a87cf90953558dcad",
+        "pages": 40,
+        "replaced_pages": [
+          3,
+          4,
+          8,
+          15,
+          21,
+          24,
+          26,
+          30,
+          33,
+          38,
+          39,
+          40
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_sandridgeenergyinc_08_06_2009_ex_10_6_operations_and_maintenance_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Maintenance/SANDRIDGEENERGYINC_08_06_2009-EX-10.6-OPERATIONS AND MAINTENANCE AGREEMENT.PDF",
+        "original_sha256": "8b4daa6885f792c88614fe52e2f34f57953775f9d4cc5582588b8aa1ec5bb300",
+        "pdf": "data/rq6/mixed/cuad_sandridgeenergyinc_08_06_2009_ex_10_6_operations_and_maintenance_agreement.pdf",
+        "sha256": "d88f7cf8f557f040c1aa1567e2eb77fef82ed52ca8cb0832c9440d6b7779d9d0",
+        "pages": 29,
+        "replaced_pages": [
+          2,
+          3,
+          6,
+          11,
+          16,
+          18,
+          20,
+          23,
+          25
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_stwresourcesholdingcorp_08_06_2014_ex_10_1_cooperation_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Collaboration/STWRESOURCESHOLDINGCORP_08_06_2014-EX-10.1-COOPERATION AGREEMENT.PDF",
+        "original_sha256": "8f28bcb90a08795d0fd47caaea74209dd9d03e70b06da914505632fb4119b735",
+        "pdf": "data/rq6/mixed/cuad_stwresourcesholdingcorp_08_06_2014_ex_10_1_cooperation_agreement.pdf",
+        "sha256": "4581f7bfb1db7b5ba0a6f240bb66135c99b4d01b0bd1e323f3c87e61c3a25ff2",
+        "pages": 10,
+        "replaced_pages": [
+          1,
+          7,
+          10
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_salesforcecominc_20171122_10_q_ex_10_1_10961535_ex_10_1_reseller_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Reseller/SalesforcecomInc_20171122_10-Q_EX-10.1_10961535_EX-10.1_Reseller Agreement.pdf",
+        "original_sha256": "e5eac490d8ac0dac0fafd35e0a8872a3f9484e7648a7c93f5548b06cceeccdcd",
+        "pdf": "data/rq6/mixed/cuad_salesforcecominc_20171122_10_q_ex_10_1_10961535_ex_10_1_reseller_agreement.pdf",
+        "sha256": "c3828bb5167e89afecebaba9fb38310729b7deb5456601985ff189ea3ee6d361",
+        "pages": 2,
+        "replaced_pages": [
+          1
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_simplicityesportsgamingcompany_20181130_8_k_ex_10_1_11444071_ex_10_1_franchise_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Franchise/SimplicityEsportsGamingCompany_20181130_8-K_EX-10.1_11444071_EX-10.1_Franchise Agreement.pdf",
+        "original_sha256": "bef0da88d542d5f6bca89795103c8aac859b92d0d0cb0b9bb70950f655e013d6",
+        "pdf": "data/rq6/mixed/cuad_simplicityesportsgamingcompany_20181130_8_k_ex_10_1_11444071_ex_10_1_franchise_agreement.pdf",
+        "sha256": "8593186d54f0079c8c0784cacd3f0d33cfa43defce619f5d8ff9d3d947134f27",
+        "pages": 9,
+        "replaced_pages": [
+          1,
+          6,
+          7
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_theravancebiopharma_inc_05_08_2020_ex_10_2_service_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Service/THERAVANCEBIOPHARMA,INC_05_08_2020-EX-10.2-SERVICE AGREEMENT.PDF",
+        "original_sha256": "589abac559ba97b6a8688e97e0b324bf6c32a62c4a864f4c4c791520d7f092e9",
+        "pdf": "data/rq6/mixed/cuad_theravancebiopharma_inc_05_08_2020_ex_10_2_service_agreement.pdf",
+        "sha256": "aa6ff6e81396b8eccd368f6690d9f6977c044d5685bc7cc0bd62cb402f290dc1",
+        "pages": 14,
+        "replaced_pages": [
+          1,
+          6,
+          7,
+          8,
+          9
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_transmontaignepartnersllc_03_13_2020_ex_10_9_services_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Service/TRANSMONTAIGNEPARTNERSLLC_03_13_2020-EX-10.9-SERVICES AGREEMENT.PDF",
+        "original_sha256": "23b8364f24d6eeb07378af8a1c0c61cb7f076b0b9d98bfe941f4b164bf1f6240",
+        "pdf": "data/rq6/mixed/cuad_transmontaignepartnersllc_03_13_2020_ex_10_9_services_agreement.pdf",
+        "sha256": "819a165870845a38c0cdaec38251d8cf11cfa66d57bfb6959cc296707153924b",
+        "pages": 4,
+        "replaced_pages": [
+          1,
+          4
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_uaghinc_04_14_2004_ex_10_18_maintenance_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Maintenance/UAGHINC_04_14_2004-EX-10.18-MAINTENANCE AGREEMENT.PDF",
+        "original_sha256": "1b877cb1bf101f96c183afb27397963413fbafc209de3f060a640b441e185b4f",
+        "pdf": "data/rq6/mixed/cuad_uaghinc_04_14_2004_ex_10_18_maintenance_agreement.pdf",
+        "sha256": "478ab6b93c5305542fbeeeef8d64f3853aadefc6e4268991420e3b3adc5a79e5",
+        "pages": 9,
+        "replaced_pages": [
+          1,
+          6,
+          7
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_ultragenyxpharmaceuticalinc_12_23_2013_ex_10_9_supply_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Supply/ULTRAGENYXPHARMACEUTICALINC_12_23_2013-EX-10.9-SUPPLY AGREEMENT.PDF",
+        "original_sha256": "1967e1f1258c254f4dbb340bcc25e64c5f78c6ed907da3681497e7775f145aa7",
+        "pdf": "data/rq6/mixed/cuad_ultragenyxpharmaceuticalinc_12_23_2013_ex_10_9_supply_agreement.pdf",
+        "sha256": "56703bbfadfa756c008bcb04bd95052e0e7ec0cda76b4545a515fe7d13f00d88",
+        "pages": 7,
+        "replaced_pages": [
+          1,
+          5,
+          7
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_unitednationalbancorp_03_03_1999_ex_99_outsourcing_agreement_with_the_bisys_group_inc",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Outsourcing/UNITEDNATIONALBANCORP_03_03_1999-EX-99-Outsourcing Agreement with the BISYS Group, Inc..PDF",
+        "original_sha256": "d8e3d41a15fd57def18eacbcfd6ac9a234a9da94e8e19bc631580a57790929c2",
+        "pdf": "data/rq6/mixed/cuad_unitednationalbancorp_03_03_1999_ex_99_outsourcing_agreement_with_the_bisys_group_inc.pdf",
+        "sha256": "8d8099d04740d43d54e49a809831427a405ff56f3c16d66e190e55fd140e55e5",
+        "pages": 1,
+        "replaced_pages": [
+          1
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_vertexenergyinc_08_14_2014_ex_10_24_operation_and_maintenance_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Maintenance/VERTEXENERGYINC_08_14_2014-EX-10.24-OPERATION AND MAINTENANCE AGREEMENT.PDF",
+        "original_sha256": "3236d0b861fb5deff80982858b667b4b556077f4f913f097cfe3f62a3c875671",
+        "pdf": "data/rq6/mixed/cuad_vertexenergyinc_08_14_2014_ex_10_24_operation_and_maintenance_agreement.pdf",
+        "sha256": "608cf83fe5cd2da601988f13a893727f84a6cd7aa572ae5d1f1fa4be6d2e9fbf",
+        "pages": 24,
+        "replaced_pages": [
+          2,
+          9,
+          10,
+          13,
+          14,
+          17,
+          19,
+          23
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_warnerchilcottplc_12_31_2003_ex_4_36_development_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Development/WARNERCHILCOTTPLC_12_31_2003-EX-4.36-DEVELOPMENT AGREEMENT.PDF",
+        "original_sha256": "d76a843b68e8c277b592373d34a25adc7be1b00cd397af0260bc852e9b0634da",
+        "pdf": "data/rq6/mixed/cuad_warnerchilcottplc_12_31_2003_ex_4_36_development_agreement.pdf",
+        "sha256": "efb98d2c982fff32e5b70e737e171f34142bc9f237701ff341f22a0ce17a273c",
+        "pages": 6,
+        "replaced_pages": [
+          1,
+          5
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_westpharmaceuticalservicesinc_20200116_8_k_ex_10_1_11947529_ex_10_1_supply_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_I/Supply/WestPharmaceuticalServicesInc_20200116_8-K_EX-10.1_11947529_EX-10.1_Supply Agreement.pdf",
+        "original_sha256": "ea25e96ed00b46720b9faaacbce0369e8e9b77c61cb86777cedf87189226af6d",
+        "pdf": "data/rq6/mixed/cuad_westpharmaceuticalservicesinc_20200116_8_k_ex_10_1_11947529_ex_10_1_supply_agreement.pdf",
+        "sha256": "843efa550dc74aa524a4e6895a4e4974d5b46c351f4b539c7eb91af5e445d781",
+        "pages": 25,
+        "replaced_pages": [
+          2,
+          3,
+          10,
+          14,
+          15,
+          18,
+          20,
+          22
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_xybernautcorp_07_12_2002_ex_4_sponsorship_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_II/Commercial Contracts (Part II-A)/Sponsorship/XYBERNAUTCORP_07_12_2002-EX-4-SPONSORSHIP AGREEMENT.PDF",
+        "original_sha256": "b6e0f5fc30fdcfc8f634b81674d61d7b67e72d1c84a8a6ffc792d261cd44bc8a",
+        "pdf": "data/rq6/mixed/cuad_xybernautcorp_07_12_2002_ex_4_sponsorship_agreement.pdf",
+        "sha256": "cac03e622ea55f40fdabbc8411ed32cdc439b0e0a4ce04d6454a2e58d6e09a0c",
+        "pages": 9,
+        "replaced_pages": [
+          1,
+          6,
+          7
+        ],
+        "pages_without_text_before": []
+      },
+      {
+        "doc_id": "cuad_zondwindsystempartnersltdseries85_b_04_03_2006_ex_10_management_and_maintenance_agreement",
+        "source_path": "CUAD_v1/full_contract_pdf/Part_III/Maintenance/ZONDWINDSYSTEMPARTNERSLTDSERIES85-B_04_03_2006-EX-10-MANAGEMENT AND MAINTENANCE AGREEMENT.PDF",
+        "original_sha256": "6e8542a907324fb3b5a0c2fe21f4d29117e48274524c4f9bb467e2ac712f7b13",
+        "pdf": "data/rq6/mixed/cuad_zondwindsystempartnersltdseries85_b_04_03_2006_ex_10_management_and_maintenance_agreement.pdf",
+        "sha256": "3c165621f2e2326b35ba6e509af44c1b79f3c16b2b76d08ef0237e9a74a75314",
+        "pages": 5,
+        "replaced_pages": [
+          1,
+          4
+        ],
+        "pages_without_text_before": []
+      }
+    ],
+    "gold_located": [
+      {
+        "qid": "7ac6ebfe16a0",
+        "gold_pages": [
+          22
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "de7f482d0dc7",
+        "gold_pages": [
+          22
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "b6795c1aab58",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "567c324e738f",
+        "gold_pages": [
+          4
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "4f74d8c77197",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "92a50aab2321",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "ab5a73f40315",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "819fcef275c9",
+        "gold_pages": [
+          15
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "33fc48074b96",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "fd07c9c1c25f",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "98d851ec3e33",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "56438acdad7f",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "bff4b2cd28ec",
+        "gold_pages": [
+          2
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "efe8fdf38976",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "db37dc6c99ed",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "0447094469c3",
+        "gold_pages": [
+          8
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "78c255be633e",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "ea13f8dfef0f",
+        "gold_pages": [
+          3
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "2f89a8f62b40",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "14770224e3e1",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "ecaaf116e886",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "728eb9369ac9",
+        "gold_pages": [
+          3
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "5f3584ec6091",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "2406d273c2e9",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "1effe39d1d13",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "52e326b3fe96",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "2e005e6efd6d",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "c7d20c8f4c8c",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "10fb22d27131",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "7e72ba738623",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "6c1168c25823",
+        "gold_pages": [
+          1,
+          11
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "357198b0d958",
+        "gold_pages": [
+          10
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "8c192039c318",
+        "gold_pages": [
+          3
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "9c6739599f74",
+        "gold_pages": [
+          13
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "5ee63828caba",
+        "gold_pages": [
+          10,
+          12
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "3bac8882584f",
+        "gold_pages": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "c0ffd212227b",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "c0eb8e421e96",
+        "gold_pages": [
+          9
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "88add6da1973",
+        "gold_pages": [
+          2
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "5db204b69167",
+        "gold_pages": [
+          21
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "777224c1cd06",
+        "gold_pages": [
+          22
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "a6caaaf7f4d8",
+        "gold_pages": [
+          54
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "865cd5a71601",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "8cfa75a701d1",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "99fff94ea9b9",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "9d84151df59f",
+        "gold_pages": [
+          6
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "fb192592f0d2",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "5a6ce28e3976",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "297fea181ce4",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "f149c485332b",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "6a3ee2209531",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "51840788df9d",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "d150f7c3ef4e",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "6c6b6642c369",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "37ba0cc498b7",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "5eb11699c171",
+        "gold_pages": [
+          15
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "2a33428f80fc",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "f64532cdf06a",
+        "gold_pages": [
+          3
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "709498ca10aa",
+        "gold_pages": [
+          4
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "537cfd6cec37",
+        "gold_pages": [
+          5
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "32af8e7d43d5",
+        "gold_pages": [
+          11
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "30fbc9cfa62f",
+        "gold_pages": [
+          6
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "a2453bd66410",
+        "gold_pages": [
+          11
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "03edc2fa39ff",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "fd1d1dc852e1",
+        "gold_pages": [
+          1,
+          4
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "c2f693ab0123",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "45d7ad334a81",
+        "gold_pages": [
+          10
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "e6167f43c895",
+        "gold_pages": [
+          5
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "a0aedcb2062a",
+        "gold_pages": [
+          2
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "c5b140faeb80",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "80a594e36a00",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "f4542b4b62af",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "35911a9045d4",
+        "gold_pages": [
+          15
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "d9251e4e7928",
+        "gold_pages": [
+          7
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "2fb47822404b",
+        "gold_pages": [
+          12
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "16c3bd88be35",
+        "gold_pages": [
+          11
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "fbb7dcbabb36",
+        "gold_pages": [
+          11,
+          47
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "f7e699885ec1",
+        "gold_pages": [
+          45,
+          46
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "57294773f4af",
+        "gold_pages": [
+          13
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "0996621e96fb",
+        "gold_pages": [
+          12
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "805d005330d9",
+        "gold_pages": [
+          12,
+          15
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "028a219bf355",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "d6c37dbd7077",
+        "gold_pages": [
+          2
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "f102a22ab42b",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "5381caada883",
+        "gold_pages": [
+          2
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "888daad94609",
+        "gold_pages": [
+          2
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "fe40893cdd45",
+        "gold_pages": [
+          2
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "d6a4f1186f83",
+        "gold_pages": [
+          5
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "e36d82a26083",
+        "gold_pages": [
+          4
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "dd1616e06800",
+        "gold_pages": [
+          1,
+          5
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "261e9e52e220",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "0113786bf16a",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "51544e82ba51",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "e8e2ce4df240",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "ddfcff5eeffd",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "7129fd966014",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "0f99ce44e1c3",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "e8bfff835455",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "126e1972aaf9",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "5e79e3684b7a",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "5167e4544d8f",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "2f9704bca4b2",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "cdf41c47bbc5",
+        "gold_pages": [
+          4,
+          5,
+          35,
+          36
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "ad24823054b7",
+        "gold_pages": [
+          15,
+          26
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "3c8f481dabed",
+        "gold_pages": [
+          29
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "2031e236dc55",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "69b9e031d05f",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "c8733fa7c130",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "af67d715f27a",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "1e6e1078d937",
+        "gold_pages": [
+          19
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "b7307bbeee33",
+        "gold_pages": [
+          26
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "548190d53bb0",
+        "gold_pages": [
+          1,
+          2,
+          3
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "5a6c41dde3f3",
+        "gold_pages": [
+          4,
+          6
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "abd75b588364",
+        "gold_pages": [
+          4
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "cf06c8015204",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "121da26f7eca",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "0faed5507739",
+        "gold_pages": [
+          1,
+          2
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "dd0b827c734b",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "a9a07a66f03c",
+        "gold_pages": [
+          7
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "882394554e4f",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "58e0629d1d28",
+        "gold_pages": [
+          8
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "637eeb44b842",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "53f770d0b492",
+        "gold_pages": [
+          2,
+          6,
+          8
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "b360c02cc22b",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "508271f7a763",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "b602e10c9512",
+        "gold_pages": [
+          1,
+          4
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "12d03c26596d",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "6fbcab9e5ece",
+        "gold_pages": [
+          3,
+          5
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "c9998a69eef2",
+        "gold_pages": [
+          6
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "bcffc5f27da9",
+        "gold_pages": [],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "7342e7bc6fd6",
+        "gold_pages": [
+          4
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "a09afac8b57e",
+        "gold_pages": [
+          5
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "70d205b282ca",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "47a6bb0b4478",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "4d0e78dcafd7",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "a4be6fc3a288",
+        "gold_pages": [
+          9
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "faba7e8809e1",
+        "gold_pages": [
+          4,
+          18,
+          19
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "38a1f92367d1",
+        "gold_pages": [
+          4
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "01ef0bddedbe",
+        "gold_pages": [
+          5
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "118d8a8f5c1b",
+        "gold_pages": [
+          5
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "59e1b7fa985e",
+        "gold_pages": [
+          4
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "7fee234ad8c1",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "c3246b058c26",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "26db26aae562",
+        "gold_pages": [
+          8
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "4e91aec8812a",
+        "gold_pages": [
+          4
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "5d62ad714b1b",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "62c64aa042d2",
+        "gold_pages": [
+          4
+        ],
+        "on_replaced_page": false
+      },
+      {
+        "qid": "f3a73fba9a36",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "4f92f6fc5b3b",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      },
+      {
+        "qid": "ae1862d4a193",
+        "gold_pages": [
+          1
+        ],
+        "on_replaced_page": true
+      }
+    ]
+  },
+  "question_lists": {
+    "data/rq6/mmlb_questions.csv": {
+      "sha256": "a902cfe67fdaefe3a48928d846930f40d8d9f1d36aba36b93a294f30a88169c9",
+      "qids": [
+        "96a0b15d84a4",
+        "4b83ce999b9e",
+        "c43cb91a556d",
+        "de9883ffdd25",
+        "c09b813f096c",
+        "d3fdb7e67077",
+        "891308dbb3d6",
+        "5dc343acae58",
+        "bfe7d9d1a66e",
+        "23abf72e99a5",
+        "d2e8d27dcfce",
+        "6438dac0040a",
+        "4b5a9aeb942a",
+        "9f9634ee8647",
+        "f4c2a78b1d13",
+        "ad220abccb18",
+        "04fa645cd68c",
+        "32b0cfc81819",
+        "107d7c13dc4f",
+        "d5b99c89f435",
+        "a091557c516a",
+        "e01ba397a0ed",
+        "a2c5ec318243",
+        "9011c6dc540d",
+        "773678423cfc",
+        "3c6ebe1a7776",
+        "37da132af889",
+        "c7901112f47a",
+        "0a1fd1099e5c",
+        "fd04da1fb619",
+        "bebfe172803b",
+        "16a149d6e01e",
+        "1cabaf5c3704",
+        "38b2f158cf0c",
+        "88e276a4c992",
+        "8b2dae0e8ef3",
+        "7e72a1656b19",
+        "b07cfcb7fb05",
+        "cc8472b1135a",
+        "96aeb8ff1904",
+        "0defb98a21b5",
+        "1a6c745477b6",
+        "6176119d3ab0",
+        "781fdb46170b",
+        "385349b30fe3",
+        "c7547b02d5de",
+        "828b55000b64",
+        "bf64560cacfb",
+        "de5810e7a807",
+        "eb8e988738ca",
+        "c3e1246f7729",
+        "4c020be8de39",
+        "af0f7d3ce24c",
+        "a92e8dbd62f6",
+        "9db1ad639891",
+        "eb85e74df6de",
+        "b64649d797db",
+        "760ad4371591",
+        "ebfe9015eaea",
+        "bfb070e618c8",
+        "f79c94a75856",
+        "177c19a7fec8",
+        "b1c0e9d7ada4",
+        "7ccae40d9fb2",
+        "01e6830b32b3",
+        "10ac0852c3e5",
+        "05a638819ba0",
+        "85ea080ebef8",
+        "80a0a28db46b",
+        "09ec18537425",
+        "3c117c51751b",
+        "cd45a07c1a81",
+        "e37244076749",
+        "4cd131590fca",
+        "8d3e1b2d71d0",
+        "54e2b11dd69f",
+        "f96e1aad45bb",
+        "6bdec293e9f2",
+        "7cdea862b580",
+        "cb79ac8a8435",
+        "8d65e60ab7da",
+        "2a23a50fd025",
+        "0a51597170cf",
+        "63380628d923",
+        "b673d1f87c66",
+        "ec75e4dba6fb",
+        "ac206bcbf452",
+        "88e6bb2d0489",
+        "8bfca1fe773e",
+        "cc7517b69638",
+        "b540f4dac084",
+        "86bbe8fa3ed8",
+        "7b2bda4fcdd3",
+        "eb61872a6047",
+        "35a25c18229d",
+        "6c99ea4eb8b9",
+        "3f8311f99783",
+        "5390e5bdc0a6",
+        "091250fb261a",
+        "083b1d451bbf",
+        "e7a489ed3da1",
+        "dfbfda3c645f",
+        "95919010b282",
+        "ba2b5bea2d63",
+        "48cfccadfe22",
+        "e755888b385a",
+        "2096221ba761",
+        "309a5d742cab",
+        "68645645d446",
+        "2a215c17bf28",
+        "4004bea0e5fa",
+        "3307b9570171",
+        "553a81e69477",
+        "6817f7af40cf",
+        "7bed880da5a5",
+        "5ff573393472",
+        "8b967c762c3f",
+        "e504ae0d088f",
+        "8149bbf11825",
+        "fc8db608f007",
+        "77df27bf50ed",
+        "c86acae6a237",
+        "4372b77790b3",
+        "09c40c8e070e",
+        "72fc8cc37634",
+        "709b8370a1a2",
+        "670700e3bc3c",
+        "8d4d221abfff",
+        "d4a380aa3327",
+        "219901a02624",
+        "ccb78d893637",
+        "c4336b8220af",
+        "6275865bfc36",
+        "3c4c4d9cd6c1",
+        "6b6f5cbcbd25",
+        "f338a3f55f57",
+        "99ee8adcebc4",
+        "2b90ece5165b",
+        "935c25e420cc",
+        "03cd243a4df3",
+        "8736a679e56e",
+        "e88c8eba13ed",
+        "0175a230aa8f",
+        "0f4596089ebb",
+        "6ce377134886",
+        "b0ccd91c9705",
+        "d9df903e4ab1",
+        "aa0c925134c7",
+        "48212bcdba54",
+        "b22b4fd696fc",
+        "92a1037b0c97",
+        "656ce9356306",
+        "f82b42127c56",
+        "6ab17640b428",
+        "5948ea5ce6ec",
+        "09b65c1f1c06",
+        "fbf414b1db81",
+        "cfb0626407af",
+        "d6a8a52f6bbd",
+        "cf40e832e8d9",
+        "5f130def8bf1",
+        "6f1cfe864e7b",
+        "2f6a2b667754",
+        "a43a00e60254",
+        "a8b4fb7e7229",
+        "5af38e2698f3",
+        "f5eb93d84414",
+        "d49c19751748",
+        "36d28adfa32e",
+        "2cc46548cd5d",
+        "a5e5b07a7981",
+        "9f5b32c9ec51",
+        "1bbffa30a035",
+        "6fa39d820611",
+        "6b9e2b60d4a8",
+        "15daf4419cd8",
+        "e32ae5bba9a1",
+        "049636680068",
+        "510c11212dfa",
+        "c1d2e46f2815",
+        "38b7efbdad3a",
+        "a2130129a065",
+        "1366dde54b85",
+        "d63fb680d832",
+        "e827a89a8dae",
+        "8fd947a9652a",
+        "9eb29a25ceb2",
+        "ec7ff8aa4e62",
+        "ef67e7fd3a8c",
+        "cf9e8a5df316",
+        "f9adbd449df7",
+        "34d32fe77f4a",
+        "8f68393db3d6",
+        "60bda176877a",
+        "0ef40e1c0f6f",
+        "b235deb443e7",
+        "1dd2cf0df66b",
+        "c298bfa58cb5",
+        "35584c7a1c0a",
+        "c7c5ef1c5e69",
+        "26a78c9aac41",
+        "40f0abb5a911",
+        "5211cd602195",
+        "87d84cdc8d70",
+        "491906767508",
+        "581790b76d5f",
+        "2db6a02c630c",
+        "847a4565e48a",
+        "4db35aeffa94",
+        "5354b0ada8d3",
+        "b712cc840bec",
+        "7aea921b4c61",
+        "9b9879822850",
+        "66dd62f3fa3c",
+        "7244e0ad5a53",
+        "d876c0c68925",
+        "503e20a3415e",
+        "435d5f68820b",
+        "6cfd6ed3a57c",
+        "bb41a2e118de",
+        "437f0269426a",
+        "93db0453b97c",
+        "dac1145fe3c0",
+        "90744ea1d4a8",
+        "47f4b525f23b",
+        "f695d9913916",
+        "f3fe4285610a",
+        "ba0d95bf433d",
+        "4f2362678634",
+        "fa84f8c163c8",
+        "0e34542f04b3",
+        "ec715df12044",
+        "bd3aa8b17199",
+        "54fb37e309b6",
+        "e2d0a988f105",
+        "f95bb1d19c62",
+        "9c0f5f2f03d7",
+        "e14f4cc5c866",
+        "20ebd20ec6a7",
+        "b7453858088e",
+        "773830b05b72",
+        "42eec866051c",
+        "b80d79d8a6e0",
+        "ee0fc2f17b37",
+        "c8cb8210b929",
+        "4f29e5f7fd6a",
+        "0186bfe0df9a",
+        "c1c28742c424",
+        "feaede1b30fa",
+        "963da8189a7c",
+        "e8398a303c34",
+        "b4d043000e03",
+        "05d3f2dee0b0",
+        "ccdd2d152287",
+        "b1dfd0a3bc70",
+        "a67006a70708",
+        "b7c0a4f7b325",
+        "595c9198a677",
+        "a336cea90867",
+        "16f0b8d3bdc5",
+        "37b899531c30",
+        "6f54d767d090",
+        "c673563c2a5e",
+        "a998f42d0873",
+        "40f73df60069",
+        "91089ca6726e",
+        "6d21ac75af3a",
+        "89231e8badd0",
+        "6131fd40e370",
+        "c7144f6d8793",
+        "673f82456bb1",
+        "caf97db8c4af",
+        "73bb636ff50b",
+        "bf8937baa2b1",
+        "4060ed0b98a7",
+        "18dac7690f19",
+        "0ecc0a8ce6ee",
+        "289ffe6297c2",
+        "be6839d851bb",
+        "4df19776391c",
+        "9c8806b46a6c",
+        "ccf197c06364",
+        "5f7617521970",
+        "ba5616ee3650",
+        "cedf8d84bd22",
+        "b1357862ee10",
+        "b0cf19f185d3",
+        "9efbda739946",
+        "9ba4b755ebd2",
+        "def9fffa7bd9",
+        "03342b805bb5",
+        "7faae5484e0e",
+        "d560f64472fb",
+        "dee88885f67a",
+        "59e1e4196d90",
+        "388aa185fc8e",
+        "f80869f7aeb3",
+        "c88ec50cf013",
+        "60623a9b0bc6",
+        "1374df0bbfff",
+        "6991512cc48c",
+        "4c012d704e87",
+        "aaa34453f962",
+        "8e54177e358c",
+        "75f69ad14fbc",
+        "c0c09504fe65",
+        "ca2e5e48b477",
+        "6c77ca58cd83",
+        "9858fedc957e",
+        "3de7aaae1e85",
+        "e4774e43dda6",
+        "60ae475ec218",
+        "c52807d6e5ee",
+        "bb87d040432c",
+        "47880fa6a956",
+        "549933e0de92",
+        "18c791852375",
+        "6165bfa71d01",
+        "f988a84e4a90",
+        "2b07393deac9",
+        "056b921ff138",
+        "4301fe3d0625",
+        "6da8feb8e9b1",
+        "eb03304e4f69",
+        "781dfca7da95",
+        "ad49e9470bcb",
+        "d2269f4e5f87",
+        "d9007371e8aa",
+        "77b650f978aa",
+        "b90a6c1bf98a",
+        "8c037db6d3cc",
+        "32df6603ee8d",
+        "dcbeaf885ff9",
+        "939bb3602b7f",
+        "b6d82b64ddf9",
+        "bd6e18769cc4",
+        "3840dd57a9ba",
+        "bdb27e0bd461",
+        "6bc7957fb046",
+        "79118d033ac5",
+        "4de786267d69",
+        "82dbb0c6ffb7",
+        "cc9ff37d6b2e",
+        "08d8182563ff",
+        "86d6bbb65b8e",
+        "ce44f904854f",
+        "a543fe788438",
+        "56b530321b4b",
+        "1367cf2392e9",
+        "3fb549ac84bb",
+        "b556310ead11",
+        "a57c0dab430c",
+        "6c4128b9b6fa",
+        "d17ef2fff777",
+        "e83a3f9317c3",
+        "edcc0fae1f83",
+        "c103f17f0ccd",
+        "806c1adff76c",
+        "c2fc48b005b5",
+        "005615bdfab4",
+        "900d61eb411e",
+        "4a0aaf5af8ff",
+        "86509b40f589",
+        "6d1e830127cf",
+        "7516b82fd377",
+        "3ae88446bc30",
+        "d56b7a76dacf",
+        "e96c08248fb4",
+        "3db8b6a89b30",
+        "f13bd451b7a6",
+        "da0f4c736c08",
+        "87e8d95f4cd7",
+        "55203180a7f5",
+        "5d645e480756",
+        "508e0618f738",
+        "8b39c12e611b",
+        "af3c871f9048",
+        "8394a181f557",
+        "4d5ace535be3",
+        "7989976e874f",
+        "e8c37691a094",
+        "432618fd49a9",
+        "3cb8d3014b26",
+        "7c9946c1847e",
+        "3ede43597819",
+        "8ebb7c7928b3",
+        "8f0cec81f035",
+        "173db953532b",
+        "c8814bb36db2",
+        "0387ae4493e7",
+        "cb842991be08",
+        "9039391f2142",
+        "73d35c41efce",
+        "c88a295c8d6e",
+        "5d06a45a83c2",
+        "89f674c5ca74",
+        "3f98c50d03c1",
+        "8427d3767473",
+        "20a6d20dcd8a",
+        "c9835564216f",
+        "264a8bd9757f",
+        "547030bb582b",
+        "3f813a923f01",
+        "ff604654963e",
+        "ce25fc36e990",
+        "2e69592a8d26",
+        "ddc35607bea6",
+        "588ad631bd68",
+        "9e2e632527f9",
+        "20631bb111f1",
+        "2ec64776a0cc",
+        "afbe7141cd75",
+        "727ffe28a8ee",
+        "80e84cb78343",
+        "5ae7bcc3adc6",
+        "c337781ac996",
+        "ad6a9efb11ce",
+        "46c6448dbc96",
+        "6318799f7e4a",
+        "56542b814bd5",
+        "5ea4ec266cb8",
+        "efcace9e33ce",
+        "677d15ae2b0a",
+        "3cc91141f266",
+        "6d95c2d1c1a7",
+        "8675337369f1",
+        "866f4cec046b",
+        "73c4f6f57ba7",
+        "0df44ee4c3a4",
+        "f1b04b4541ae",
+        "61b74c0cdd77",
+        "df5a5b4612a9",
+        "2c011f130a3b",
+        "220be5199ab5",
+        "6dfcaa7b93e4",
+        "3443e481019e",
+        "6b67bf9d82dd",
+        "92487f5f0072",
+        "b669c9d8349a",
+        "5032ecf73c85",
+        "9011a4938903",
+        "db459f65e373",
+        "677be0f18a0c",
+        "8b87da0f2a0e",
+        "f3b6698c2951",
+        "9dc917e77cf7",
+        "87409b809789",
+        "24812b8dbdc9",
+        "b4bedb3ff398",
+        "d579e538ecfc",
+        "eb51fa60195d",
+        "e24a406f80d6",
+        "e8a84ea2b21f",
+        "4cfa8ad2d300",
+        "d93e3b4fd9c8",
+        "4099a00c036e",
+        "e90d0dabe3ac",
+        "f2c28155ff11",
+        "2eb0f5098911",
+        "46adfb274c76",
+        "efa21e07c3ef",
+        "049383bdea02",
+        "f29b81814d6f",
+        "1000a2246050",
+        "97e6b355853e",
+        "b54814cca9a8",
+        "c49208af15ab",
+        "152ec700e0e3",
+        "c7bbad571e94",
+        "2d84f856c54a",
+        "087986d3f2a1",
+        "a4375123e30e",
+        "8df19a49b11c",
+        "dc7ceacc8258",
+        "d7f9578b0420",
+        "d800d2e8c823",
+        "82bdce2716a5",
+        "2d36f1dbbd64",
+        "ea6819d6997f",
+        "2e5ec9d4deb2",
+        "936af7e3ee16",
+        "73500a328359",
+        "c0da6383ca96",
+        "04279bc7df2c",
+        "a840b8c8d456",
+        "7b28b0b36fed",
+        "a6fce2f57bc6",
+        "5354f04a1626",
+        "233a066f15c1",
+        "860426815667",
+        "0fdcb50fe400",
+        "d6a504464db4",
+        "b52b68c3e6b6",
+        "d3642b1b2741",
+        "0560a45ba2c7",
+        "e5d241ea60d2",
+        "073a9436972d",
+        "037ab808f752",
+        "f9a29428f774",
+        "92e61bb2c36b",
+        "3532ecbb218f",
+        "0f9c6a5c69c5",
+        "f96b7065e05b",
+        "8f9de88985e2",
+        "414b067206dc",
+        "f495091fe9f0",
+        "91bd3c59c1e8",
+        "9d8eaba36ee1",
+        "a7f744c5d186",
+        "ca1457cd7e35",
+        "ff8fca78d39e",
+        "94c754b980b2",
+        "f3712da91562",
+        "fdbe7706ac01",
+        "43545180832a",
+        "3672586e4e84",
+        "f79a977bac47",
+        "7258cfc4810b"
+      ]
+    },
+    "data/rq6/mixed_questions.csv": {
+      "sha256": "7929c449d755f1f345c27491b803965f50a61784bfff9a289d918e6e02a85b01",
+      "qids": [
+        "7ac6ebfe16a0",
+        "de7f482d0dc7",
+        "b6795c1aab58",
+        "567c324e738f",
+        "4f74d8c77197",
+        "92a50aab2321",
+        "ab5a73f40315",
+        "819fcef275c9",
+        "33fc48074b96",
+        "fd07c9c1c25f",
+        "98d851ec3e33",
+        "56438acdad7f",
+        "bff4b2cd28ec",
+        "efe8fdf38976",
+        "db37dc6c99ed",
+        "0447094469c3",
+        "78c255be633e",
+        "ea13f8dfef0f",
+        "2f89a8f62b40",
+        "14770224e3e1",
+        "ecaaf116e886",
+        "728eb9369ac9",
+        "5f3584ec6091",
+        "2406d273c2e9",
+        "1effe39d1d13",
+        "52e326b3fe96",
+        "2e005e6efd6d",
+        "c7d20c8f4c8c",
+        "10fb22d27131",
+        "7e72ba738623",
+        "6c1168c25823",
+        "357198b0d958",
+        "8c192039c318",
+        "9c6739599f74",
+        "5ee63828caba",
+        "3bac8882584f",
+        "c0ffd212227b",
+        "c0eb8e421e96",
+        "88add6da1973",
+        "5db204b69167",
+        "777224c1cd06",
+        "a6caaaf7f4d8",
+        "865cd5a71601",
+        "8cfa75a701d1",
+        "99fff94ea9b9",
+        "9d84151df59f",
+        "fb192592f0d2",
+        "5a6ce28e3976",
+        "297fea181ce4",
+        "f149c485332b",
+        "6a3ee2209531",
+        "51840788df9d",
+        "d150f7c3ef4e",
+        "6c6b6642c369",
+        "37ba0cc498b7",
+        "5eb11699c171",
+        "2a33428f80fc",
+        "f64532cdf06a",
+        "709498ca10aa",
+        "537cfd6cec37",
+        "32af8e7d43d5",
+        "30fbc9cfa62f",
+        "a2453bd66410",
+        "03edc2fa39ff",
+        "fd1d1dc852e1",
+        "c2f693ab0123",
+        "45d7ad334a81",
+        "e6167f43c895",
+        "a0aedcb2062a",
+        "c5b140faeb80",
+        "80a594e36a00",
+        "f4542b4b62af",
+        "35911a9045d4",
+        "d9251e4e7928",
+        "2fb47822404b",
+        "16c3bd88be35",
+        "fbb7dcbabb36",
+        "f7e699885ec1",
+        "57294773f4af",
+        "0996621e96fb",
+        "805d005330d9",
+        "028a219bf355",
+        "d6c37dbd7077",
+        "f102a22ab42b",
+        "5381caada883",
+        "888daad94609",
+        "fe40893cdd45",
+        "d6a4f1186f83",
+        "e36d82a26083",
+        "dd1616e06800",
+        "261e9e52e220",
+        "0113786bf16a",
+        "51544e82ba51",
+        "e8e2ce4df240",
+        "ddfcff5eeffd",
+        "7129fd966014",
+        "0f99ce44e1c3",
+        "e8bfff835455",
+        "126e1972aaf9",
+        "5e79e3684b7a",
+        "5167e4544d8f",
+        "2f9704bca4b2",
+        "cdf41c47bbc5",
+        "ad24823054b7",
+        "3c8f481dabed",
+        "2031e236dc55",
+        "69b9e031d05f",
+        "c8733fa7c130",
+        "af67d715f27a",
+        "1e6e1078d937",
+        "b7307bbeee33",
+        "548190d53bb0",
+        "5a6c41dde3f3",
+        "abd75b588364",
+        "cf06c8015204",
+        "121da26f7eca",
+        "0faed5507739",
+        "dd0b827c734b",
+        "a9a07a66f03c",
+        "882394554e4f",
+        "58e0629d1d28",
+        "637eeb44b842",
+        "53f770d0b492",
+        "b360c02cc22b",
+        "508271f7a763",
+        "b602e10c9512",
+        "12d03c26596d",
+        "6fbcab9e5ece",
+        "c9998a69eef2",
+        "bcffc5f27da9",
+        "7342e7bc6fd6",
+        "a09afac8b57e",
+        "70d205b282ca",
+        "47a6bb0b4478",
+        "4d0e78dcafd7",
+        "a4be6fc3a288",
+        "faba7e8809e1",
+        "38a1f92367d1",
+        "01ef0bddedbe",
+        "118d8a8f5c1b",
+        "59e1b7fa985e",
+        "7fee234ad8c1",
+        "c3246b058c26",
+        "26db26aae562",
+        "4e91aec8812a",
+        "5d62ad714b1b",
+        "62c64aa042d2",
+        "f3a73fba9a36",
+        "4f92f6fc5b3b",
+        "ae1862d4a193"
+      ]
+    },
+    "data/rq6/questions.csv": {
+      "sha256": "2480f1b11bf12299fabad11f94e24ad85ffed000a81bd82e0e2fc9ca936acf75",
+      "qids": [
+        "96a0b15d84a4",
+        "4b83ce999b9e",
+        "c43cb91a556d",
+        "de9883ffdd25",
+        "c09b813f096c",
+        "d3fdb7e67077",
+        "891308dbb3d6",
+        "5dc343acae58",
+        "bfe7d9d1a66e",
+        "23abf72e99a5",
+        "d2e8d27dcfce",
+        "6438dac0040a",
+        "4b5a9aeb942a",
+        "9f9634ee8647",
+        "f4c2a78b1d13",
+        "ad220abccb18",
+        "04fa645cd68c",
+        "32b0cfc81819",
+        "107d7c13dc4f",
+        "d5b99c89f435",
+        "a091557c516a",
+        "e01ba397a0ed",
+        "a2c5ec318243",
+        "9011c6dc540d",
+        "773678423cfc",
+        "3c6ebe1a7776",
+        "37da132af889",
+        "c7901112f47a",
+        "0a1fd1099e5c",
+        "fd04da1fb619",
+        "bebfe172803b",
+        "16a149d6e01e",
+        "1cabaf5c3704",
+        "38b2f158cf0c",
+        "88e276a4c992",
+        "8b2dae0e8ef3",
+        "7e72a1656b19",
+        "b07cfcb7fb05",
+        "cc8472b1135a",
+        "96aeb8ff1904",
+        "0defb98a21b5",
+        "1a6c745477b6",
+        "6176119d3ab0",
+        "781fdb46170b",
+        "385349b30fe3",
+        "c7547b02d5de",
+        "828b55000b64",
+        "bf64560cacfb",
+        "de5810e7a807",
+        "eb8e988738ca",
+        "c3e1246f7729",
+        "4c020be8de39",
+        "af0f7d3ce24c",
+        "a92e8dbd62f6",
+        "9db1ad639891",
+        "eb85e74df6de",
+        "b64649d797db",
+        "760ad4371591",
+        "ebfe9015eaea",
+        "bfb070e618c8",
+        "f79c94a75856",
+        "177c19a7fec8",
+        "b1c0e9d7ada4",
+        "7ccae40d9fb2",
+        "01e6830b32b3",
+        "10ac0852c3e5",
+        "05a638819ba0",
+        "85ea080ebef8",
+        "80a0a28db46b",
+        "09ec18537425",
+        "3c117c51751b",
+        "cd45a07c1a81",
+        "e37244076749",
+        "4cd131590fca",
+        "8d3e1b2d71d0",
+        "54e2b11dd69f",
+        "f96e1aad45bb",
+        "6bdec293e9f2",
+        "7cdea862b580",
+        "cb79ac8a8435",
+        "8d65e60ab7da",
+        "2a23a50fd025",
+        "0a51597170cf",
+        "63380628d923",
+        "b673d1f87c66",
+        "ec75e4dba6fb",
+        "ac206bcbf452",
+        "88e6bb2d0489",
+        "8bfca1fe773e",
+        "cc7517b69638",
+        "b540f4dac084",
+        "86bbe8fa3ed8",
+        "7b2bda4fcdd3",
+        "eb61872a6047",
+        "35a25c18229d",
+        "6c99ea4eb8b9",
+        "3f8311f99783",
+        "5390e5bdc0a6",
+        "091250fb261a",
+        "083b1d451bbf",
+        "e7a489ed3da1",
+        "dfbfda3c645f",
+        "95919010b282",
+        "ba2b5bea2d63",
+        "48cfccadfe22",
+        "e755888b385a",
+        "2096221ba761",
+        "309a5d742cab",
+        "68645645d446",
+        "2a215c17bf28",
+        "4004bea0e5fa",
+        "3307b9570171",
+        "553a81e69477",
+        "6817f7af40cf",
+        "7bed880da5a5",
+        "5ff573393472",
+        "8b967c762c3f",
+        "e504ae0d088f",
+        "8149bbf11825",
+        "fc8db608f007",
+        "77df27bf50ed",
+        "c86acae6a237",
+        "4372b77790b3",
+        "09c40c8e070e",
+        "72fc8cc37634",
+        "709b8370a1a2",
+        "670700e3bc3c",
+        "8d4d221abfff",
+        "d4a380aa3327",
+        "219901a02624",
+        "ccb78d893637",
+        "c4336b8220af",
+        "6275865bfc36",
+        "3c4c4d9cd6c1",
+        "6b6f5cbcbd25",
+        "f338a3f55f57",
+        "99ee8adcebc4",
+        "2b90ece5165b",
+        "935c25e420cc",
+        "03cd243a4df3",
+        "8736a679e56e",
+        "e88c8eba13ed",
+        "0175a230aa8f",
+        "0f4596089ebb",
+        "6ce377134886",
+        "b0ccd91c9705",
+        "d9df903e4ab1",
+        "aa0c925134c7",
+        "48212bcdba54",
+        "b22b4fd696fc",
+        "92a1037b0c97",
+        "656ce9356306",
+        "f82b42127c56",
+        "6ab17640b428",
+        "5948ea5ce6ec",
+        "09b65c1f1c06",
+        "fbf414b1db81",
+        "cfb0626407af",
+        "d6a8a52f6bbd",
+        "cf40e832e8d9",
+        "5f130def8bf1",
+        "6f1cfe864e7b",
+        "2f6a2b667754",
+        "a43a00e60254",
+        "a8b4fb7e7229",
+        "5af38e2698f3",
+        "f5eb93d84414",
+        "d49c19751748",
+        "36d28adfa32e",
+        "2cc46548cd5d",
+        "a5e5b07a7981",
+        "9f5b32c9ec51",
+        "1bbffa30a035",
+        "6fa39d820611",
+        "6b9e2b60d4a8",
+        "15daf4419cd8",
+        "e32ae5bba9a1",
+        "049636680068",
+        "510c11212dfa",
+        "c1d2e46f2815",
+        "38b7efbdad3a",
+        "a2130129a065",
+        "1366dde54b85",
+        "d63fb680d832",
+        "e827a89a8dae",
+        "8fd947a9652a",
+        "9eb29a25ceb2",
+        "ec7ff8aa4e62",
+        "ef67e7fd3a8c",
+        "cf9e8a5df316",
+        "f9adbd449df7",
+        "34d32fe77f4a",
+        "8f68393db3d6",
+        "60bda176877a",
+        "0ef40e1c0f6f",
+        "b235deb443e7",
+        "1dd2cf0df66b",
+        "c298bfa58cb5",
+        "35584c7a1c0a",
+        "c7c5ef1c5e69",
+        "26a78c9aac41",
+        "40f0abb5a911",
+        "5211cd602195",
+        "87d84cdc8d70",
+        "491906767508",
+        "581790b76d5f",
+        "2db6a02c630c",
+        "847a4565e48a",
+        "4db35aeffa94",
+        "5354b0ada8d3",
+        "b712cc840bec",
+        "7aea921b4c61",
+        "9b9879822850",
+        "66dd62f3fa3c",
+        "7244e0ad5a53",
+        "d876c0c68925",
+        "503e20a3415e",
+        "435d5f68820b",
+        "6cfd6ed3a57c",
+        "bb41a2e118de",
+        "437f0269426a",
+        "93db0453b97c",
+        "dac1145fe3c0",
+        "90744ea1d4a8",
+        "47f4b525f23b",
+        "f695d9913916",
+        "f3fe4285610a",
+        "ba0d95bf433d",
+        "4f2362678634",
+        "fa84f8c163c8",
+        "0e34542f04b3",
+        "ec715df12044",
+        "bd3aa8b17199",
+        "54fb37e309b6",
+        "e2d0a988f105",
+        "f95bb1d19c62",
+        "9c0f5f2f03d7",
+        "e14f4cc5c866",
+        "20ebd20ec6a7",
+        "b7453858088e",
+        "773830b05b72",
+        "42eec866051c",
+        "b80d79d8a6e0",
+        "ee0fc2f17b37",
+        "c8cb8210b929",
+        "4f29e5f7fd6a",
+        "0186bfe0df9a",
+        "c1c28742c424",
+        "feaede1b30fa",
+        "963da8189a7c",
+        "e8398a303c34",
+        "b4d043000e03",
+        "05d3f2dee0b0",
+        "ccdd2d152287",
+        "b1dfd0a3bc70",
+        "a67006a70708",
+        "b7c0a4f7b325",
+        "595c9198a677",
+        "a336cea90867",
+        "16f0b8d3bdc5",
+        "37b899531c30",
+        "6f54d767d090",
+        "c673563c2a5e",
+        "a998f42d0873",
+        "40f73df60069",
+        "91089ca6726e",
+        "6d21ac75af3a",
+        "89231e8badd0",
+        "6131fd40e370",
+        "c7144f6d8793",
+        "673f82456bb1",
+        "caf97db8c4af",
+        "73bb636ff50b",
+        "bf8937baa2b1",
+        "4060ed0b98a7",
+        "18dac7690f19",
+        "0ecc0a8ce6ee",
+        "289ffe6297c2",
+        "be6839d851bb",
+        "4df19776391c",
+        "9c8806b46a6c",
+        "ccf197c06364",
+        "5f7617521970",
+        "ba5616ee3650",
+        "cedf8d84bd22",
+        "b1357862ee10",
+        "b0cf19f185d3",
+        "9efbda739946",
+        "9ba4b755ebd2",
+        "def9fffa7bd9",
+        "03342b805bb5",
+        "7faae5484e0e",
+        "d560f64472fb",
+        "dee88885f67a",
+        "59e1e4196d90",
+        "388aa185fc8e",
+        "f80869f7aeb3",
+        "c88ec50cf013",
+        "60623a9b0bc6",
+        "1374df0bbfff",
+        "6991512cc48c",
+        "4c012d704e87",
+        "aaa34453f962",
+        "8e54177e358c",
+        "75f69ad14fbc",
+        "c0c09504fe65",
+        "ca2e5e48b477",
+        "6c77ca58cd83",
+        "9858fedc957e",
+        "3de7aaae1e85",
+        "e4774e43dda6",
+        "60ae475ec218",
+        "c52807d6e5ee",
+        "bb87d040432c",
+        "47880fa6a956",
+        "549933e0de92",
+        "18c791852375",
+        "6165bfa71d01",
+        "f988a84e4a90",
+        "2b07393deac9",
+        "056b921ff138",
+        "4301fe3d0625",
+        "6da8feb8e9b1",
+        "eb03304e4f69",
+        "781dfca7da95",
+        "ad49e9470bcb",
+        "d2269f4e5f87",
+        "d9007371e8aa",
+        "77b650f978aa",
+        "b90a6c1bf98a",
+        "8c037db6d3cc",
+        "32df6603ee8d",
+        "dcbeaf885ff9",
+        "939bb3602b7f",
+        "b6d82b64ddf9",
+        "bd6e18769cc4",
+        "3840dd57a9ba",
+        "bdb27e0bd461",
+        "6bc7957fb046",
+        "79118d033ac5",
+        "4de786267d69",
+        "82dbb0c6ffb7",
+        "cc9ff37d6b2e",
+        "08d8182563ff",
+        "86d6bbb65b8e",
+        "ce44f904854f",
+        "a543fe788438",
+        "56b530321b4b",
+        "1367cf2392e9",
+        "3fb549ac84bb",
+        "b556310ead11",
+        "a57c0dab430c",
+        "6c4128b9b6fa",
+        "d17ef2fff777",
+        "e83a3f9317c3",
+        "edcc0fae1f83",
+        "c103f17f0ccd",
+        "806c1adff76c",
+        "c2fc48b005b5",
+        "005615bdfab4",
+        "900d61eb411e",
+        "4a0aaf5af8ff",
+        "86509b40f589",
+        "6d1e830127cf",
+        "7516b82fd377",
+        "3ae88446bc30",
+        "d56b7a76dacf",
+        "e96c08248fb4",
+        "3db8b6a89b30",
+        "f13bd451b7a6",
+        "da0f4c736c08",
+        "87e8d95f4cd7",
+        "55203180a7f5",
+        "5d645e480756",
+        "508e0618f738",
+        "8b39c12e611b",
+        "af3c871f9048",
+        "8394a181f557",
+        "4d5ace535be3",
+        "7989976e874f",
+        "e8c37691a094",
+        "432618fd49a9",
+        "3cb8d3014b26",
+        "7c9946c1847e",
+        "3ede43597819",
+        "8ebb7c7928b3",
+        "8f0cec81f035",
+        "173db953532b",
+        "c8814bb36db2",
+        "0387ae4493e7",
+        "cb842991be08",
+        "9039391f2142",
+        "73d35c41efce",
+        "c88a295c8d6e",
+        "5d06a45a83c2",
+        "89f674c5ca74",
+        "3f98c50d03c1",
+        "8427d3767473",
+        "20a6d20dcd8a",
+        "c9835564216f",
+        "264a8bd9757f",
+        "547030bb582b",
+        "3f813a923f01",
+        "ff604654963e",
+        "ce25fc36e990",
+        "2e69592a8d26",
+        "ddc35607bea6",
+        "588ad631bd68",
+        "9e2e632527f9",
+        "20631bb111f1",
+        "2ec64776a0cc",
+        "afbe7141cd75",
+        "727ffe28a8ee",
+        "80e84cb78343",
+        "5ae7bcc3adc6",
+        "c337781ac996",
+        "ad6a9efb11ce",
+        "46c6448dbc96",
+        "6318799f7e4a",
+        "56542b814bd5",
+        "5ea4ec266cb8",
+        "efcace9e33ce",
+        "677d15ae2b0a",
+        "3cc91141f266",
+        "6d95c2d1c1a7",
+        "8675337369f1",
+        "866f4cec046b",
+        "73c4f6f57ba7",
+        "0df44ee4c3a4",
+        "f1b04b4541ae",
+        "61b74c0cdd77",
+        "df5a5b4612a9",
+        "2c011f130a3b",
+        "220be5199ab5",
+        "6dfcaa7b93e4",
+        "3443e481019e",
+        "6b67bf9d82dd",
+        "92487f5f0072",
+        "b669c9d8349a",
+        "5032ecf73c85",
+        "9011a4938903",
+        "db459f65e373",
+        "677be0f18a0c",
+        "8b87da0f2a0e",
+        "f3b6698c2951",
+        "9dc917e77cf7",
+        "87409b809789",
+        "24812b8dbdc9",
+        "b4bedb3ff398",
+        "d579e538ecfc",
+        "eb51fa60195d",
+        "e24a406f80d6",
+        "e8a84ea2b21f",
+        "4cfa8ad2d300",
+        "d93e3b4fd9c8",
+        "4099a00c036e",
+        "e90d0dabe3ac",
+        "f2c28155ff11",
+        "2eb0f5098911",
+        "46adfb274c76",
+        "efa21e07c3ef",
+        "049383bdea02",
+        "f29b81814d6f",
+        "1000a2246050",
+        "97e6b355853e",
+        "b54814cca9a8",
+        "c49208af15ab",
+        "152ec700e0e3",
+        "c7bbad571e94",
+        "2d84f856c54a",
+        "087986d3f2a1",
+        "a4375123e30e",
+        "8df19a49b11c",
+        "dc7ceacc8258",
+        "d7f9578b0420",
+        "d800d2e8c823",
+        "82bdce2716a5",
+        "2d36f1dbbd64",
+        "ea6819d6997f",
+        "2e5ec9d4deb2",
+        "936af7e3ee16",
+        "73500a328359",
+        "c0da6383ca96",
+        "04279bc7df2c",
+        "a840b8c8d456",
+        "7b28b0b36fed",
+        "a6fce2f57bc6",
+        "5354f04a1626",
+        "233a066f15c1",
+        "860426815667",
+        "0fdcb50fe400",
+        "d6a504464db4",
+        "b52b68c3e6b6",
+        "d3642b1b2741",
+        "0560a45ba2c7",
+        "e5d241ea60d2",
+        "073a9436972d",
+        "037ab808f752",
+        "f9a29428f774",
+        "92e61bb2c36b",
+        "3532ecbb218f",
+        "0f9c6a5c69c5",
+        "f96b7065e05b",
+        "8f9de88985e2",
+        "414b067206dc",
+        "f495091fe9f0",
+        "91bd3c59c1e8",
+        "9d8eaba36ee1",
+        "a7f744c5d186",
+        "ca1457cd7e35",
+        "ff8fca78d39e",
+        "94c754b980b2",
+        "f3712da91562",
+        "fdbe7706ac01",
+        "43545180832a",
+        "3672586e4e84",
+        "f79a977bac47",
+        "7258cfc4810b",
+        "7ac6ebfe16a0",
+        "de7f482d0dc7",
+        "b6795c1aab58",
+        "567c324e738f",
+        "4f74d8c77197",
+        "92a50aab2321",
+        "ab5a73f40315",
+        "819fcef275c9",
+        "33fc48074b96",
+        "fd07c9c1c25f",
+        "98d851ec3e33",
+        "56438acdad7f",
+        "bff4b2cd28ec",
+        "efe8fdf38976",
+        "db37dc6c99ed",
+        "0447094469c3",
+        "78c255be633e",
+        "ea13f8dfef0f",
+        "2f89a8f62b40",
+        "14770224e3e1",
+        "ecaaf116e886",
+        "728eb9369ac9",
+        "5f3584ec6091",
+        "2406d273c2e9",
+        "1effe39d1d13",
+        "52e326b3fe96",
+        "2e005e6efd6d",
+        "c7d20c8f4c8c",
+        "10fb22d27131",
+        "7e72ba738623",
+        "6c1168c25823",
+        "357198b0d958",
+        "8c192039c318",
+        "9c6739599f74",
+        "5ee63828caba",
+        "3bac8882584f",
+        "c0ffd212227b",
+        "c0eb8e421e96",
+        "88add6da1973",
+        "5db204b69167",
+        "777224c1cd06",
+        "a6caaaf7f4d8",
+        "865cd5a71601",
+        "8cfa75a701d1",
+        "99fff94ea9b9",
+        "9d84151df59f",
+        "fb192592f0d2",
+        "5a6ce28e3976",
+        "297fea181ce4",
+        "f149c485332b",
+        "6a3ee2209531",
+        "51840788df9d",
+        "d150f7c3ef4e",
+        "6c6b6642c369",
+        "37ba0cc498b7",
+        "5eb11699c171",
+        "2a33428f80fc",
+        "f64532cdf06a",
+        "709498ca10aa",
+        "537cfd6cec37",
+        "32af8e7d43d5",
+        "30fbc9cfa62f",
+        "a2453bd66410",
+        "03edc2fa39ff",
+        "fd1d1dc852e1",
+        "c2f693ab0123",
+        "45d7ad334a81",
+        "e6167f43c895",
+        "a0aedcb2062a",
+        "c5b140faeb80",
+        "80a594e36a00",
+        "f4542b4b62af",
+        "35911a9045d4",
+        "d9251e4e7928",
+        "2fb47822404b",
+        "16c3bd88be35",
+        "fbb7dcbabb36",
+        "f7e699885ec1",
+        "57294773f4af",
+        "0996621e96fb",
+        "805d005330d9",
+        "028a219bf355",
+        "d6c37dbd7077",
+        "f102a22ab42b",
+        "5381caada883",
+        "888daad94609",
+        "fe40893cdd45",
+        "d6a4f1186f83",
+        "e36d82a26083",
+        "dd1616e06800",
+        "261e9e52e220",
+        "0113786bf16a",
+        "51544e82ba51",
+        "e8e2ce4df240",
+        "ddfcff5eeffd",
+        "7129fd966014",
+        "0f99ce44e1c3",
+        "e8bfff835455",
+        "126e1972aaf9",
+        "5e79e3684b7a",
+        "5167e4544d8f",
+        "2f9704bca4b2",
+        "cdf41c47bbc5",
+        "ad24823054b7",
+        "3c8f481dabed",
+        "2031e236dc55",
+        "69b9e031d05f",
+        "c8733fa7c130",
+        "af67d715f27a",
+        "1e6e1078d937",
+        "b7307bbeee33",
+        "548190d53bb0",
+        "5a6c41dde3f3",
+        "abd75b588364",
+        "cf06c8015204",
+        "121da26f7eca",
+        "0faed5507739",
+        "dd0b827c734b",
+        "a9a07a66f03c",
+        "882394554e4f",
+        "58e0629d1d28",
+        "637eeb44b842",
+        "53f770d0b492",
+        "b360c02cc22b",
+        "508271f7a763",
+        "b602e10c9512",
+        "12d03c26596d",
+        "6fbcab9e5ece",
+        "c9998a69eef2",
+        "bcffc5f27da9",
+        "7342e7bc6fd6",
+        "a09afac8b57e",
+        "70d205b282ca",
+        "47a6bb0b4478",
+        "4d0e78dcafd7",
+        "a4be6fc3a288",
+        "faba7e8809e1",
+        "38a1f92367d1",
+        "01ef0bddedbe",
+        "118d8a8f5c1b",
+        "59e1b7fa985e",
+        "7fee234ad8c1",
+        "c3246b058c26",
+        "26db26aae562",
+        "4e91aec8812a",
+        "5d62ad714b1b",
+        "62c64aa042d2",
+        "f3a73fba9a36",
+        "4f92f6fc5b3b",
+        "ae1862d4a193"
+      ]
+    }
+  }
+}
