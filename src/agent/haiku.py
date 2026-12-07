@@ -1,8 +1,9 @@
 """Second answer model, Claude Haiku 5.5 (spec v1.2, RQ6 test, amendment (p)): one Message Batch of every saved context
-of the 5 RQ6 setups, the RQ4 tuning questions (contexts rebuilt and locked first) and agent test 4 runs 1 and 2, with
+of the 5 RQ6 setups, the RQ4 tuning and held-out set 1 questions (contexts rebuilt and locked first; a post hoc
+robustness re-answer, clarification (t)) and agent test 4 runs 1 and 2, with
 the agent test 4 answer prompt. A robustness check only: never replaces a Gemini answer.
 Steps, from the repo root:
-    .venv/bin/python -m src.agent.haiku rq4-contexts     RQ4 tuning contexts rebuilt as aq_run retrieves them, locked
+    .venv/bin/python -m src.agent.haiku rq4-contexts     RQ4 contexts (tuning, held-out set 1) rebuilt as aq_run retrieves them, locked
     .venv/bin/python -m src.agent.haiku submit           one batch of all requests; batch ID in the run record
     .venv/bin/python -m src.agent.haiku wait             poll every few minutes, then save the answers
     .venv/bin/python -m src.agent.haiku retry            errored requests once more, in a second batch (listed)
@@ -35,13 +36,13 @@ PARAMS = {"model": MODEL, "max_tokens": MAX_OUTPUT_TOKENS, "thinking": {"type": 
 ANSWER_FILE = f"answers_{MODEL}.jsonl"
 OUTPUT = DATA / "haiku"
 TRIAL = OUTPUT / "trial"
-RQ4_CONTEXTS = OUTPUT / "rq4_tuning_contexts.jsonl"
+RQ4_CONTEXTS = OUTPUT / "rq4_contexts.jsonl"
 RUN2_SETTING = "langchain_recursive_size256_overlap0_noprefix"
 CUSTOM_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")  # the Batches API's custom_id rule: no "/", so parts are joined by "-"
 POLL_SECONDS = 180
 # Batch prices, USD per million tokens: half of Haiku 5.5's $0.10 input / $0.50 output (prompts up to 100K tokens).
 PRICE_PER_MILLION = {"input": 0.05, "output": 0.25}
-EXPECTED_RQ4 = (179, 7)  # tuning questions, setups (amendment (p))
+RQ4_SETS = {"tuning": (179, 7), "held_out": (114, 7)}  # questions, setups (amendment (p), clarification (t))
 
 
 def custom_id(part, setup, question):
@@ -242,7 +243,7 @@ def retry(machine, limit=None, client=None):
     print(f"retry batch {batch.id}: {len(requests)} requests\nrun record: {project_path(path)}")
 
 
-# ---------- RQ4 tuning contexts (rebuilt once, locked) ----------
+# ---------- RQ4 contexts (rebuilt once, locked) ----------
 
 def needed_vectors(keys, folder):
     """The embedding-cache rows for these text keys only: every part's key list (hashes, no text) is read, and only the
@@ -262,47 +263,78 @@ def needed_vectors(keys, folder):
     return cached, np.vstack(rows) if rows else np.zeros((0, 1024), dtype=np.float32)
 
 
+CHECKSUMS = PROJECT_ROOT / "docs" / "paper_checksums.txt"
+
+
+def refuse_unlocked(paths, checksums=CHECKSUMS):
+    """Stops unless each file's SHA-256 is the one docs/paper_checksums.txt locked for it."""
+    locked = dict(reversed(line.split()) for line in Path(checksums).read_text(encoding="utf-8").splitlines()
+                  if line.strip() and not line.startswith("#"))
+    problems = [project_path(path) for path in paths if locked.get(project_path(path)) != file_sha256(path)]
+    if problems:
+        raise SystemExit(f"refused, not as locked in {project_path(checksums)}: {', '.join(problems)}")
+
+
 def rq4_contexts(machine):
-    """RQ4's tuning contexts (179 questions x 7 setups), retrieved exactly as scripts/aq_run.py does, written once to
-    data/haiku/rq4_tuning_contexts.jsonl and locked by SHA-256 in the run record. Only tuning documents are read;
-    each context's token count is compared with the one RQ4 saved."""
-    from scripts.aq_run import ANSWERS_FILE, DIGITAL, SAMPLE_FILE, contexts
+    """RQ4's contexts for its tuning set and held-out set 1 (7 setups each; amendment (p), clarification (t)), rebuilt
+    exactly as scripts/aq_run.py retrieves them (RQ4 saved no contexts, only each answer's context token count),
+    written once to data/haiku/rq4_contexts.jsonl and locked by SHA-256 in the run record. Read: RQ4's sample and
+    answers, and the extractions, chunks and embedding rows of the 7 setups for the documents of these two sets only.
+    Before anything is written, RQ4's sample and answers files must match their SHA-256 in docs/paper_checksums.txt,
+    each set's documents must be in their split, and every rebuilt context must have exactly one RQ4 answer with the
+    same token count; any difference stops it. No RQ4 result is changed or recomputed."""
+    from scripts.aq_run import ANSWERS_FILE, DIGITAL, HELD_OUT, SAMPLE_FILE, contexts
     from scripts.p3_score import CHUNKS, load_chunks
     from src.common.split import SPLIT_FILE
     from src.eval.embed import text_key
     if RQ4_CONTEXTS.exists():
         raise SystemExit(f"{project_path(RQ4_CONTEXTS)} exists; locked contexts are never rebuilt")
+    refuse_unlocked([SAMPLE_FILE, ANSWERS_FILE])
     sample = pd.read_csv(SAMPLE_FILE, dtype=str)
-    tuning = sample[sample["set"] == "tuning"]
     split = pd.read_csv(SPLIT_FILE).set_index("doc_id")["split"]
-    sealed = sorted(doc for doc in tuning["doc_id"].unique() if split.get(doc) != "tuning")
-    if sealed or (tuning["question_id"].count(), len(DIGITAL)) != EXPECTED_RQ4:
-        raise SystemExit(f"refused: not tuning {sealed} or counts {len(tuning)}x{len(DIGITAL)} != {EXPECTED_RQ4}")
-    keys = {text_key(question) for question in tuning["question"]}
-    keys |= {text_key(chunk["index_text"]) for parser, setting in DIGITAL for doc in tuning["doc_id"].unique()
+    splits = {"tuning": {"tuning"}, "held_out": HELD_OUT}
+    chosen = sample[sample["set"].isin(list(RQ4_SETS))]
+    outside = sorted(doc for doc, name in zip(chosen["doc_id"], chosen["set"]) if split.get(doc) not in splits[name])
+    counts = {name: (int((chosen["set"] == name).sum()), len(DIGITAL)) for name in RQ4_SETS}
+    if outside or counts != RQ4_SETS:
+        raise SystemExit(f"refused: documents outside their split {outside} or counts {counts} != {RQ4_SETS}")
+    keys = {text_key(question) for question in chosen["question"]}
+    keys |= {text_key(chunk["index_text"]) for parser, setting in DIGITAL for doc in chosen["doc_id"].unique()
              for chunk in load_chunks(CHUNKS / parser / setting / f"{doc}.json")}
     cached, vectors = needed_vectors(keys, PROJECT_ROOT / "data" / "embeddings" / "bge-m3")
-    found = contexts(tuning, DIGITAL, cached, vectors)
-    saved = {(line["parser"], line["setting"], line["doc_id"], str(line["question_id"])): line["context_tokens"]
-             for line in read_lines(ANSWERS_FILE) if line["set"] == "tuning"}
-    questions = tuning.set_index(["doc_id", "question_id"])
+    found = contexts(chosen, DIGITAL, cached, vectors)
+    saved = {}
+    for line in read_lines(ANSWERS_FILE):
+        if line["set"] in RQ4_SETS:
+            saved.setdefault((line["parser"], line["setting"], line["doc_id"], str(line["question_id"])), []).append(
+                line["context_tokens"])
+    questions = chosen.set_index(["doc_id", "question_id"])
     lines = []
     for (parser, setting, doc, question_id), (context, used) in sorted(found.items()):
         row = questions.loc[(doc, question_id)]
-        lines.append({"qid": qid(doc, question_id), "pdf": doc, "kind": "rq4_tuning", "doc_id": doc,
-                      "question_id": question_id, "parser": parser, "setting": setting, "question": row["question"],
-                      "gold": row["reference"], "context": context, "tokens_read": int(used),
-                      "rq4_tokens_read": saved.get((parser, setting, doc, question_id))})
+        lines.append({"qid": qid(doc, question_id), "pdf": doc, "kind": f"rq4_{row['set']}", "set": row["set"],
+                      "doc_id": doc, "question_id": question_id, "parser": parser, "setting": setting,
+                      "question": row["question"], "gold": row["reference"], "context": context, "tokens_read": int(used),
+                      "rq4_tokens_read": saved.get((parser, setting, doc, question_id), [])})
+    not_one = [line["qid"] for line in lines if len(line["rq4_tokens_read"]) != 1]
+    differ = [line["qid"] for line in lines if line["rq4_tokens_read"] != [line["tokens_read"]]]
+    if not_one or differ or len(lines) != len(saved):
+        raise SystemExit(f"refused, rebuilt contexts differ from RQ4: {len(not_one)} without exactly one RQ4 answer, "
+                         f"{len(differ)} token counts differ, {len(lines)} contexts for {len(saved)} RQ4 answers; "
+                         f"nothing written")
+    lines = [line | {"rq4_tokens_read": line["rq4_tokens_read"][0]} for line in lines]
     RQ4_CONTEXTS.parent.mkdir(parents=True, exist_ok=True)
     RQ4_CONTEXTS.write_text("".join(json.dumps(line, ensure_ascii=False) + "\n" for line in lines), encoding="utf-8")
-    differ = [line["qid"] for line in lines if line["rq4_tokens_read"] != line["tokens_read"]]
-    stack = {"agent_mode": "haiku_rq4_contexts", "setups": DIGITAL, "questions": int(tuning["question_id"].count()),
-             "contexts": len(lines), "same_tokens_as_rq4": len(lines) - len(differ), "differ_from_rq4": differ,
+    per_set = {name: sum(line["set"] == name for line in lines) for name in RQ4_SETS}
+    stack = {"agent_mode": "haiku_rq4_contexts", "setups": DIGITAL, "sets": RQ4_SETS, "contexts_per_set": per_set,
+             "contexts": len(lines), "same_tokens_as_rq4": len(lines),
+             "note": "post hoc robustness re-answer (clarification (t)); no RQ4 or held-out result is changed",
+             "rq4_files_sha256": {project_path(path): file_sha256(path) for path in (SAMPLE_FILE, ANSWERS_FILE)},
              "locked_sha256": file_sha256(RQ4_CONTEXTS)}
     path = record(session_id(manifest.RUNS_DIR), stack, [SAMPLE_FILE, ANSWERS_FILE], [RQ4_CONTEXTS], {}, machine,
                   manifest.RUNS_DIR)
-    print(f"RQ4 tuning contexts: {len(lines)} ({len(differ)} with a token count other than RQ4's) -> "
-          f"{project_path(RQ4_CONTEXTS)}\nrun record: {project_path(path)}")
+    print(f"RQ4 contexts: {per_set}, every token count as in RQ4 -> {project_path(RQ4_CONTEXTS)}\n"
+          f"run record: {project_path(path)}")
 
 
 # ---------- summary ----------
@@ -337,33 +369,36 @@ def rq6_summary(root, limit):
 
 
 def rq4_summary(root):
-    """Per setup: F1, answer contained, not found (document means), and the Spearman correlation across setups of
-    F1 and answer contained with Recall@1,250, on the answers that have a Recall score, as aq_run.analyse_answers."""
+    """Per set and setup: F1, answer contained, not found (document means), and the Spearman correlation across setups
+    of F1 and answer contained with RQ4's Recall@1,250 (read, not recomputed), on the answers that have a Recall score,
+    as aq_run.analyse_answers."""
     from scripts.aq_run import BUDGET, RECALL_RUNS, RESULTS
     lines = read_lines(RQ4_CONTEXTS)
-    gold = {(line["setting"], line["qid"]): line["gold"] for line in lines}
-    ids = {line["qid"]: (line["doc_id"], line["question_id"]) for line in lines}
+    by_key = {(line["setting"], line["qid"]): line for line in lines}
     frames = []
     for setting in rq4_settings():
         answers = read_lines(root / "rq4" / setting / ANSWER_FILE)
-        frame = scored(answers, {line["qid"]: gold[(setting, line["qid"])] for line in answers if "answer" in line})
+        frame = scored(answers, {line["qid"]: by_key[(setting, line["qid"])]["gold"] for line in answers if "answer" in line})
         frames.append(frame.assign(parser="docling", setting=setting,
-                                   doc_id=frame["qid"].map(lambda key: ids[key][0]),
-                                   question_id=frame["qid"].map(lambda key: ids[key][1])))
+                                   set=frame["qid"].map(lambda key: by_key[(setting, key)]["set"]),
+                                   doc_id=frame["qid"].map(lambda key: by_key[(setting, key)]["doc_id"]),
+                                   question_id=frame["qid"].map(lambda key: by_key[(setting, key)]["question_id"])))
     answered = pd.concat(frames)
     keys = ["parser", "setting", "doc_id", "question_id"]
-    recall = pd.read_csv(RESULTS / "p3" / f"{RECALL_RUNS['tuning']}.csv.gz", usecols=keys + ["retriever", "budget", "recall"],
-                         dtype={"question_id": str})
-    recall = recall[(recall["retriever"] == "hybrid") & (recall["budget"] == BUDGET)]
-    merged = answered.merge(recall[keys + ["recall"]], on=keys, how="left")
-    with_recall = merged[merged["recall"].notna()]
-    setups = (with_recall.groupby(["setting", "doc_id"])[["f1", "answer_contained", "recall"]].mean()
-              .groupby("setting").mean())
-    spearman = setups.corr(method="spearman").loc["recall"]
-    return {"setups": {setting: means(group) for setting, group in answered.groupby("setting")},
-            "spearman_with_recall": {"f1": round(float(spearman["f1"]), 2),
-                                     "answer_contained": round(float(spearman["answer_contained"]), 2),
-                                     "answers_with_recall": len(with_recall)}}
+    found = {}
+    for name, part in answered.groupby("set"):
+        recall = pd.read_csv(RESULTS / "p3" / f"{RECALL_RUNS[name]}.csv.gz", usecols=keys + ["retriever", "budget", "recall"],
+                             dtype={"question_id": str})
+        recall = recall[(recall["retriever"] == "hybrid") & (recall["budget"] == BUDGET)]
+        with_recall = part.merge(recall[keys + ["recall"]], on=keys, how="left").dropna(subset=["recall"])
+        setups = (with_recall.groupby(["setting", "doc_id"])[["f1", "answer_contained", "recall"]].mean()
+                  .groupby("setting").mean())
+        spearman = setups.corr(method="spearman").loc["recall"]
+        found[name] = {"setups": {setting: means(group) for setting, group in part.groupby("setting")},
+                       "spearman_with_recall": {"f1": round(float(spearman["f1"]), 2),
+                                                "answer_contained": round(float(spearman["answer_contained"]), 2),
+                                                "answers_with_recall": len(with_recall)}}
+    return found
 
 
 def at4_summary(root):
@@ -380,7 +415,7 @@ def summary(limit=None):
     result = {"model": MODEL, "params": PARAMS, "note": "robustness check (amendment (p)): outside the Holm family",
               "rq6": rq6_summary(root, limit), "at4": at4_summary(root)}
     if RQ4_CONTEXTS.exists():
-        result["rq4_tuning"] = rq4_summary(root)
+        result["rq4"] = rq4_summary(root)
     (root / "haiku_summary.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
     print(f"-> {project_path(root / 'haiku_summary.json')}")
 

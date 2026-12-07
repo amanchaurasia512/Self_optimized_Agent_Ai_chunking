@@ -85,6 +85,15 @@ The first records with this block are P3-GOLDDROP-20261112-1 and P3-SIZESRC-2026
 date are unchanged and have no `packages` block. Kaggle notebooks pick up the change only when they run the updated
 `manifest.py`.
 
+## RQ6 test: second answer model
+
+Added 2026-12-07 (spec v1.2, RQ6 test, amendment (p)). `.venv` and `requirements.txt` gain anthropic 2.17.0 (the
+Anthropic SDK, for the Claude Haiku 5.5 Message Batch in `src/agent/haiku.py` and the key check in
+`src/agent/kaggle_check.py`) with the three packages it brought that were not installed yet: docstring_parser
+0.18.0, jiter 0.19.0 and opentelemetry-api 1.46.1. Its other requirements (anyio, httpx2, pydantic, sniffio,
+typing-extensions) were already at their `requirements.txt` versions and did not change. The A-RQ6-KN01 Kaggle
+notebook installs anthropic==2.17.0 on top of the A-AT4-KN01 install. `.venv-docling` is unchanged.
+
 ## Agent / Docling environment
 
 Added 2026-11-13. A second venv, `.venv-docling/` (gitignored), runs the agent's chunk and ask modes with Docling on the

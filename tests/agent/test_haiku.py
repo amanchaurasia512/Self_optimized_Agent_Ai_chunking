@@ -297,3 +297,17 @@ def test_failure_kinds():
     assert kaggle_check.failure_kind(named("APIConnectionError")) == "network"
     assert kaggle_check.failure_kind(providers.ProviderError("failed: ClientError: 400 API key not valid")) == "invalid key"
     assert kaggle_check.failure_kind(ValueError("x")) == "other (ValueError)"
+
+
+# ---------- RQ4 contexts: only from files as locked ----------
+
+def test_refuse_unlocked_stops_on_a_changed_file(tmp_path):
+    locked_file = tmp_path / "answers.jsonl"
+    locked_file.write_text('{"answer": "a"}\n', encoding="utf-8")
+    checksums = tmp_path / "checksums.txt"
+    checksums.write_text(f"# header\n{manifest.file_sha256(locked_file)}  {manifest.project_path(locked_file)}\n",
+                         encoding="utf-8")
+    haiku.refuse_unlocked([locked_file], checksums)
+    locked_file.write_text('{"answer": "b"}\n', encoding="utf-8")
+    with pytest.raises(SystemExit, match="not as locked"):
+        haiku.refuse_unlocked([locked_file], checksums)

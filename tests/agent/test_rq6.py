@@ -130,7 +130,7 @@ def test_trial_records_go_to_the_tests_dir(test_runs_dir, tmp_path):
     assert path == tmp_path / "tests" / "test_rq6_A-TEST-20261207-1.json" and not list(test_runs_dir.iterdir())
     assert rq6.write_record(record, test_runs_dir) == test_runs_dir / "A-TEST-20261207-1.json"
     assert rq6.place(2, "anything") == (rq6.TRIAL, test_runs_dir / "tests")
-    assert rq6.TRIAL.name == "trial2"
+    assert rq6.TRIAL.name == "trial3"
 
 
 def question(qid, pdf, kind, answerable="", page_hit="", word="", replaced="", gold_pages=""):

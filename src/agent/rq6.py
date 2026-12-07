@@ -11,7 +11,7 @@ Steps, from the repo root:
     .venv/bin/python -m src.agent.rq6 answers --setup tool|baseline   Gemini answers (test4_llm; continues)
     .venv/bin/python -m src.agent.rq6 analyse                         tool minus baseline, bootstrap, Holm
 --limit N (every step but freeze): a trial on at least N questions of each kind, chosen so that every measure has a
-question (TRIAL_COVERAGE), written to data/rq6/trial2/ with run records in runs/tests/ only. Prints ids and counts only."""
+question (TRIAL_COVERAGE), written to data/rq6/trial3/ with run records in runs/tests/ only. Prints ids and counts only."""
 import argparse
 import ast
 import io
@@ -40,7 +40,7 @@ from src.eval.stats import LEVEL, RESAMPLES
 SPEC = "spec_v1.2-rq6"
 BUDGET = 1250
 OUTPUT = DATA / "rq6"
-TRIAL = OUTPUT / "trial2"  # data/rq6/trial/ holds the first trial (first N documents), kept as written
+TRIAL = OUTPUT / "trial3"  # fresh (clarification (r)); data/rq6/trial/ and trial2/ hold earlier trials, kept as written
 MANIFEST = PROJECT_ROOT / "docs" / "rq6_manifest.json"
 QUESTION_FILES = {"mmlb": "mmlb_questions.csv", "mixed": "mixed_questions.csv"}
 ALL_QUESTIONS = "questions.csv"
@@ -335,7 +335,7 @@ def freeze(machine):
 # ---------- trial selection ----------
 
 def questions_file(limit=None):
-    """data/rq6/questions.csv, or for a trial a copy holding the trial questions (trial_questions) in data/rq6/trial2/."""
+    """data/rq6/questions.csv, or for a trial a copy holding the trial questions (trial_questions) in data/rq6/trial3/."""
     full = OUTPUT / ALL_QUESTIONS
     if not full.exists():
         raise SystemExit("no frozen question lists: run freeze first")
