@@ -1819,3 +1819,7 @@ The tool's default chunker is LangChain recursive 256 (src/agent/pipeline.py:18-
 Note (26 Nov 2026): test4.py took the agent's default chunker, which changed from method1_tree_T384 to LangChain recursive 256 on 24 Nov; run 1 (20-23 Nov) used method1_tree_T384, and the new --chunker default pins it there.
 
 Note (27 Nov 2026): the second full attempt of AT4 run 2 (into data/agent_test4/run2_cache) failed in the same way, because the import fix had not been applied; it has no run record and made no Gemini calls. Run 2 is re-run into a fresh cache root, data/agent_test4/run2_cache_c. The indexes of both failed attempts are not used.
+
+Note (7 Dec 2026): AT4 run 2 is complete (records A-LOCAL-20261127-1 to -3 and A-LOCAL-20261207-1). The answer step stopped at 180 of 300 on 27 Nov on Gemini's per-minute limit and was continued on 7 Dec with the same model name and settings; the 10-day gap is disclosed because a hosted model can change behind the same name. Runs 1 and 2 are compared descriptively; no test was specified.
+
+Note (7 Dec 2026): run 1's output files were not hashed when written (run records list output paths only). contexts.jsonl and batch_questions.csv match hashes recorded in later run records; the two answer files could be checked only by file dates (no change after 23 Nov). All are locked in docs/paper_checksums_v1.4.txt from 7 Dec.

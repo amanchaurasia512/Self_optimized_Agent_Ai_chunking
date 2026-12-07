@@ -1,0 +1,21 @@
+# paper-v1.4 lock (2026-12-07): SHA-256 of the inputs added after paper-v1.3 (agent test 4 runs 1 and 2, current split.csv, score files not yet locked).
+# Inputs locked at paper-v1.2 and paper-v1.3 stay in docs/paper_checksums.txt and docs/paper_checksums_v1.3.txt (unchanged).
+82d73145e70b568082c234dce5c0cdf83d10d434e8cf65dbc8b627a3cb72aa9e  pdfs/split.csv
+635d640ca0b2b3a510b0b8abdd2a0dceacfff1f109fc6f559fce7196338bdae4  data/agent_test4/contexts.jsonl
+fc7e4168f3e6fe06dbae0f954ec229ebb6f5b9540e3a8d31eb9a08222d47a327  data/agent_test4/answers_gemini-3.5-flash-lite.jsonl
+0abae418b43099b1444147d86610761501f72c9855a8234b81fbff20d578546d  data/agent_test4/answers_qwen2.5-3b.jsonl
+7f658f3d7bddb4796ebea9c8d274440cc7d47d641fcfffea42f280b54f932e04  data/agent_test4/llm_summary.json
+b526ef01ee2a34d128400d5cd696507676daf0512c3fddf6afb23a0a8d542fd8  data/agent_test4/llm_pairs.csv
+3891150678ee51c4dc6e4c7259a708b6e424e19a7cf4e3bf068592df6966fd81  data/agent_test4/batch_questions.csv
+0bf0fd1bdf0e899771e7419eadc5060da77d38e41e90b0da0603e64c7fb9d3cc  data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/contexts.jsonl
+a62780f64a172922aac23c940f8495df6edfe290da12138526fde0f8566d388b  data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/answers_gemini-3.5-flash-lite.jsonl
+a281d332e72ab3bc871b98c99df630517d917801b482a3d516df7af5017ea22f  data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/llm_summary.json
+d819d72ee38ee834223e3547d2128392376a4c99731bec0035bc3e604858ed7d  data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/llm_pairs.csv
+3891150678ee51c4dc6e4c7259a708b6e424e19a7cf4e3bf068592df6966fd81  data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/batch_questions.csv
+3f5403fbe10e470fe83c6f864cb1283440d88ce179c5183328a058cdd0613809  data/results/p3/P3-EXT-KN01-20261118-2.csv.gz
+9e291dbd455346c70df752300e26d5ddafa55074974c36af325f4ba65d28dc2f  data/results/p3/P3-ROB-KN01-20261119-2.csv.gz
+b9d61b4e23d28c071c8639ed5fc85b557c3cd53c16bebee47ffb9177a761b349  data/results/rob/P4-ROB-20261120-1_rq2.csv
+1721dbe50973f936f2c5528f1a68bfa975e15647cd71119fbba630eb51c7d709  data/results/rob/P4-ROB-20261120-1_verdicts.csv
+8777379546507ee78c65ddce9b0a29aa3d75f5f544b9171471d8b60399e8c041  data/results/p3/P3-H2-20261124-2.csv.gz
+393d01cd63aab5e812b543d33206e88f43ff0b92e11465de25a240e5c004802c  data/results/p3/P3-H2-20261124-3.csv.gz
+d4af821988e0c50221336c17627702d89a99ca1b12b28585c7d8247f2ac21538  data/results/h2/P4-H2-20261124-4_side.csv
