@@ -9,12 +9,13 @@ Steps, from the repo root:
     .venv/bin/python -m src.agent.rq6 measures                        retrieval measures, switch rate, time, peak RAM
     .venv/bin/python -m src.agent.rq6 answers --setup tool|baseline   Gemini answers (test4_llm; continues)
     .venv/bin/python -m src.agent.rq6 analyse                         tool minus baseline, bootstrap, Holm
---limit N (every step but freeze): a trial on the first N documents and N questions of each kind, written to
-data/rq6/trial/ with run records in runs/tests/ only. Prints ids and counts only."""
+--limit N (every step but freeze): a trial on at least N questions of each kind, chosen so that every measure has a
+question (TRIAL_COVERAGE), written to data/rq6/trial2/ with run records in runs/tests/ only. Prints ids and counts only."""
 import argparse
 import ast
 import io
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +39,7 @@ from src.eval.stats import LEVEL, RESAMPLES
 SPEC = "spec_v1.2-rq6"
 BUDGET = 1250
 OUTPUT = DATA / "rq6"
-TRIAL = OUTPUT / "trial"
+TRIAL = OUTPUT / "trial2"  # data/rq6/trial/ holds the first trial (first N documents), kept as written
 MANIFEST = PROJECT_ROOT / "docs" / "rq6_manifest.json"
 QUESTION_FILES = {"mmlb": "mmlb_questions.csv", "mixed": "mixed_questions.csv"}
 ALL_QUESTIONS = "questions.csv"
@@ -70,6 +71,14 @@ SETUPS = {
     "top_fixed_token": {"chunker": "fixed_token", "settings": {"size": 256, "overlap": 0}, "prefix": False, "scan": True},
 }
 ANSWER_SETUPS = ("tool", "baseline")
+# Trial only: one question for each of these per kind, so a --limit trial reaches every measure.
+TRIAL_COVERAGE = {
+    "mmlb": {"evidence_pages": lambda row: row["page_hit_eligible"] == "True",
+             "word_for_word": lambda row: row["word_for_word_eligible"] == "True",
+             "not_answerable": lambda row: row["answerable"] == "False"},
+    "mixed": {"replaced_page": lambda row: row["on_replaced_page"] == "True",
+              "image_free_page": lambda row: row["on_replaced_page"] == "False" and row["gold_pages"] not in ("", "[]")},
+}
 COMPARISONS = (("mmlb", "evidence_page_hit"), ("mmlb", "word_for_word"), ("mixed", "gold_contained"),
                ("mmlb", "f1"), ("mmlb", "answer_contained"), ("mmlb", "not_found"), ("mmlb", "unanswerable_not_found"),
                ("mixed", "f1"), ("mixed", "answer_contained"), ("mixed", "not_found"))
@@ -325,23 +334,36 @@ def freeze(machine):
 # ---------- trial selection ----------
 
 def questions_file(limit=None):
-    """data/rq6/questions.csv, or for a trial a copy holding the first `limit` questions of each kind from the first
-    `limit` documents of each kind (data/rq6/trial/)."""
+    """data/rq6/questions.csv, or for a trial a copy holding the trial questions (trial_questions) in data/rq6/trial2/."""
     full = OUTPUT / ALL_QUESTIONS
     if not full.exists():
         raise SystemExit("no frozen question lists: run freeze first")
     if not limit:
         return full
     frame = pd.read_csv(full, dtype=str, keep_default_na=False)
-    trial = frame[frame["pdf"].isin(trial_pdfs(frame, limit))].groupby("kind", sort=False).head(limit)
+    trial = trial_questions(frame, limit)
     path = TRIAL / f"questions_limit{limit}.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
     trial.to_csv(path, index=False)
     return path
 
 
-def trial_pdfs(frame, limit):
-    return set(frame.drop_duplicates("pdf").groupby("kind", sort=False).head(limit)["pdf"])
+def trial_questions(frame, limit):
+    """Per kind, in frozen order: for each TRIAL_COVERAGE case not yet covered, the first question meeting it (from a
+    document already picked when one has it), then further questions from the picked documents up to `limit`."""
+    picked = []
+    for kind, group in frame.groupby("kind", sort=False):
+        rows, chosen = group.to_dict("records"), []
+        for case in TRIAL_COVERAGE.get(kind, {}).values():
+            if any(case(row) for row in chosen):
+                continue
+            documents = {row["pdf"] for row in chosen}
+            meeting = [row for row in rows if case(row) and row not in chosen]
+            chosen += sorted(meeting, key=lambda row: row["pdf"] not in documents)[:1]
+        documents = {row["pdf"] for row in chosen} or {rows[0]["pdf"]}
+        chosen += [row for row in rows if row["pdf"] in documents and row not in chosen][:max(0, limit - len(chosen))]
+        picked += sorted(chosen, key=rows.index)
+    return pd.DataFrame(picked, columns=frame.columns)
 
 
 def place(limit, records_dir):
@@ -652,7 +674,7 @@ def answer_rows(root, questions):
 def paired_bootstrap(frame, column):
     """Tool minus baseline over the frozen eligible questions that have a context (and answer) in both setups, so a
     recorded failure is left out of the pair: document means of the difference, 2,000 document resamples (seed 42),
-    95% interval, two-sided p. None without paired questions."""
+    95% interval, two-sided p (bootstrap_p). None without paired questions."""
     if column not in frame:
         return None
     wide = frame.dropna(subset=[column]).pivot(index=["pdf", "qid"], columns="setup", values=column)
@@ -664,7 +686,28 @@ def paired_bootstrap(frame, column):
     low, high = np.quantile(means, [(1 - LEVEL) / 2, (1 + LEVEL) / 2])
     return {"documents": len(difference), "questions": len(wide), "difference": round(float(difference.mean()), 4),
             "low": round(float(low), 4), "high": round(float(high), 4),
-            "p": float(min(1.0, 2 * min((means <= 0).mean(), (means >= 0).mean())))}
+            "p": bootstrap_p(means)}
+
+
+def bootstrap_p(means):
+    """Two-sided bootstrap p exactly as in RQ1-RQ5 (scripts/rq5_chunker_compare.py; clarification (m)); 0 when no
+    resample crosses zero."""
+    return float(min(1.0, 2 * min((means <= 0).mean(), (means >= 0).mean())))
+
+
+def p_text(p, comparisons=1, resamples=RESAMPLES):
+    """The paper's display rule (paper_ieee/scripts/make_artifacts.py, holm_text): a p of 0 is shown as below
+    2 / resamples x comparisons, rounded up to two places."""
+    return f"{p:.4f}" if p > 0 else f"< {math.ceil(2 / resamples * comparisons * 100) / 100:.2f}"
+
+
+def holm_adjust(results):
+    """Holm over the comparisons that have a p (unrounded), adding holm_p and the shown values."""
+    tested = [result for result in results if "p" in result]
+    for result, holm_p in zip(tested, holm(np.array([result["p"] for result in tested])) if tested else []):
+        result |= {"holm_p": float(holm_p), "p_shown": p_text(result["p"]),
+                   "holm_p_shown": p_text(float(holm_p), len(tested))}
+    return tested
 
 
 def analyse(records_dir, machine, limit=None):
@@ -676,9 +719,7 @@ def analyse(records_dir, machine, limit=None):
     frame.to_csv(root / "analysis_rows.csv", index=False)
     results = [{"kind": kind, "measure": column, **(paired_bootstrap(frame[frame["kind"] == kind], column) or {})}
                for kind, column in COMPARISONS]
-    tested = [result for result in results if "p" in result]
-    for result, holm_p in zip(tested, holm(np.array([result["p"] for result in tested])) if tested else []):
-        result["holm_p"] = float(holm_p)
+    tested = holm_adjust(results)
     comparisons = pd.DataFrame(results)
     comparisons.to_csv(root / "analysis_comparisons.csv", index=False)
     columns = ("evidence_page_hit", "word_for_word", "gold_contained", "tokens_read")

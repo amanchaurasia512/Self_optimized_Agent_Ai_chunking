@@ -3,6 +3,7 @@ page builder, the CUAD draw without the agent test 4 picks, output hashes in run
 No model, no network: fake vectors (conftest), a hand-written PDF, tiny tables."""
 import json
 
+import numpy as np
 import pandas as pd
 import pdfplumber
 import pytest
@@ -129,6 +130,56 @@ def test_trial_records_go_to_the_tests_dir(test_runs_dir, tmp_path):
     assert path == tmp_path / "tests" / "test_rq6_A-TEST-20261207-1.json" and not list(test_runs_dir.iterdir())
     assert rq6.write_record(record, test_runs_dir) == test_runs_dir / "A-TEST-20261207-1.json"
     assert rq6.place(2, "anything") == (rq6.TRIAL, test_runs_dir / "tests")
+    assert rq6.TRIAL.name == "trial2"
+
+
+def question(qid, pdf, kind, answerable="", page_hit="", word="", replaced="", gold_pages=""):
+    return {"qid": qid, "pdf": pdf, "kind": kind, "answerable": answerable, "page_hit_eligible": page_hit,
+            "word_for_word_eligible": word, "on_replaced_page": replaced, "gold_pages": gold_pages}
+
+
+def test_trial_covers_every_measure():
+    frame = pd.DataFrame([
+        question("m1", "a.pdf", "mmlb", "True", "True", "False"),
+        question("m2", "a.pdf", "mmlb", "True", "False", "False"),
+        question("m3", "b.pdf", "mmlb", "True", "True", "True"),
+        question("m4", "c.pdf", "mmlb", "False", "False", "False"),
+        question("m5", "b.pdf", "mmlb", "False", "False", "False"),
+        question("x1", "d.pdf", "mixed", replaced="False", gold_pages="[]"),
+        question("x2", "d.pdf", "mixed", replaced="True", gold_pages="[2]"),
+        question("x3", "e.pdf", "mixed", replaced="False", gold_pages="[1]"),
+        question("x4", "e.pdf", "mixed", replaced="False", gold_pages="[3]")])
+    trial = rq6.trial_questions(frame, 2)
+    assert list(trial["qid"]) == ["m1", "m3", "m5", "x2", "x3"]  # m5 from a picked document rather than c.pdf
+    for kind, cases in rq6.TRIAL_COVERAGE.items():
+        rows = trial[trial["kind"] == kind].to_dict("records")
+        assert all(any(case(row) for row in rows) for case in cases.values())
+    assert list(rq6.trial_questions(frame, 4)["qid"]) == ["m1", "m2", "m3", "m5", "x1", "x2", "x3", "x4"]
+    assert rq6.trial_questions(frame, 2).equals(trial)  # deterministic
+
+
+def test_bootstrap_p_matches_the_main_study_and_its_display_rule():
+    resamples = rq6.RESAMPLES
+    all_positive = np.full(resamples, 0.2)
+    assert rq6.bootstrap_p(all_positive) == 0.0
+    assert rq6.p_text(0.0) == "< 0.01" and rq6.p_text(0.0, comparisons=10) == "< 0.01"
+    assert rq6.p_text(0.0, comparisons=10, resamples=200) == "< 0.10"
+    mixed = np.r_[np.full(10, -0.1), np.full(resamples - 10, 0.1)]
+    assert rq6.bootstrap_p(mixed) == pytest.approx(2 * 10 / resamples)
+    assert rq6.p_text(rq6.bootstrap_p(mixed)) == "0.0100"
+    assert rq6.bootstrap_p(np.zeros(resamples)) == 1.0
+
+
+def test_holm_uses_the_unrounded_p():
+    frame = pd.DataFrame([{"pdf": pdf, "qid": f"{pdf}{number}", "setup": setup, "hit": value}
+                          for pdf in "abcdef" for number in range(2) for setup, value in zip(rq6.ANSWER_SETUPS, (1, 0))])
+    results = [{"measure": "hit", **rq6.paired_bootstrap(frame, "hit")}, {"measure": "absent"},
+               {"measure": "other", "p": 0.2}]
+    tested = rq6.holm_adjust(results)
+    assert [result["measure"] for result in tested] == ["hit", "other"]
+    assert tested[0]["p"] == 0.0 and tested[0]["holm_p"] == 0.0  # no resample crosses zero
+    assert tested[0]["p_shown"] == "< 0.01" and tested[0]["holm_p_shown"] == "< 0.01"
+    assert tested[1]["holm_p"] == pytest.approx(0.2) and "holm_p" not in results[1]
 
 
 # ---------- MMLongBench filter and measures ----------
