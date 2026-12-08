@@ -1938,3 +1938,10 @@ most one retry). Gemini stopped on a per-minute rate limit after 27 (tool) and 1
 answers are continued on the laptop with the saved answers kept and linked by 'continues', waiting on per-minute limits
 instead of stopping. The Kaggle analyse output (7 comparisons instead of 10) is not used; measures, analyse and haiku
 summary are re-run on the laptop after all answers are complete. The RQ6 results were not looked at before this note.
+
+(z) Clarification before any re-run (8 Dec 2026), RQ6 test: in each comparison, a question with a recorded answer
+failure in either setup is left out of that comparison in both setups (paired); the number left out is reported per
+comparison, per setup and per LLM. An answer beginning 'not found', including answers given with an empty context, is
+an answer, not a failure, and is scored under the existing rules. Addition to (x): the Kaggle run started at
+2026-12-08T08:31:08+00:00 (source: runs/A-LOCAL-20261208-1.json, field stack.started_at, the first stage, index of
+setup tool). The RQ6 results were not looked at before this note.

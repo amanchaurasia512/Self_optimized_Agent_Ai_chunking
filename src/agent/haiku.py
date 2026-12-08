@@ -457,7 +457,9 @@ def rq6_summary(root, limit):
     frame = frame.assign(pdf=frame["qid"].map(lambda key: questions[key]["pdf"]),
                          kind=frame["qid"].map(lambda key: questions[key]["kind"]))
     answer_measures = ("f1", "answer_contained", "not_found", "unanswerable_not_found")
-    comparisons = [{"kind": kind, "measure": column, **(rq6.paired_bootstrap(frame[frame["kind"] == kind], column) or {})}
+    comparisons = [{"kind": kind, "measure": column, **(rq6.paired_bootstrap(frame[frame["kind"] == kind], column) or {}),
+                    **rq6.left_out(rq6.place(limit, manifest.RUNS_DIR)[0], questions, kind, column, ANSWER_FILE,
+                                  answers_root=root / "rq6"), "llm": MODEL}
                    for kind, column in rq6.COMPARISONS if column in answer_measures]
     setups = {name: {kind: {column: document_mean(group, column) for column in answer_measures if group[column].notna().any()}
                      for kind, group in by_setup.groupby("kind")} for name, by_setup in frame.groupby("setup")}

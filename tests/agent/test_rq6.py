@@ -479,14 +479,42 @@ def test_contexts_rerun_only_failures_with_an_empty_index(tmp_path, monkeypatch,
         rq6.contexts(["baseline"], records, "laptop", embed=fake_embedding, rerun_failures=True)
 
 
-def test_analyse_refuses_without_every_answer_or_the_full_question_count(tmp_path, monkeypatch):
-    questions = [mmlb_question(number) for number in range(4)]
+def test_analyse_scores_not_found_from_an_empty_context_and_leaves_out_answer_failures_in_both_setups(tmp_path,
+                                                                                                    monkeypatch):
+    """Clarification (z): an answer failure is not scored; its question is left out of each comparison in both setups
+    and counted per comparison, setup and LLM. An empty-context answer 'not found' is an answer: scored, never dropped."""
+    unanswerable = [{**mmlb_question(number), "gold": "Not answerable", "answerable": "False",
+                     "page_hit_eligible": "False", "word_for_word_eligible": "False"} for number in (4, 5)]
+    questions = ([mmlb_question(number) for number in range(4)] + unanswerable
+                 + [mixed_question(number, "False", "[1]") for number in range(4)])
     root, records, rows = rq6_inputs(tmp_path, monkeypatch, questions)
+    failed, empty = rows[0]["qid"], rows[6]["qid"]  # an answerable MMLongBench and a mixed-CUAD question
     answers = root / "baseline" / rq6.MODELS["gemini"]["file"]
-    lines = rq6.read_lines(answers)
-    write_jsonl(answers, [*lines[:-1], {"qid": lines[-1]["qid"], "failure": "500"}])
-    with pytest.raises(SystemExit, match="analyse refused, inputs incomplete .*baseline answers: 1 of 4 without one"):
-        rq6.analyse(records, "laptop")
+    write_jsonl(answers, [{"qid": line["qid"], "failure": "500 after 3 tries"} if line["qid"] == failed
+                          else {"qid": line["qid"], "answer": "not found"} for line in rq6.read_lines(answers)])
+    contexts = root / "baseline" / rq6.CONTEXTS
+    write_jsonl(contexts, [line | {"context": "", "tokens_read": 0, "read_spans": []} if line["qid"] == empty else line
+                           for line in rq6.read_lines(contexts)])
+    by_qid = {row["qid"]: row for row in rows}
+    scored = rq6.answer_rows(root, by_qid).set_index(["qid", "setup"])
+    assert scored.loc[(empty, "baseline"), "not_found"] == 1.0 and scored.loc[(empty, "baseline"), "f1"] == 0.0
+    assert (failed, "baseline") not in scored.index  # a failure is never scored
+    rq6.analyse(records, "laptop")
+    result = json.loads(next(root.glob("*_analysis.json")).read_text())["tool_minus_baseline"]
+    assert result["holm_over"] == 10
+    found = {(entry["kind"], entry["measure"]): entry for entry in result["comparisons"]}
+    for measure in ("f1", "answer_contained", "not_found"):
+        assert found[("mmlb", measure)]["questions"] == 3 and found[("mmlb", measure)]["left_out"] == 1
+        assert found[("mmlb", measure)]["left_out_per_setup"] == {"tool": 0, "baseline": 1}
+        assert found[("mmlb", measure)]["llm"] == rq6.MODELS["gemini"]["model"]
+        assert found[("mixed", measure)]["questions"] == 4 and found[("mixed", measure)]["left_out"] == 0
+    assert found[("mmlb", "unanswerable_not_found")]["left_out"] == 0
+    assert found[("mmlb", "evidence_page_hit")]["left_out"] == 0 and found[("mmlb", "evidence_page_hit")]["llm"] is None
+    assert found[("mixed", "gold_contained")]["questions"] == 4  # the empty context is scored: gold not contained
+
+
+def test_analyse_refuses_without_the_full_question_count(tmp_path, monkeypatch):
+    root, records, rows = rq6_inputs(tmp_path, monkeypatch, [mmlb_question(number) for number in range(4)])
     monkeypatch.setattr(rq6, "EXPECTED_QUESTIONS", 668)
     with pytest.raises(SystemExit, match="4 questions, the frozen lists hold 668"):
         rq6.analyse(records, "laptop")

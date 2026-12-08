@@ -936,6 +936,33 @@ def page_type(question):
 
 
 PAGE_TYPE_MEASURES = ("gold_contained", "f1", "answer_contained", "not_found")
+ANSWER_MEASURES = ("f1", "answer_contained", "not_found", "unanswerable_not_found")
+ELIGIBLE = {"evidence_page_hit": lambda question: question["page_hit_eligible"] == "True",
+            "word_for_word": lambda question: question["word_for_word_eligible"] == "True",
+            "gold_contained": lambda question: question["kind"] == "mixed",
+            "unanswerable_not_found": lambda question: question["kind"] == "mmlb" and question["answerable"] == "False"}
+ANSWERABLE = lambda question: question["kind"] == "mixed" or question["answerable"] == "True"
+
+
+def failed_qids(path):
+    """qids whose line in force is a recorded failure."""
+    return {line["qid"] for line in current_lines(read_lines(path)) if "failure" in line}
+
+
+def left_out(root, questions, kind, column, answer_file, setups=ANSWER_SETUPS, answers_root=None):
+    """Clarification (z): the eligible questions of this comparison left out of it in both setups because of a recorded
+    failure in either setup (a context failure, or for answer measures also an answer failure); per setup and in all.
+    An answer, also 'not found' from an empty context, is never a failure. answers_root: where the answer files are
+    (default root, which holds the contexts)."""
+    eligible = ELIGIBLE.get(column, ANSWERABLE)
+    per_setup = {}
+    for name in setups:
+        failed = failed_qids(Path(root) / name / CONTEXTS)
+        if column in ANSWER_MEASURES:
+            failed |= failed_qids(Path(answers_root or root) / name / answer_file)
+        per_setup[name] = {qid for qid in failed if questions[qid]["kind"] == kind and eligible(questions[qid])}
+    return {"left_out": len(set().union(*per_setup.values())),
+            "left_out_per_setup": {name: len(found) for name, found in per_setup.items()}}
 
 
 def page_type_results(frame, questions):
@@ -965,17 +992,6 @@ def failure_counts(root, answer_file=MODELS["gemini"]["file"], answer_setups=ANS
     return found
 
 
-def unanswered(root, qids, answer_file=MODELS["gemini"]["file"], setups=ANSWER_SETUPS):
-    """{"<setup> ...": problem} unless every qid has a context and an answer (not a recorded failure) in each answer
-    setup (clarification (y)): analyse runs on all questions in both setups or not at all."""
-    problems = {}
-    for name in setups:
-        contexts_in_force = {line["qid"]: line for line in current_lines(read_lines(Path(root) / name / CONTEXTS))}
-        answered = {line["qid"]: line for line in read_lines(Path(root) / name / answer_file)}
-        problems[f"{name} contexts"] = sum("context" not in contexts_in_force.get(qid, {}) for qid in qids)
-        problems[f"{name} answers"] = sum("answer" not in answered.get(qid, {}) for qid in qids)
-    return {key: f"{count} of {len(qids)} without one" for key, count in problems.items() if count}
-
 
 def analyse(records_dir, machine, limit=None):
     """Tool minus baseline with Holm over exactly the 10 comparisons of (h), plus the descriptive results, into files
@@ -987,10 +1003,12 @@ def analyse(records_dir, machine, limit=None):
     if not limit and len(questions) != EXPECTED_QUESTIONS:
         raise SystemExit(f"analyse refused: {len(questions)} questions, the frozen lists hold {EXPECTED_QUESTIONS}")
     refuse_incomplete(incomplete(root, questions, answer_file=answer_file, answer_setups=ANSWER_SETUPS), "analyse")
-    refuse_incomplete(unanswered(root, questions, answer_file), "analyse")
     retrieval = measure_rows(root, questions)
     frame = retrieval.merge(answer_rows(root, questions), on=["qid", "setup"], how="left")
-    results = [{"kind": kind, "measure": column, **(paired_bootstrap(frame[frame["kind"] == kind], column) or {})}
+    llm = MODELS["gemini"]["model"]
+    results = [{"kind": kind, "measure": column, **(paired_bootstrap(frame[frame["kind"] == kind], column) or {}),
+                **left_out(root, questions, kind, column, answer_file),
+                "llm": llm if column in ANSWER_MEASURES else None}
                for kind, column in COMPARISONS]
     tested = holm_adjust(results)
     if len(tested) != HOLM_FAMILY:
