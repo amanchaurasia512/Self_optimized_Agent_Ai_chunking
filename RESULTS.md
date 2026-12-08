@@ -89,12 +89,12 @@ More choices make per-document choice worse, because the selection rests on few 
 
 ## 3. RQ5(a): parser settings
 
-- **Digital** (5 PDFs, 306–308 questions; P3-RQ5D-20261110-1 ☑️, P5-LOCAL-20261110-1 ✅): no variant beats its
+- **Digital** (5 PDFs, 306–308 questions; P3-RQ5D-20261110-1 ☑️ (clean re-run P3-RQ5D-20261208-1, identical), P5-LOCAL-20261110-1 ✅): no variant beats its
   default. Every difference is below 0.01, every interval reaches 0, and every Holm p ≥ 0.29. Parser choice still
   matters (descriptive, not tested): Docling 0.827 against pdfplumber 0.798 on this sample.
 - **Scanned** (10 MP-DocVQA PDFs):
   - Recall: Tesseract against the Docling default on 8 PDFs / 34 shared questions gives 0.786 vs 0.765, **+0.02
-    [−0.05, 0.08], Holm p 0.50**, no difference. Runs P3-RQ5S-20261111-1 ☑️, P5-LOCAL-20261111-1 ✅, and the
+    [−0.05, 0.08], Holm p 0.50**, no difference. Runs P3-RQ5S-20261111-1 ☑️ (clean re-run P3-RQ5S-20261208-1, identical), P5-LOCAL-20261111-1 ✅, and the
     rerun P5-LOCAL-20261112-1 ✅ (identical).
   - Gold placement after the 2026-11-11 fix: Docling default 49 exact / 47 certain, Tesseract 41 / 43,
     pdfplumber 0. ⚠️ no run record; `p1_gold_match` writes none.
@@ -107,11 +107,12 @@ More choices make per-document choice worse, because the selection rests on few 
 
 ## 4. Scorer sanity (before freezing scorer_v1)
 
-- **Floor test:** P3-LOCAL-20261105-1 ☑️. Random cuts scored 0.14–0.17 lower everywhere.
+- **Floor test:** P3-LOCAL-20261105-1 ☑️ (clean re-run P3-FLOOR-20261208-1, identical). Random cuts scored 0.14–0.17 lower everywhere.
   - Rule written before the run (non-overlapping separate intervals): FAIL in all 6 parser × retriever cases.
   - Amended paired rule: PASS in all 6 cases (upper ends −0.079 to −0.111; random cuts lower in 16–18 of 19
     documents). Both results are reported. ⚠️ The paired re-analysis has no run record of its own (log:
-    `runs/tests/test_p3_sanity_floor_damage.txt`).
+    `runs/tests/test_p3_sanity_floor_damage.txt`; the clean re-run's log,
+    `runs/tests/test_p3_sanity_floor_damage_clean-20261208.txt`, is identical).
 - **Damage test:** PASS. Splitting every table lowered Recall@1,250 by 0.08–0.10 on 112 table questions
   (11 Docling documents), and changed other questions by at most 0.01. ⚠️ The spec names no run id; log as above.
 
@@ -180,7 +181,7 @@ on the measure.
 - Superseded `_v10` / `_v11` settings are left out, as in P4 (spec Errata 2026-11-14, fixed-k). With them, the
   three Docling winners were the `_prefix_v11` settings (Hit@1 0.624, MRR 0.743, Recall@4,000 0.932).
 
-### Controls: budget sweep and random floor (P3-SWEEP-20261118-1 ✅ checked against the CSV)
+### Controls: budget sweep and random floor (P3-SWEEP-20261118-1 ✅ checked against the CSV; clean re-run P3-SWEEP-20261208-1, identical)
 
 Tuning only, 19 documents, main questions, hybrid retrieval, 28 settings per parser; diagnostic (spec note "RQ3
 controls", amended; result note 2026-11-18). Source: `data/results/p3/budget_sweep_tuning_tests.csv` (24 tested rows)
@@ -349,9 +350,9 @@ From 650 run records. Hours are wall-clock time of recorded stages, not core-hou
 
 Source: `scripts/robust_no_indian.py` (spec notes "Robustness: tuning results without the Indian documents" and
 "Robustness without the Indian documents, held-out"), hybrid, Recall@1,250, existing scores only.
-- Tuning: P4-NOINDIAN-20261114-1 ✅ on P3-LOCAL-20261105-4. The three Indian documents are 3 of 19 tuning documents
+- Tuning: P4-NOINDIAN-20261114-1 ✅ (clean re-run P4-NOINDIAN-20261208-1, identical) on P3-LOCAL-20261105-4. The three Indian documents are 3 of 19 tuning documents
   but 570 of 860 questions; results average documents first. The rows with all documents reproduce 8.2 exactly.
-- Held-out: P4-FINAL-NOINDIAN-20261114-1 ✅ on P3-FINAL-20261106-1 (run by the author's request with `--final`),
+- Held-out: P4-FINAL-NOINDIAN-20261114-1 ✅ (clean re-run P4-FINAL-NOINDIAN-20261208-1, identical) on P3-FINAL-20261106-1 (run by the author's request with `--final`),
   leaving out indian_d2_ccs_conduct_rules (171 of 530 questions). The rows with all documents reproduce
   P4-FINAL-20261106-1 exactly.
 

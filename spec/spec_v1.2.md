@@ -1854,6 +1854,15 @@ Clarification before any scoring run (7 Dec 2026), RQ6 test: (u) The Haiku trial
 
 Clarification before any scoring run (7 Dec 2026), RQ6 test: (v) Gemini answers now also store the model's finish reason, so answers stopped at the 256-token cap can be counted exactly; this changes no answer, prompt or setting. Agent test 4 did not store finish reasons; by token count, none of its 600 Gemini answers reached 256 tokens (longest 252).
 
+Amendment before any scoring run (8 Dec 2026), RQ6 test: (w) the run is split, and its failure paths are closed; no setup, measure, prompt, model setting or comparison changes. Replaces the single notebook of (q).
+- Split. The Kaggle notebook A-RQ6-KN01 runs only index and contexts, then zips the contexts files and their run records (never data/rq6/cache). The laptop runs measures, the Gemini answers, the Haiku steps and analyse, in tmux. If a Kaggle session stops, index and contexts are run again from the start in a new session; a stopped session's zip is kept as downloaded, not unpacked into runs/.
+- Failures stop. index and contexts exit with an error on any document or question failure, after writing their run record; nothing after them runs. A Gemini answer session stopped by a rate limit or by the daily quota of every key exits with an error, after its record (status stopped); the next session continues it, linked by continues.
+- Completeness. measures, analyse and haiku submit refuse to start, writing nothing, unless every frozen qid has exactly one context line (a context or a recorded failure) in each of the 5 setups, and analyse also unless every qid with a context has exactly one answer line (an answer or a recorded failure) in setups 1 and 2. Holm runs over exactly the 10 comparisons of (h); if any has no paired questions, analyse refuses.
+- Haiku batch. haiku submit saves a "submitting" state before sending and never sends when a submitted or submitting batch exists; after a stop while sending, the account's batches created since are searched, and the batch is taken only when exactly one holds the same number of requests (otherwise it stops for a person to check). The retry batch follows the same rule. haiku wait never saves a custom_id that already has a line.
+- Records. Run ids carry the machine: A-KAGGLE-<date>-n on Kaggle, A-LOCAL-<date>-n on the laptop (test records A-KAGGLETEST and A-TEST). contexts and answer sessions write their run record at the start (status running) and complete it at the end (status finished or stopped), so a killed session still has one; only that session's own running record is rewritten. On resume, a half-written last line (no newline) is cut off, kept in <file>.dropped and named in the new session's record, never dropped silently. The index record also lists the Docling model weights found on the machine (Hugging Face snapshot revisions, the OCR model files), each file with its SHA-256; the Kaggle check also compares langchain-text-splitters (1.1.3) and pdfminer.six (20260107) with the laptop.
+- Results are never overwritten: measures, analyse and haiku summary write files named by their run id (e.g. <run id>_analysis.json), and haiku summary writes a run record.
+- Reported in addition: note (l) is computed in analyse (mixed CUAD per page type, replaced-page and image-free-page questions: document means of every setup and tool minus baseline with bootstrap intervals, descriptive, outside Holm); recorded context and answer failures per setup are counted in analysis.json, and Haiku answer failures per answers file in the Haiku summary.
+
 ## Clarification: RQ1 budget and uncited run records (2026-12-08, reporting only)
 - RQ1 was analysed at 1,250 tokens only. This sharpens "Planned RQ1 at budgets 750 and 2,000: not run" (2026-11-25):
   P4-EXT-20261119-3 lists all three budgets in its record (budgets [1250, 750, 2000]), but its RQ1 table
@@ -1869,3 +1878,41 @@ Clarification before any scoring run (7 Dec 2026), RQ6 test: (v) Gemini answers 
   - A-LOCAL-20261207-3: the Haiku RQ4 contexts rebuilt by notes (s) and (t) of the RQ6 test, at commit 68f8639 with
     no uncommitted changes. The first build ran before the commit and has the same ID. It is kept as
     runs/tests/test_haiku_rq4contexts_uncommitted_A-LOCAL-20261207-3.json, and its output is identical.
+
+## Post hoc Monte Carlo sensitivity check (8 Dec 2026), RQ1
+The code review found that p4_analyse.py shares one random generator across scopes and breaks oracle ties
+alphabetically. This check re-computes, from the locked score files only, the RQ1 gap, its 95% interval, the number of
+tied setups and the GO/NO-GO verdict for every reported RQ1 scope (held-out sets 1 and 2, tuning, sensitivity and
+exclusion analyses), with (a) a separate generator per scope, (b) 20 seeds per scope, (c) oracle ties broken at random
+instead of alphabetically. It reports the spread over seeds (minimum, median, maximum of the gap and both interval
+ends, and how often the upper end is below 0). It is a disclosure; the locked results stay the reported results.
+
+## Clean re-runs of six records with uncommitted changes (8 Dec 2026), reporting only
+- Why: six run records behind numbers in the paper record uncommitted_changes: true and had no clean reproduction.
+  Each is re-run once at commit 4d6a81b, in a git worktree outside the repo, with new run IDs and new output paths;
+  no original is changed. All six new records say uncommitted_changes: false. Chunks, extractions and gold are read
+  from the main tree. Each re-run loads only the embedding-cache parts that existed when its original ran (23,950
+  keys occur in more than one part; the part loaded last wins). The two --final runs (RQ5S, held-out without
+  Indian) only re-read their locked inputs and were run at the author's explicit request.
+- Floor test: its 2026-11-05 settings method1_tree_T{512,1024}_prefix are now *_prefix_v11 (method 1 v1.2); the
+  re-run scores those folders and is compared after mapping the names back and sorting rows. scorer_v1-dev and
+  scorer_v1 differ only in the version string (836c02c..448173c).
+- Budget sweep: p3_budget_sweep writes fixed file names and refuses to overwrite. Three of its outputs
+  (budget_sweep_tuning_means.csv, _tests.csv, _crossover.csv) are tracked in git, so the worktree held them and the
+  first attempt stopped with FileExistsError before writing anything. The re-run used a sparse checkout that left out
+  only those three files (everything else checked out at 4d6a81b). It ran on CPU (5,786 s).
+
+| Original | Clean re-run | Compared | Result |
+|---|---|---|---|
+| P3-LOCAL-20261105-1 (floor scores) | P3-FLOOR-20261208-1 | values, names mapped | IDENTICAL |
+| runs/tests/test_p3_sanity_floor_damage.txt | p3_sanity on P3-FLOOR-20261208-1 | bytes | IDENTICAL |
+| P3-RQ5D-20261110-1 | P3-RQ5D-20261208-1 | decompressed bytes | IDENTICAL |
+| P3-RQ5S-20261111-1 | P3-RQ5S-20261208-1 | decompressed bytes | IDENTICAL |
+| P4-NOINDIAN-20261114-1 (4 files) | P4-NOINDIAN-20261208-1 | bytes | IDENTICAL (4 of 4) |
+| P4-FINAL-NOINDIAN-20261114-1 (2 files) | P4-FINAL-NOINDIAN-20261208-1 | bytes | IDENTICAL (2 of 2) |
+| P3-SWEEP-20261118-1 (4 files) | P3-SWEEP-20261208-1 | bytes | IDENTICAL (4 of 4) |
+
+- All 14 comparisons are IDENTICAL; no result changes. The sanity log of the re-run is kept as
+  runs/tests/test_p3_sanity_floor_damage_clean-20261208.txt.
+- The sweep's outputs have fixed names; the re-run's are in data/results/clean-20261208/p3/ (its run record names
+  data/results/p3/…, relative to the worktree; the hashes in it match the copies).
