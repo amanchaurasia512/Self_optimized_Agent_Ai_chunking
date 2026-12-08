@@ -6,12 +6,12 @@ reference answers, gold spans, document excerpts, or answers a model wrote from 
 
 | Source | Licence | Link | Tracked files that contain its text |
 |---|---|---|---|
-| CUAD v1 | CC BY 4.0 | https://huggingface.co/datasets/theatticusproject/cuad | data/results/aq/sample.csv (questions, references); data/results/aq/judge_check.csv (questions, references, model answers); runs/tests/test_p3_hand_check_20_cases.txt (questions, gold spans, document excerpts); runs/tests/agent/A-LOCAL-20261113-{102,169,236,315}.json (one question each) |
+| CUAD v1 | CC BY 4.0 | https://huggingface.co/datasets/theatticusproject/cuad | data/results/aq/sample.csv (questions, references); data/results/aq/judge_check.csv (questions, references, model answers); runs/tests/test_p3_hand_check_20_cases.txt (questions, gold spans, document excerpts); runs/tests/agent/A-LOCAL-20261113-{102,169,236,315}.json (one question each); data/agent_test4/questions.csv, data/agent_test4/batch_questions.csv and run2_langchain_recursive_size256_overlap0_noprefix/batch_questions.csv (questions, gold answers) |
 | QASPER | CC BY 4.0 | https://huggingface.co/datasets/allenai/qasper | none |
 | OHR-Bench v2 | CC BY 4.0 (questions and answers); PDFs: their own licences, not recorded per PDF: **unknown** | https://huggingface.co/datasets/opendatalab/OHR-Bench | data/results/aq/sample.csv (questions, references); data/results/aq/judge_check.csv (questions, references, model answers); runs/tests/test_p3_hand_check_20_cases.txt (questions, gold spans, document excerpts: PDF text, licence unknown) |
 | UniDoc-Bench | CC BY-NC 4.0 | https://huggingface.co/datasets/Salesforce/UniDoc-Bench | none |
 | FinanceBench | CC BY-NC 4.0 (annotations); PDFs are public SEC filings | https://huggingface.co/datasets/PatronusAI/financebench | data/results/aq/sample.csv (1 question and its reference; the attribution and non-commercial terms apply to it) |
-| MP-DocVQA | MIT at the source (rubentito/mp-docvqa); the copy we read (lmms-lab/MP-DocVQA) states none; document images: **unknown** | https://huggingface.co/datasets/rubentito/mp-docvqa | data/external/mpdocvqa/selected_questions.json (questions, answer lists); data/results/aq/sample.csv (questions, references) |
+| MP-DocVQA | MIT at the source (rubentito/mp-docvqa); the copy we read (lmms-lab/MP-DocVQA) states none; document images: **unknown** | https://huggingface.co/datasets/rubentito/mp-docvqa | data/external/mpdocvqa/selected_questions.json (questions, answer lists); data/results/aq/sample.csv (questions, references); data/agent_test4/questions.csv, data/agent_test4/batch_questions.csv and run2_langchain_recursive_size256_overlap0_noprefix/batch_questions.csv (questions, gold answers) |
 | Indian regulatory documents (GOLDEN_200) | Apache-2.0 (repository, commit 654c512); PDFs: Government of India documents, licence **unknown** | https://github.com/shubham-61291/pre_generation_rag_retrieval_benchmark | data/results/aq/sample.csv (questions, references); data/results/aq/judge_check.csv (questions, references, model answers); runs/tests/test_p3_hand_check_20_cases.txt (questions, gold spans, document excerpts: PDF text, licence unknown) |
 | ViDoRe V3 (HR, Industrial, Pharmaceuticals; Loison et al., ACL 2026) | CC BY 4.0 (annotations, query-document relevance judgments, related metadata; dataset cards, checked 2026-11-25); source documents and parsed text: their publishers' licences, given per document in `documents_metadata["license"]`; not redistributed | https://huggingface.co/datasets/vidore/vidore_v3_hr, https://huggingface.co/datasets/vidore/vidore_v3_industrial, https://huggingface.co/datasets/vidore/vidore_v3_pharmaceuticals | none (the held-out set 2 result files hold document ids, query ids, scores and statistics only) |
 | PeerQA (Baumgärtner, Briscoe, Gurevych, NAACL 2025) | CC BY-NC-SA 4.0 (QA data, README of peerqa-data-v1.0); papers: their venues' licences, PDFs not redistributed | https://huggingface.co/datasets/UKPLab/PeerQA | none: not used (replaced by ViDoRe V3, see spec v1.2, "Held-out set 2: ViDoRe V3") |
@@ -24,12 +24,23 @@ Not distributed: data/results/aq/answers.jsonl (model answers written from docum
 Indian, MP-DocVQA and FinanceBench documents). It is listed with its SHA-256 in docs/paper_checksums.txt, so a copy
 can be checked; scripts/redraw_judge_check.py needs it.
 
+Agent test 4 (runs 1 and 2, folder data/agent_test4/ and its subfolder
+run2_langchain_recursive_size256_overlap0_noprefix/). Distributed: questions.csv and batch_questions.csv (questions
+and gold answers from CUAD and MP-DocVQA; see their rows above), llm_summary.json (aggregate measures and counts) and
+llm_pairs.csv (question ids, PDF file names, document kind, booleans, F1 values and times; no question, answer or
+document text). Not distributed, by the same rule as data/results/aq/answers.jsonl: answers_*.jsonl (model answers
+written from document context) and contexts.jsonl (the retrieved document text given to the models). They come in
+part from MP-DocVQA document images, which have no stated licence (see the MP-DocVQA row above). They are listed with
+their SHA-256 in docs/paper_checksums_v1.4.txt, so a copy can be checked. The PDFs and index caches are not
+distributed either.
+
 Model-written text: the answers in data/results/aq/judge_check.csv were written by gemini-3.5-flash-lite from
 retrieved document text. data/results/aq/judgements.jsonl holds only the judge's scores (replies of at most three
 characters), and data/results/golden_check/ holds labels, identifiers, counts and one note by the author; neither
 contains source text.
 
-This repository has no licence file of its own; the terms above apply to the listed files.
+The project's own code is under the MIT License (LICENSE, added 2026-11-18). It does not cover the files listed
+above, which keep their sources' terms.
 
 ## How the files were found (2026-11-15)
 

@@ -41,6 +41,17 @@
 !/data/results/h2/P4-H2-20261124-*.csv
 !/data/results/p3/P3-H2-20261124-*.csv.gz
 !/data/results/p4/P4-H2-20261124-*.csv
+# agent test 4, runs 1 and 2 (2026-12-08): question lists, summaries and per-question scores only; the model answers
+# (answers_*.jsonl), the contexts (contexts.jsonl), the PDFs and the index caches stay ignored (NOTICE.md)
+!/data/agent_test4/
+!/data/agent_test4/questions.csv
+!/data/agent_test4/batch_questions.csv
+!/data/agent_test4/llm_summary.json
+!/data/agent_test4/llm_pairs.csv
+!/data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/
+!/data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/batch_questions.csv
+!/data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/llm_summary.json
+!/data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/llm_pairs.csv
 .venv/
 .env
 __pycache__/
