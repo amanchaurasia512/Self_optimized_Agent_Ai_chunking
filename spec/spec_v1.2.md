@@ -1916,3 +1916,25 @@ ends, and how often the upper end is below 0). It is a disclosure; the locked re
   runs/tests/test_p3_sanity_floor_damage_clean-20261208.txt.
 - The sweep's outputs have fixed names; the re-run's are in data/results/clean-20261208/p3/ (its run record names
   data/results/p3/…, relative to the worktree; the hashes in it match the copies).
+
+## Correction (8 Dec 2026), RQ6 test
+(x) Amendment (w) was written after the RQ6 Kaggle run had already started under (q): notebook A-RQ6-KN01 at commit
+4fba9c8, LIMIT None, started on 8 Dec at [start time from the Kaggle version log]. (w) does not describe that run; the
+run follows (q). The failure-path fixes of (w) apply only to the processing of its outputs on the laptop (measures,
+analyse, haiku summary, re-run with new run IDs from the downloaded outputs) and to any future run. Before any result
+is used, the downloaded outputs are checked for completeness: every frozen qid has a context and an answer or a
+recorded failure in each required setup; no index failures; exactly one Haiku batch plus at most one retry; no
+duplicate custom_ids; the Gemini sessions did not stop early. The notebook in the repo at
+notebooks/kaggle/a-rq6-kn01.ipynb is the one rewritten for (w) and did not run; the notebook that actually ran is the
+Kaggle version, to be downloaded and committed as notebooks/kaggle/a-rq6-kn01_as_run.ipynb.
+
+Clarification before any re-run (8 Dec 2026), RQ6 test: (y) In the Kaggle run (records A-LOCAL-20261208-1 to -16,
+commit 4fba9c8), 29 documents (3 mixed CUAD, 26 MMLongBench) have no text layer; the baseline (pdfplumber only, no scan
+check) therefore made 0 chunks, as its definition implies, but the code crashed on the empty index and recorded 107
+questions as context failures. This was a bug: by the baseline's definition, an empty index gives an empty context. The
+crash is fixed; the baseline contexts of these 29 documents are re-run on the laptop (new run IDs), and their 107
+questions are answered with the empty context by Gemini and by a second Haiku batch (these 107 only; one batch plus at
+most one retry). Gemini stopped on a per-minute rate limit after 27 (tool) and 171 (baseline) answers; the remaining
+answers are continued on the laptop with the saved answers kept and linked by 'continues', waiting on per-minute limits
+instead of stopping. The Kaggle analyse output (7 comparisons instead of 10) is not used; measures, analyse and haiku
+summary are re-run on the laptop after all answers are complete. The RQ6 results were not looked at before this note.

@@ -1,6 +1,7 @@
 """Amendment (o)-(q) of the RQ6 test: the Haiku batch builder, Gemini key rotation and the frozen-input hash check.
 No network, no key: fake clients and secrets, tiny files."""
 import json
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -204,12 +205,17 @@ def test_records_carry_the_pip_freeze_only_when_set(tmp_path, monkeypatch):
 # ---------- batch submit, results and retry with a fake client ----------
 
 class FakeBatches:
-    def __init__(self, outcomes):
-        self.outcomes, self.sent = outcomes, []
+    def __init__(self, outcomes, listed=()):
+        self.outcomes, self.sent, self.listed = outcomes, [], list(listed)
 
     def create(self, requests):
         self.sent.append([request["custom_id"] for request in requests])
-        return SimpleNamespace(id=f"batch_{len(self.sent)}")
+        batch = listed_batch(f"batch_{len(self.sent)}", len(requests))
+        self.listed.insert(0, batch)
+        return batch
+
+    def list(self, limit):
+        return iter(self.listed)
 
     def retrieve(self, batch_id):
         counts = SimpleNamespace(processing=0, succeeded=1, errored=1, canceled=0, expired=0)
@@ -227,10 +233,66 @@ class FakeBatches:
                     type="succeeded", message=SimpleNamespace(to_dict=lambda message=message: message)))
 
 
-def test_submit_wait_retry_once(tmp_path, monkeypatch):
+def listed_batch(batch_id, count, created_at=None):
+    """A batch as the API lists it: id, creation time and request counts (all still processing)."""
+    counts = SimpleNamespace(processing=count, succeeded=0, errored=0, canceled=0, expired=0)
+    return SimpleNamespace(id=batch_id, created_at=created_at or datetime.now(timezone.utc), request_counts=counts)
+
+
+def trial_batch(tmp_path, monkeypatch, problems=None):
+    """haiku in trial mode over two contexts of one RQ6 setup, the RQ6 completeness check answering problems."""
     contexts = write_lines(tmp_path / "contexts.jsonl", [context_line("q1"), context_line("q2")])
     monkeypatch.setattr(haiku, "TRIAL", tmp_path / "trial")
     monkeypatch.setattr(haiku, "sources", lambda limit: [("rq6", "tool", contexts, tmp_path / "trial" / "rq6" / "tool")])
+    monkeypatch.setattr(haiku, "rq6_problems", lambda limit=None: problems or {})
+    return tmp_path / "trial" / "rq6" / "tool" / haiku.ANSWER_FILE
+
+
+def test_submit_refuses_incomplete_rq6_contexts(tmp_path, monkeypatch):
+    trial_batch(tmp_path, monkeypatch, {"baseline contexts": "3 missing"})
+    client = SimpleNamespace(messages=SimpleNamespace(batches=FakeBatches({})))
+    with pytest.raises(SystemExit, match="haiku submit refused, inputs incomplete .*baseline contexts: 3 missing"):
+        haiku.submit("laptop", limit=2, client=client)
+    assert client.messages.batches.sent == [] and not (tmp_path / "trial" / "batches.json").exists()
+
+
+def test_submit_never_sends_twice_after_a_stop_while_sending(tmp_path, monkeypatch):
+    trial_batch(tmp_path, monkeypatch)
+    started = datetime.now(timezone.utc).replace(microsecond=0)
+    haiku.save_state(tmp_path / "trial", {"first": {"status": "submitting", "started_at": started.isoformat(),
+                                                    "requests": str(tmp_path / "trial" / "requests_first.jsonl"),
+                                                    "count": 2}})
+    write_lines(tmp_path / "trial" / "requests_first.jsonl", [{"custom_id": "rq6-tool-q1", "part": "rq6", "setup": "tool"},
+                                                              {"custom_id": "rq6-tool-q2", "part": "rq6", "setup": "tool"}])
+    nothing = FakeBatches({}, [listed_batch("other_size", 5), listed_batch("too_old", 2, started - timedelta(hours=1))])
+    with pytest.raises(SystemExit, match="0 batches of 2 requests were created since"):
+        haiku.submit("laptop", limit=2, client=SimpleNamespace(messages=SimpleNamespace(batches=nothing)))
+    assert nothing.sent == []
+    found = FakeBatches({}, [listed_batch("batch_sent_before_the_stop", 2), listed_batch("too_old", 2, started - timedelta(hours=1))])
+    haiku.submit("laptop", limit=2, client=SimpleNamespace(messages=SimpleNamespace(batches=found)))
+    state = haiku.load_state(tmp_path / "trial")
+    assert found.sent == [] and state["first"]["id"] == "batch_sent_before_the_stop" and state["first"]["found_in_api"]
+    with pytest.raises(SystemExit, match="already submitted"):
+        haiku.submit("laptop", limit=2, client=SimpleNamespace(messages=SimpleNamespace(batches=found)))
+    assert found.sent == []
+
+
+def test_wait_run_again_never_saves_a_custom_id_twice(tmp_path, monkeypatch):
+    answers = trial_batch(tmp_path, monkeypatch)
+    client = SimpleNamespace(messages=SimpleNamespace(batches=FakeBatches({"batch_1": {"rq6-tool-q1": "five years"}})))
+    haiku.submit("laptop", limit=2, client=client)
+    haiku.wait("laptop", limit=2, client=client, sleep=lambda seconds: None)
+    state = haiku.load_state(tmp_path / "trial")
+    del state["first"]["saved_at"]  # as if stopped after the answers were saved but before saved_at
+    haiku.save_state(tmp_path / "trial", state)
+    haiku.wait("laptop", limit=2, client=client, sleep=lambda seconds: None)
+    assert [line["custom_id"] for line in test4_llm.read_lines(answers)] == ["rq6-tool-q1"]
+    newest = max((manifest.RUNS_DIR / "tests").glob("test_haiku_*.json"), key=lambda path: path.stat().st_mtime)
+    assert json.loads(newest.read_text())["stack"]["already_saved_not_appended"] == ["rq6-tool-q1"]
+
+
+def test_submit_wait_retry_once(tmp_path, monkeypatch):
+    trial_batch(tmp_path, monkeypatch)
     client = SimpleNamespace(messages=SimpleNamespace(batches=FakeBatches(
         {"batch_1": {"rq6-tool-q1": "five years"}, "batch_2": {}})))
     haiku.submit("laptop", limit=2, client=client)
@@ -322,3 +384,19 @@ def test_refuse_unlocked_stops_on_a_changed_file(tmp_path):
     locked_file.write_text('{"answer": "b"}\n', encoding="utf-8")
     with pytest.raises(SystemExit, match="not as locked"):
         haiku.refuse_unlocked([locked_file], checksums)
+
+
+def test_rerun_batch_holds_only_contexts_that_replaced_a_failure(tmp_path):
+    """Clarification (y): the second batch asks only for the baseline contexts appended by contexts --rerun-failures,
+    and refuses when one of them already has a Haiku answer."""
+    contexts = write_lines(tmp_path / "baseline" / "contexts.jsonl",
+                           [context_line("q1"), {"qid": "q2", "failure": "matmul"},
+                            context_line("q2", context="", replaces_failure=True)])
+    folder = tmp_path / "answers"
+    found = [("rq6", "tool", tmp_path / "tool.jsonl", tmp_path / "tool"), ("rq6", "baseline", contexts, folder)]
+    requests = haiku.rerun_requests(found)
+    assert [request["custom_id"] for request in requests] == ["rq6-baseline-q2"]
+    assert "Context:\n\n" in requests[0]["params"]["messages"][0]["content"]  # the empty context, never the gold
+    write_lines(folder / haiku.ANSWER_FILE, [{"qid": "q2", "answer": "not found"}])
+    with pytest.raises(SystemExit, match="already have a Haiku answer"):
+        haiku.rerun_requests(found)

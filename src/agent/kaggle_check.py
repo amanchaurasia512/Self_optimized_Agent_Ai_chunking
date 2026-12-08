@@ -1,7 +1,8 @@
 """Fail-fast check of the RQ6 Kaggle run (spec v1.2, RQ6 test (q)), before any stage: package versions against the
 expected ones, two GPUs, one page of one mixed PDF converted by Docling with OCR on, one sentence embedded by bge-m3,
-one MMLongBench PDF opened by pdfplumber, and the API key secrets present (never printed). Exits 1 on any failure.
-    python -m src.agent.kaggle_check --anthropic <version>
+one MMLongBench PDF opened by pdfplumber, and with --secrets the API key secrets present (never printed). Exits 1 on
+any failure.
+    python -m src.agent.kaggle_check [--anthropic <version>] [--secrets]
     python -m src.agent.kaggle_check keys     one minimal call per key with the run's own models; writes nothing"""
 import argparse
 import sys
@@ -9,7 +10,9 @@ from importlib.metadata import PackageNotFoundError, version
 
 # The A-AT4-KN01 install (data/external/kaggle_out/AT4-KN01/at4-kn01_pip_freeze.txt), plus the two answer SDKs.
 EXPECTED = {"docling": "2.143.0", "torch": "2.11.0+cu130", "torchvision": "0.26.0+cu130", "transformers": "5.22.1",
-            "sentence-transformers": "6.2.0", "pdfplumber": "0.11.10", "google-genai": "2.34.0"}
+            "sentence-transformers": "6.2.0", "pdfplumber": "0.11.10", "google-genai": "2.34.0",
+            # amendment (w): the chunkers' splitter, and the pdfplumber backend that located the gold at freeze time
+            "langchain-text-splitters": "1.1.3", "pdfminer.six": "20260107"}
 GPUS = 2
 
 
@@ -149,11 +152,13 @@ def main():
         keys()
         return
     arg_parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    arg_parser.add_argument("--anthropic", required=True, help="expected anthropic version (as in .venv)")
+    arg_parser.add_argument("--anthropic", help="expected anthropic version (as in .venv); not checked when left out")
+    arg_parser.add_argument("--secrets", action="store_true",
+                            help="also check the API key secrets (the index and contexts run of amendment (w) needs none)")
     args = arg_parser.parse_args()
-    problems = version_problems(EXPECTED | {"anthropic": args.anthropic})
-    for name, action in (("GPU", gpus), ("Docling", docling_page), ("bge-m3", embed_sentence),
-                         ("pdfplumber", open_mmlb), ("secrets", keys_present)):
+    problems = version_problems(EXPECTED | ({"anthropic": args.anthropic} if args.anthropic else {}))
+    checks = [("GPU", gpus), ("Docling", docling_page), ("bge-m3", embed_sentence), ("pdfplumber", open_mmlb)]
+    for name, action in checks + [("secrets", keys_present)] * args.secrets:
         step(name, action, problems)
     if problems:
         print("FAILED:\n" + "\n".join(problems))

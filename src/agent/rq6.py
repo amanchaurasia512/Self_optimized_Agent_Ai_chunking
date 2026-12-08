@@ -10,8 +10,13 @@ Steps, from the repo root:
     .venv/bin/python -m src.agent.rq6 measures                        retrieval measures, switch rate, time, peak RAM
     .venv/bin/python -m src.agent.rq6 answers --setup tool|baseline   Gemini answers (test4_llm; continues)
     .venv/bin/python -m src.agent.rq6 analyse                         tool minus baseline, bootstrap, Holm
+    .venv/bin/python -m src.agent.rq6 place-kaggle                    Kaggle records and outputs into runs/, data/ (checked)
+contexts --rerun-failures: only the qids whose saved line is a recorded failure, appended (clarification (y)).
 --limit N (every step but freeze): a trial on at least N questions of each kind, chosen so that every measure has a
-question (TRIAL_COVERAGE), written to data/rq6/trial3/ with run records in runs/tests/ only. Prints ids and counts only."""
+question (TRIAL_COVERAGE), written to data/rq6/trial3/ with run records in runs/tests/ only. Prints ids and counts only.
+Amendment (w): index and contexts run on Kaggle (A-RQ6-KN01, --machine kaggle-...; run ids A-KAGGLE-...), the other
+steps on the laptop. index and contexts stop with an error on any failure; measures and analyse refuse incomplete
+inputs and write files named by their run id."""
 import argparse
 import ast
 import io
@@ -29,8 +34,9 @@ from src.agent.batch import sealed_pdfs, tag
 from src.agent.pipeline import (CHUNKER_NAME, CHUNKER_SETTINGS, HEADING_PREFIX, choose_parser, parse, scan,
                                 setting_name)
 from src.agent.test4 import PICKS as AT4_PICKS, digital_questions, known_hashes
-from src.agent.test4_llm import (CONTEXTS, MAX_OUTPUT_TOKENS, MODELS, append_line, document_mean, now, previous_session,
-                                 read_lines, read_questions, session_id)
+from src.agent.test4_llm import (CONTEXTS, MAX_OUTPUT_TOKENS, MODELS, append_line, document_mean, drop_partial_line,
+                                 end_session, now, previous_session, read_lines, read_questions, session_id,
+                                 start_session)
 from src.agent.unseen_scanned import MIN_QUESTIONS, SEED
 from src.common import manifest
 from src.common.manifest import PROJECT_ROOT, file_sha256, project_path
@@ -83,6 +89,13 @@ TRIAL_COVERAGE = {
 COMPARISONS = (("mmlb", "evidence_page_hit"), ("mmlb", "word_for_word"), ("mixed", "gold_contained"),
                ("mmlb", "f1"), ("mmlb", "answer_contained"), ("mmlb", "not_found"), ("mmlb", "unanswerable_not_found"),
                ("mixed", "f1"), ("mixed", "answer_contained"), ("mixed", "not_found"))
+HOLM_FAMILY = 10  # clarification (h): Holm over exactly these comparisons, or analyse refuses (amendment (w))
+assert len(COMPARISONS) == HOLM_FAMILY
+EXPECTED_QUESTIONS = EXPECTED_MMLB[1] + 3 * MIXED_DOCUMENTS  # 668: analyse runs on all of them or not at all (y)
+MINUTE_WAITS = 30  # clarification (y): per-minute Gemini limits waited out in a row (60 s each) before stopping
+KAGGLE_DOWNLOAD = DATA / "kaggle_download" / "A-RQ6-KN01"
+KAGGLE_ZIP = "a-rq6-kn01_outputs.zip"
+PLACED = ("runs", "data/rq6", "data/haiku", "data/external/kaggle_out")
 
 
 def setting_of(name):
@@ -504,7 +517,7 @@ def index_documents(names, records_dir, machine, limit=None, embed=None):
     refuse_sealed(pdfs)
     refuse_changed(pdfs)
     for name in names:
-        logger, run_id, started = CostLogger(), session_id(records_dir), now()
+        logger, run_id, started = CostLogger(), session_id(records_dir, machine), now()
         load_embedder(embed, logger)
         documents, failures = [], []
         for pdf in pdfs:
@@ -522,7 +535,7 @@ def index_documents(names, records_dir, machine, limit=None, embed=None):
         stack = {"agent_mode": "rq6_index", "setup": name, "chunker": chunker_info(name), "setting": setting_of(name),
                  "scan_check": SETUPS[name]["scan"], "embedder": EMBEDDER, "root": project_path(root),
                  "cache_root": project_path(root / "cache"), "started_at": started, "ended_at": now(),
-                 "documents": documents, "failures": failures}
+                 "documents": documents, "failures": failures, "model_weights": model_weights()}
         folders = [PROJECT_ROOT / entry["folder"] for entry in documents]  # the index, plus the shared scan and extraction
         outputs = sorted({path for folder in folders for path in [*folder.iterdir(), *folder.parent.iterdir()]
                           if path.is_file()})
@@ -530,9 +543,31 @@ def index_documents(names, records_dir, machine, limit=None, embed=None):
                                                       machine), records_dir)
         print(f"index {name}: {len(documents)} documents ({sum(not entry['cache_hit'] for entry in documents)} built), "
               f"{len(failures)} failed\nrun record: {project_path(record)}")
+        if failures:  # amendment (w): stop at the first setup with a failure; the next step never runs on it
+            raise SystemExit(f"index {name}: {len(failures)} documents failed (listed in the run record); stopped")
 
 
-def contexts(names, records_dir, machine, limit=None, embed=None):
+def model_weights():
+    """The model weights Docling can use on this machine (amendment (w)): each Hugging Face snapshot of a docling-project
+    repo, named by its revision, the Docling and EasyOCR model folders and RapidOCR's packaged models, every file with
+    its SHA-256. Folders that do not exist are left out."""
+    from importlib.util import find_spec
+    from huggingface_hub.constants import HF_HUB_CACHE
+    folders = {f"huggingface:{repo.name.removeprefix('models--').replace('--', '/')}@{snapshot.name}": snapshot
+               for repo in Path(HF_HUB_CACHE).glob("models--docling-project--*") for snapshot in (repo / "snapshots").glob("*")}
+    folders |= {"docling_cache": Path.home() / ".cache" / "docling" / "models",
+                "easyocr": Path.home() / ".EasyOCR" / "model"}
+    rapidocr = find_spec("rapidocr")
+    if rapidocr and rapidocr.origin:
+        folders["rapidocr"] = Path(rapidocr.origin).parent / "models"
+    return {name: {str(path.relative_to(folder)): file_sha256(path) for path in sorted(folder.rglob("*")) if path.is_file()}
+            for name, folder in sorted(folders.items()) if folder.is_dir()}
+
+
+def contexts(names, records_dir, machine, limit=None, embed=None, rerun_failures=False):
+    """A context per question and setup, appended; qids already saved are skipped. rerun_failures: only the qids whose
+    line in force is a recorded failure, each new line marked replaces_failure; the failure lines stay in the file
+    (clarification (y))."""
     from src.agent import index
     from src.agent.ask import load_embedder
     from src.common.cost_logger import CostLogger
@@ -545,17 +580,31 @@ def contexts(names, records_dir, machine, limit=None, embed=None):
     refuse_changed(list(dict.fromkeys(row["pdf"] for row in questions)))
     for name in names:
         output = root / name / CONTEXTS
-        saved = {line["qid"] for line in read_lines(output)}
-        todo = [row for row in questions if row["qid"] not in saved]
-        run_id, started = session_id(records_dir), now()
+        dropped = drop_partial_line(output)
+        if dropped:
+            print(f"dropped a half-written last line of {project_path(output)} ({dropped['bytes']} bytes, kept in "
+                  f"{dropped['kept_in']}); its qid is retrieved again")
+        saved = {line["qid"]: line for line in read_lines(output)}
+        if rerun_failures:
+            todo = [row for row in questions if "failure" in saved.get(row["qid"], {})]
+            if not todo:
+                raise SystemExit(f"contexts {name}: no recorded failure to re-run in {project_path(output)}")
+        else:
+            todo = [row for row in questions if row["qid"] not in saved]
+        run_id, started = session_id(records_dir, machine), now()
         continues = previous_session(records_dir, "rq6_contexts", output)
+        opening = {"agent_mode": "rq6_contexts", "setup": name, "root": project_path(root), "output": project_path(output),
+                   "continues": continues, "started_at": started, "dropped_partial_line": dropped,
+                   "rerun_failures": rerun_failures}
+        record = start_session(records_dir, run_id, SPEC, opening, [questions_path], [output], machine, "test_rq6_")
         logger, done, failures, current = CostLogger(), [], [], (None, None)
         if todo:
             load_embedder(embed, logger)
         output.parent.mkdir(parents=True, exist_ok=True)
         with output.open("a", encoding="utf-8") as handle:
             for row in todo:
-                base = {key: row[key] for key in ("qid", "pdf", "kind", "question", "gold")} | {"setup": name}
+                base = ({key: row[key] for key in ("qid", "pdf", "kind", "question", "gold")} | {"setup": name}
+                        | ({"replaces_failure": True} if rerun_failures else {}))
                 start = len(logger.stages)
                 try:
                     if current[0] != row["pdf"]:  # one open index at a time; questions come grouped by PDF
@@ -574,14 +623,77 @@ def contexts(names, records_dir, machine, limit=None, embed=None):
                     failures.append({"qid": row["qid"], "reason": line["failure"]})
                 tag(logger, start, qid=row["qid"], kind=row["kind"])
                 append_line(handle, line)
-        stack = {"agent_mode": "rq6_contexts", "setup": name, "setting": setting_of(name), "budget": BUDGET,
-                 "embedder": EMBEDDER, "root": project_path(root), "questions": project_path(questions_path),
-                 "output": project_path(output), "continues": continues, "started_at": started, "ended_at": now(),
+        stack = {**opening, "setting": setting_of(name), "budget": BUDGET, "embedder": EMBEDDER,
+                 "questions": project_path(questions_path), "ended_at": now(),
                  "skipped_already_saved": len(questions) - len(todo), "qids_done": done, "failures": failures}
-        record = write_record(manifest.build_manifest(run_id, SPEC, stack, [questions_path], [output], logger.summary(),
-                                                      machine), records_dir)
+        end_session(record, run_id, SPEC, stack, [questions_path], [output], logger.summary(), machine, "finished")
         print(f"contexts {name}: {len(done)} new, {len(failures)} failed, {stack['skipped_already_saved']} skipped as "
               f"saved -> {project_path(output)}\nrun record: {project_path(record)}")
+        if failures:  # amendment (w): stop at the first setup with a failure
+            raise SystemExit(f"contexts {name}: {len(failures)} questions failed (listed in the run record); stopped")
+
+
+# ---------- Kaggle outputs into place (clarification (y)) ----------
+
+def zip_hashes(archive):
+    """{member path: SHA-256} of every file in the archive."""
+    import hashlib
+    import zipfile
+    with zipfile.ZipFile(archive) as opened:
+        return {name: hashlib.sha256(opened.read(name)).hexdigest() for name in opened.namelist() if not name.endswith("/")}
+
+
+def recorded_hashes(records):
+    """{path: SHA-256} of every output the records name; the newest record naming a path gives its hash."""
+    found = {}
+    for record in sorted(records, key=lambda record: record["created_at"]):
+        found |= record.get("output_sha256", {})
+    return found
+
+
+def placement(source, target):
+    """(files to copy {relative path: source file}, already in place [paths], problems {path: problem}). Each file under
+    PLACED must equal its member of the outputs zip and, when a Kaggle record names it as output, the newest such
+    record's hash; a file already in the target must have the same SHA-256 (it is then left as it is)."""
+    source, target = Path(source), Path(target)
+    files = {path.relative_to(source).as_posix(): path for folder in PLACED for path in sorted((source / folder).rglob("*"))
+             if path.is_file()}
+    zipped = {name: digest for name, digest in zip_hashes(source / KAGGLE_ZIP).items() if name.startswith(PLACED)}
+    recorded = {name: digest for name, digest in recorded_hashes(
+        [json.loads(path.read_text(encoding="utf-8")) for path in sorted((source / "runs").glob("*.json"))]).items()
+        if name.startswith(PLACED)}
+    digests = {name: file_sha256(path) for name, path in files.items()}
+    problems = {name: "in the zip, not extracted" for name in zipped if name not in files}
+    problems |= {name: "differs from the zip" if name in zipped else "not in the zip"
+                 for name, digest in digests.items() if zipped.get(name) != digest}
+    problems |= {name: "differs from its Kaggle run record" for name, digest in digests.items()
+                 if name in recorded and recorded[name] != digest}
+    problems |= {name: "in the Kaggle run records, not in the download" for name in recorded if name not in files}
+    present = {name for name in files if (target / name).exists()}
+    problems |= {name: "already in place with other content; never overwritten" for name in present
+                 if file_sha256(target / name) != digests[name]}
+    return {name: path for name, path in files.items() if name not in present}, sorted(present), problems
+
+
+def place_kaggle(machine, source=KAGGLE_DOWNLOAD, target=PROJECT_ROOT):
+    """The Kaggle run records and outputs (A-RQ6-KN01) into runs/ and data/ at the paths the records name, after the
+    checks of placement; any problem stops it with nothing copied. Never overwrites; writes its own run record."""
+    import shutil
+    copy, present, problems = placement(source, target)
+    if problems:
+        raise SystemExit(f"place-kaggle refused, nothing copied ({len(problems)} problems): "
+                         + "; ".join(f"{name}: {problem}" for name, problem in sorted(problems.items())[:20]))
+    for name, path in copy.items():
+        (Path(target) / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, Path(target) / name)
+    run_id = session_id(manifest.RUNS_DIR, machine)
+    stack = {"agent_mode": "rq6_place_kaggle", "source": project_path(source), "copied": len(copy),
+             "already_in_place_same_sha256": len(present),
+             "note": "clarification (y): Kaggle outputs placed unchanged; the Kaggle analyse output is not used"}
+    record = write_record(manifest.build_manifest(run_id, SPEC, stack, [Path(source) / KAGGLE_ZIP],
+                                                  [Path(target) / name for name in copy], {}, machine), manifest.RUNS_DIR)
+    print(f"placed {len(copy)} files, {len(present)} already in place with the same SHA-256\nrun record: "
+          f"{project_path(record)}")
 
 
 # ---------- measures ----------
@@ -609,7 +721,7 @@ def measure_rows(root, questions):
     Eligibility comes from the frozen lists, the same for every setup (clarification (g))."""
     rows = []
     for name in SETUPS:
-        for line in read_lines(root / name / CONTEXTS):
+        for line in current_lines(read_lines(root / name / CONTEXTS)):
             if "context" not in line:
                 continue
             question = questions[line["qid"]]
@@ -651,16 +763,60 @@ def step_summary(stages):
                  peak_ram_mb=("peak_ram_mb", "max")).round(3).reset_index())
 
 
+def current_lines(lines):
+    """The line in force per qid: its last one. Only a re-run of recorded failures appends a second line for a qid
+    (clarification (y)); the failure lines stay in the file and in their run record."""
+    return list({line["qid"]: line for line in lines}.values())
+
+
+def coverage(lines, qids):
+    """'' when the lines hold each qid once, else 'n missing' and/or 'm saved twice'. A qid's earlier recorded failures
+    followed by one context or answer (a re-run, clarification (y)) count as once."""
+    grouped = {}
+    for line in lines:
+        grouped.setdefault(line["qid"], []).append(line)
+    missing = sum(qid not in grouped for qid in qids)
+    twice = sum(len(group) > 1 and ("failure" in group[-1] or any("failure" not in line for line in group[:-1]))
+                for group in grouped.values())
+    return ", ".join(part for part in (f"{missing} missing" * bool(missing), f"{twice} saved twice" * bool(twice)) if part)
+
+
+def incomplete(root, qids, setups=tuple(SETUPS), answer_file=None, answer_setups=()):
+    """{"<setup> contexts" or "<setup> answers": problem} (amendment (w)): every qid needs one context line (a context or
+    a recorded failure) in each setup, and every qid with a context one answer line (an answer or a recorded failure)
+    in each answer setup; a qid saved twice is a problem too. {} when complete."""
+    problems = {}
+    for name in setups:
+        lines = read_lines(Path(root) / name / CONTEXTS)
+        problems[f"{name} contexts"] = coverage(lines, qids)
+        if name in answer_setups:
+            answered = read_lines(Path(root) / name / answer_file)
+            problems[f"{name} answers"] = coverage(answered, [line["qid"] for line in current_lines(lines)
+                                                              if "context" in line])
+    return {key: problem for key, problem in problems.items() if problem}
+
+
+def refuse_incomplete(problems, step):
+    if problems:
+        raise SystemExit(f"{step} refused, inputs incomplete (nothing written): "
+                         + "; ".join(f"{key}: {problem}" for key, problem in problems.items()))
+
+
 def measures(records_dir, machine, limit=None):
+    """Retrieval measures, switch rate, time and peak RAM, into files named by the run id (never overwritten)."""
     root, records_dir = place(limit, records_dir)
     questions_path = questions_file(limit)
     questions = {row["qid"]: row for row in read_questions(questions_path)}
+    refuse_incomplete(incomplete(root, questions), "measures")
+    run_id = session_id(records_dir, machine)
+    outputs = [root / f"{run_id}_{name}" for name in ("measures.csv", "steps.csv", "measures_summary.json")]
     frame = measure_rows(root, questions)
-    frame.to_csv(root / "measures.csv", index=False)
+    frame.to_csv(outputs[0], index=False)
     steps = step_summary(stage_rows(records_dir, root))
-    steps.to_csv(root / "steps.csv", index=False)
+    steps.to_csv(outputs[1], index=False)
     columns = ("evidence_page_hit", "word_for_word", "gold_contained", "tokens_read")
     per_document = frame.drop_duplicates(["setup", "pdf"])
+    failed = failure_counts(root, answer_setups=())
     summary = {
         "document_means": {name: {kind: {column: document_mean(group, column) for column in columns
                                          if column in group and group[column].notna().any()}
@@ -671,11 +827,10 @@ def measures(records_dir, machine, limit=None):
         "switch_to_docling": {name: {kind: round(float((group["parser"] == "docling").mean()), 3)
                                      for kind, group in by_setup.groupby("kind")}
                               for name, by_setup in per_document.groupby("setup")},
-        "context_failures": {name: sum("failure" in line for line in read_lines(root / name / CONTEXTS)) for name in SETUPS}}
-    (root / "measures_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    outputs = [root / name for name in ("measures.csv", "steps.csv", "measures_summary.json")]
-    inputs = [questions_path, *(root / name / CONTEXTS for name in SETUPS if (root / name / CONTEXTS).exists())]
-    run_id = session_id(records_dir)
+        "context_failures": {name: counts["contexts"] for name, counts in failed.items()},
+        "context_failures_replaced_by_rerun": {name: counts["contexts_replaced_by_rerun"] for name, counts in failed.items()}}
+    outputs[2].write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    inputs = [questions_path, *(root / name / CONTEXTS for name in SETUPS)]
     record = write_record(manifest.build_manifest(run_id, SPEC, {"agent_mode": "rq6_measures", "root": project_path(root)},
                                                   inputs, outputs, {}, machine), records_dir)
     print(json.dumps({key: summary[key] for key in ("document_means", "switch_to_docling", "context_failures")}),
@@ -686,14 +841,16 @@ def measures(records_dir, machine, limit=None):
 
 def answers(name, records_dir, machine, limit=None):
     """Gemini answers from the saved contexts of setup 1 or 2, by test4_llm.answers (model, prompt, settings, pacing,
-    rate-limit stop and continues as in agent test 4); keys GEMINI_KEY_1..n in turn when set (amendment (o))."""
+    continues as in agent test 4); keys GEMINI_KEY_1..n in turn when set (amendment (o)). A per-minute limit is waited
+    out (60 s, up to MINUTE_WAITS in a row), a daily limit moves to the next key, and the session stops non-zero only
+    when the last key's daily limit is reached or the waits run out (clarification (y))."""
     from src.agent import providers, test4_llm
     if name not in ANSWER_SETUPS:
         raise SystemExit(f"answers only for {', '.join(ANSWER_SETUPS)}")
     root, records_dir = place(limit, records_dir)
     keys = providers.gemini_key_entries(test4_llm.MODELS["gemini"]["model"])  # GEMINI_KEY_1..n, else gemini-a
     test4_llm.answers("gemini", questions_file(limit), root / name, records_dir, machine, mode="rq6_answers_gemini",
-                      test_prefix="test_rq6_", gemini_entries=keys or None)
+                      test_prefix="test_rq6_", gemini_entries=keys or None, minute_waits=MINUTE_WAITS)
 
 
 # ---------- analyse ----------
@@ -770,18 +927,81 @@ def holm_adjust(results):
     return tested
 
 
+def page_type(question):
+    """Clarifications (k) and (l): replaced_page (gold located in the original on a replaced page), image_free_page
+    (located only on pages that keep their text layer) or None (not located)."""
+    if question["on_replaced_page"] == "True":
+        return "replaced_page"
+    return "image_free_page" if question["gold_pages"] not in ("", "[]") else None
+
+
+PAGE_TYPE_MEASURES = ("gold_contained", "f1", "answer_contained", "not_found")
+
+
+def page_type_results(frame, questions):
+    """Clarification (l), descriptive only, outside the Holm family: the mixed-CUAD measures per page type, as document
+    means of every setup and as tool minus baseline with its bootstrap interval."""
+    mixed = frame[frame["kind"] == "mixed"]
+    mixed = mixed.assign(page_type=mixed["qid"].map(lambda key: page_type(questions[key])))
+    return {name: {"questions": int(group["qid"].nunique()),
+                   "document_means": {setup: {column: document_mean(by_setup, column) for column in PAGE_TYPE_MEASURES
+                                              if column in by_setup and by_setup[column].notna().any()}
+                                      for setup, by_setup in group.groupby("setup")},
+                   "tool_minus_baseline_outside_holm": {column: paired_bootstrap(group, column)
+                                                        for column in PAGE_TYPE_MEASURES}}
+            for name, group in mixed.dropna(subset=["page_type"]).groupby("page_type")}
+
+
+def failure_counts(root, answer_file=MODELS["gemini"]["file"], answer_setups=ANSWER_SETUPS):
+    """Recorded failures per setup (amendment (w)): context failures in force in every setup and those a re-run
+    replaced (clarification (y)), answer failures in the answer setups."""
+    found = {}
+    for name in SETUPS:
+        lines = read_lines(Path(root) / name / CONTEXTS)
+        in_force = sum("failure" in line for line in current_lines(lines))
+        found[name] = {"contexts": in_force, "contexts_replaced_by_rerun": sum("failure" in line for line in lines) - in_force,
+                       **({"answers": sum("failure" in line for line in read_lines(Path(root) / name / answer_file))}
+                          if name in answer_setups else {})}
+    return found
+
+
+def unanswered(root, qids, answer_file=MODELS["gemini"]["file"], setups=ANSWER_SETUPS):
+    """{"<setup> ...": problem} unless every qid has a context and an answer (not a recorded failure) in each answer
+    setup (clarification (y)): analyse runs on all questions in both setups or not at all."""
+    problems = {}
+    for name in setups:
+        contexts_in_force = {line["qid"]: line for line in current_lines(read_lines(Path(root) / name / CONTEXTS))}
+        answered = {line["qid"]: line for line in read_lines(Path(root) / name / answer_file)}
+        problems[f"{name} contexts"] = sum("context" not in contexts_in_force.get(qid, {}) for qid in qids)
+        problems[f"{name} answers"] = sum("answer" not in answered.get(qid, {}) for qid in qids)
+    return {key: f"{count} of {len(qids)} without one" for key, count in problems.items() if count}
+
+
 def analyse(records_dir, machine, limit=None):
+    """Tool minus baseline with Holm over exactly the 10 comparisons of (h), plus the descriptive results, into files
+    named by the run id. Refuses, writing nothing, unless every context and answer is saved (amendment (w))."""
     root, records_dir = place(limit, records_dir)
     questions_path = questions_file(limit)
     questions = {row["qid"]: row for row in read_questions(questions_path)}
-    retrieval = pd.read_csv(root / "measures.csv")
+    answer_file = MODELS["gemini"]["file"]
+    if not limit and len(questions) != EXPECTED_QUESTIONS:
+        raise SystemExit(f"analyse refused: {len(questions)} questions, the frozen lists hold {EXPECTED_QUESTIONS}")
+    refuse_incomplete(incomplete(root, questions, answer_file=answer_file, answer_setups=ANSWER_SETUPS), "analyse")
+    refuse_incomplete(unanswered(root, questions, answer_file), "analyse")
+    retrieval = measure_rows(root, questions)
     frame = retrieval.merge(answer_rows(root, questions), on=["qid", "setup"], how="left")
-    frame.to_csv(root / "analysis_rows.csv", index=False)
     results = [{"kind": kind, "measure": column, **(paired_bootstrap(frame[frame["kind"] == kind], column) or {})}
                for kind, column in COMPARISONS]
     tested = holm_adjust(results)
+    if len(tested) != HOLM_FAMILY:
+        lacking = [f"{result['kind']} {result['measure']}" for result in results if "p" not in result]
+        raise SystemExit(f"analyse refused: Holm needs all {HOLM_FAMILY} comparisons of clarification (h); without "
+                         f"paired questions: {', '.join(lacking)}; nothing written")
+    run_id = session_id(records_dir, machine)
+    outputs = [root / f"{run_id}_{name}" for name in ("analysis_rows.csv", "analysis_comparisons.csv", "analysis.json")]
+    frame.to_csv(outputs[0], index=False)
     comparisons = pd.DataFrame(results)
-    comparisons.to_csv(root / "analysis_comparisons.csv", index=False)
+    comparisons.to_csv(outputs[1], index=False)
     columns = ("evidence_page_hit", "word_for_word", "gold_contained", "tokens_read")
     descriptive = {name: {kind: {column: document_mean(group, column) for column in columns
                                  if column in group and group[column].notna().any()}
@@ -790,13 +1010,14 @@ def analyse(records_dir, machine, limit=None):
     result = {"tool_minus_baseline": {"resamples": RESAMPLES, "seed": SEED, "level": LEVEL, "holm_over": len(tested),
                                       "comparisons": results},
               "retrieval_document_means_all_setups": descriptive,
+              "mixed_by_page_type_descriptive": page_type_results(frame, questions),
+              "failures": failure_counts(root, answer_file),
               "answers_stopped_at_max_tokens": {"max_output_tokens": MAX_OUTPUT_TOKENS,
                                                 "setups": stopped_at_cap(root)}}
-    (root / "analysis.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-    outputs = [root / name for name in ("analysis_rows.csv", "analysis_comparisons.csv", "analysis.json")]
-    inputs = [questions_path, root / "measures.csv",
-              *(root / name / MODELS["gemini"]["file"] for name in ANSWER_SETUPS if (root / name / MODELS["gemini"]["file"]).exists())]
-    record = write_record(manifest.build_manifest(session_id(records_dir), SPEC,
+    outputs[2].write_text(json.dumps(result, indent=2), encoding="utf-8")
+    inputs = [questions_path, *(root / name / CONTEXTS for name in SETUPS),
+              *(root / name / answer_file for name in ANSWER_SETUPS)]
+    record = write_record(manifest.build_manifest(run_id, SPEC,
                                                   {"agent_mode": "rq6_analyse", "root": project_path(root)},
                                                   inputs, outputs, {}, machine), records_dir)
     print(comparisons.to_string(index=False), f"\n-> {', '.join(project_path(path) for path in outputs)}\n"
@@ -805,11 +1026,14 @@ def analyse(records_dir, machine, limit=None):
 
 def main():
     arg_parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    arg_parser.add_argument("step", choices=("freeze", "check", "index", "contexts", "measures", "answers", "analyse"))
+    arg_parser.add_argument("step", choices=("freeze", "check", "index", "contexts", "measures", "answers", "analyse",
+                                             "place-kaggle"))
     arg_parser.add_argument("--setup", nargs="+", choices=tuple(SETUPS), help="index, contexts: default all; answers: one")
     arg_parser.add_argument("--records-dir", default=str(manifest.RUNS_DIR))
     arg_parser.add_argument("--limit", type=int, help="trial: first N documents and questions per kind; runs/tests only")
     arg_parser.add_argument("--machine", default="laptop")
+    arg_parser.add_argument("--rerun-failures", action="store_true",
+                            help="contexts: only qids whose saved line is a recorded failure (clarification (y))")
     args = arg_parser.parse_args()
     names = args.setup or list(SETUPS)
     if args.step == "freeze":
@@ -818,10 +1042,12 @@ def main():
         freeze(args.machine)
     elif args.step == "check":
         check(args.machine)
+    elif args.step == "place-kaggle":
+        place_kaggle(args.machine)
     elif args.step == "index":
         index_documents(names, args.records_dir, args.machine, args.limit)
     elif args.step == "contexts":
-        contexts(names, args.records_dir, args.machine, args.limit)
+        contexts(names, args.records_dir, args.machine, args.limit, rerun_failures=args.rerun_failures)
     elif args.step == "measures":
         measures(args.records_dir, args.machine, args.limit)
     elif args.step == "analyse":

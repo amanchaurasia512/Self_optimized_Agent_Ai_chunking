@@ -40,6 +40,7 @@ QUESTIONS, CACHE = OUTPUT / "questions.csv", OUTPUT / "cache"
 CONTEXTS = "contexts.jsonl"
 RUN1_SETTING = "method1_tree_T384_noprefix"  # the AT4-KN01 index (src/agent/ask.SETTING until 2026-11-24)
 MAX_OUTPUT_TOKENS, TRIES, ERROR_WAIT = 256, 3, 30
+MINUTE_WAIT = 60  # seconds before asking again after a per-minute limit (when the caller allows waits)
 MODELS = {
     "gemini": {"model": "gemini-3.5-flash-lite", "entry": "gemini-a", "file": "answers_gemini-3.5-flash-lite.jsonl",
                "paced_seconds": round(INTERVAL, 3),
@@ -76,9 +77,18 @@ def now():
 
 # ---------- session run records ----------
 
-def session_id(records_dir):
-    """A-LOCAL-{date}-{n} in runs/ (as pipeline.agent_run_id); A-TEST-{date}-{n} for test records elsewhere."""
-    source = "LOCAL" if Path(records_dir).resolve() == RUNS_DIR.resolve() else "TEST"
+def machine_source(machine):
+    """KAGGLE for a Kaggle machine name (kaggle-...), LOCAL otherwise (spec v1.2, RQ6 test (w)): run ids carry the
+    machine, so laptop and Kaggle records never clash."""
+    return "KAGGLE" if str(machine).lower().startswith("kaggle") else "LOCAL"
+
+
+def session_id(records_dir, machine="laptop"):
+    """A-{LOCAL|KAGGLE}-{date}-{n} in runs/ (as pipeline.agent_run_id); A-TEST-{date}-{n} (laptop) or
+    A-KAGGLETEST-{date}-{n} (Kaggle) for test records elsewhere."""
+    source = machine_source(machine)
+    if Path(records_dir).resolve() != RUNS_DIR.resolve():
+        source = "TEST" if source == "LOCAL" else "KAGGLETEST"
     prefix = f"A-{source}-{datetime.now():%Y%m%d}"
     numbers = [int(path.stem.rsplit("-", 1)[1]) for path in Path(records_dir).glob(f"*{prefix}-*.json")]
     return f"{prefix}-{max(numbers, default=0) + 1}"
@@ -104,6 +114,53 @@ def write_session(records_dir, run_id, stack, inputs, output, costs, machine, te
     records_dir.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(record, indent=2), encoding="utf-8")
     return path
+
+
+def record_path(records_dir, run_id, test_prefix):
+    """runs/<id>.json, or <records_dir>/<test_prefix><id>.json for test sessions."""
+    records_dir = Path(records_dir)
+    return RUNS_DIR / f"{run_id}.json" if records_dir.resolve() == RUNS_DIR.resolve() else records_dir / f"{test_prefix}{run_id}.json"
+
+
+def start_session(records_dir, run_id, spec, stack, inputs, outputs, machine, test_prefix):
+    """The session's run record written at its start with status running (spec v1.2, RQ6 test (w)), so a session killed
+    halfway still has a record; never over an existing record."""
+    path = record_path(records_dir, run_id, test_prefix)
+    if path.exists():
+        raise FileExistsError(f"run record already exists: {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    record = manifest.build_manifest(run_id, spec, {**stack, "status": "running"}, inputs, outputs, {}, machine)
+    path.write_text(json.dumps(record, indent=2), encoding="utf-8")
+    return path
+
+
+def end_session(path, run_id, spec, stack, inputs, outputs, costs, machine, status):
+    """Completes the session's own record (status finished or stopped, output hashes, costs). Only a record of this run
+    id that still says running is rewritten; every other record is never touched."""
+    started = json.loads(Path(path).read_text(encoding="utf-8"))
+    if started["run_id"] != run_id or started["stack"].get("status") != "running":
+        raise FileExistsError(f"{path} is not this session's running record; not rewritten")
+    record = manifest.build_manifest(run_id, spec, {**stack, "status": status}, inputs, outputs, costs, machine)
+    record |= {"created_at": started["created_at"], "completed_at": now()}
+    Path(path).write_text(json.dumps(record, indent=2), encoding="utf-8")
+    return path
+
+
+def drop_partial_line(path):
+    """A last line without its newline (a session killed while writing it) is cut off the file and kept in
+    <file>.dropped; returns {bytes, sha256, kept_in} for the run record, or None when the file ends cleanly (spec v1.2,
+    RQ6 test (w)). Never silent: the caller records and prints it."""
+    path = Path(path)
+    data = path.read_bytes() if path.exists() else b""
+    if not data or data.endswith(b"\n"):
+        return None
+    cut = data.rfind(b"\n") + 1
+    partial, kept = data[cut:], path.with_name(path.name + ".dropped")
+    with kept.open("ab") as handle:
+        handle.write(partial + b"\n")
+    with path.open("r+b") as handle:
+        handle.truncate(cut)
+    return {"bytes": len(partial), "sha256": hashlib.sha256(partial).hexdigest(), "kept_in": project_path(kept)}
 
 
 def run_dir(setting):
@@ -141,7 +198,7 @@ def contexts(questions_file, output_dir, cache_root, records_dir, machine, limit
     output = Path(output_dir) / CONTEXTS
     saved = {line["qid"] for line in read_lines(output)}
     todo = [row for row in questions if row["qid"] not in saved][:limit]
-    run_id, started = session_id(records_dir), now()
+    run_id, started = session_id(records_dir, machine), now()
     continues = previous_session(records_dir, "test4_contexts", output)
     logger, done, failures, current = CostLogger(), [], [], (None, None)
     if todo:
@@ -180,10 +237,12 @@ def contexts(questions_file, output_dir, cache_root, records_dir, machine, limit
 
 class GeminiCaller:
     """gemini-a only (default), or the given entries in turn (spec v1.2, RQ6 test (o)): a daily limit moves to the next
-    entry, and the last one's daily limit stops the session as before. Paced one start every INTERVAL seconds; thinking
-    off, or the lowest level if off is refused. Each reply names the entry that gave it (an alias, never the key)."""
+    entry, and the last one's daily limit stops the session as before. A per-minute limit stops too, unless
+    minute_waits > 0 (RQ6, clarification (y)): then it waits MINUTE_WAIT seconds and asks again on the same entry, up to
+    minute_waits times in a row; each wait is recorded. Paced one start every INTERVAL seconds; thinking off, or the
+    lowest level if off is refused. Each reply names the entry that gave it (an alias, never the key)."""
 
-    def __init__(self, spec, sleep, clock, entries=None):
+    def __init__(self, spec, sleep, clock, entries=None, minute_waits=0):
         self.entries = list(entries) if entries else [providers.named_entry(spec["entry"])]
         for entry in self.entries:
             if entry["model"] != spec["model"] or entry["provider"] != "gemini":
@@ -191,6 +250,7 @@ class GeminiCaller:
         self.position, self.switches = 0, []
         self.choices, self.sleep, self.clock, self.last_start = list(spec["thinking"]), sleep, clock, None
         self.fallback_reason, self.accepted = None, False
+        self.minute_waits, self.waits, self.waits_in_row = minute_waits, [], 0
 
     @property
     def entry(self):
@@ -203,7 +263,9 @@ class GeminiCaller:
         return {"entry": self.entry["name"], "entries": [entry["name"] for entry in self.entries],
                 "switches": self.switches, "provider": "gemini", "model": self.entry["model"], "temperature": 0,
                 "max_output_tokens": MAX_OUTPUT_TOKENS, "thinking_sent": self.choices[0],
-                "thinking_fallback_reason": self.fallback_reason, "paced_seconds": round(INTERVAL, 3)}
+                "thinking_fallback_reason": self.fallback_reason, "paced_seconds": round(INTERVAL, 3),
+                "minute_waits_allowed_in_row": self.minute_waits, "minute_wait_seconds": MINUTE_WAIT,
+                "minute_waits": self.waits}
 
     def __call__(self, prompt):
         if self.last_start is not None:
@@ -212,6 +274,11 @@ class GeminiCaller:
         try:
             reply = providers.ask_entry(self.entry, prompt, self.settings())
         except providers.RateLimit as limit:
+            if limit.kind == "minute" and self.waits_in_row < self.minute_waits:
+                self.waits_in_row += 1
+                self.waits.append({"entry": self.entry["name"], "at": now(), "seconds": MINUTE_WAIT})
+                self.sleep(MINUTE_WAIT)
+                return self(prompt)
             if limit.kind != "daily" or self.position + 1 == len(self.entries):
                 raise
             self.switches.append({"from": self.entry["name"], "to": self.entries[self.position + 1]["name"], "at": now()})
@@ -224,7 +291,7 @@ class GeminiCaller:
                 raise
             self.fallback_reason = f"{self.choices.pop(0)} refused: {str(error)[-160:]}"
             return self(prompt)
-        self.accepted = True
+        self.accepted, self.waits_in_row = True, 0
         return {**reply, "entry": self.entry["name"]}
 
 
@@ -261,9 +328,10 @@ def answer_with_retries(caller, prompt, sleep):
 
 
 def answers(model_key, questions_file, output_dir, records_dir, machine, limit=None, sleep=time.sleep,
-            clock=time.monotonic, mode=None, test_prefix="test_at4llm_", gemini_entries=None):
+            clock=time.monotonic, mode=None, test_prefix="test_at4llm_", gemini_entries=None, minute_waits=0):
     """mode names the step in the run records (default test4_answers_<model>; src.agent.rq6 passes its own);
-    gemini_entries: the Gemini keys to use in turn (default: entry gemini-a only)."""
+    gemini_entries: the Gemini keys to use in turn (default: entry gemini-a only); minute_waits: per-minute limits
+    waited out in a row before the session stops (default 0: stop at once, as agent test 4 ran)."""
     spec, mode = MODELS[model_key], mode or f"test4_answers_{model_key}"
     questions = read_questions(questions_file)
     context_lines = {line["qid"]: line for line in read_lines(Path(output_dir) / CONTEXTS)}
@@ -271,12 +339,20 @@ def answers(model_key, questions_file, output_dir, records_dir, machine, limit=N
     if missing:
         raise SystemExit(f"step A is not finished: {len(missing)} qids have no context or step-A failure; run contexts first")
     output = Path(output_dir) / spec["file"]
+    dropped = drop_partial_line(output)
+    if dropped:
+        print(f"dropped a half-written last line of {project_path(output)} ({dropped['bytes']} bytes, kept in "
+              f"{dropped['kept_in']}); its qid is answered again")
     saved = {line["qid"] for line in read_lines(output)}
     answerable = [context_lines[row["qid"]] for row in questions if "context" in context_lines[row["qid"]]]
     todo = [line for line in answerable if line["qid"] not in saved][:limit]
-    run_id, started = session_id(records_dir), now()
+    run_id, started = session_id(records_dir, machine), now()
     continues = previous_session(records_dir, mode, output)
-    caller = GeminiCaller(spec, sleep, clock, gemini_entries) if model_key == "gemini" else QwenCaller(spec)
+    caller = GeminiCaller(spec, sleep, clock, gemini_entries, minute_waits) if model_key == "gemini" else QwenCaller(spec)
+    inputs = [Path(questions_file), Path(output_dir) / CONTEXTS]
+    opening = {"agent_mode": mode, "output": project_path(output), "continues": continues, "started_at": started,
+               "dropped_partial_line": dropped}
+    record = start_session(records_dir, run_id, SPEC, opening, inputs, [output], machine, test_prefix)
     done, failures, stopped = [], [], None
     with output.open("a", encoding="utf-8") as handle:
         for line in todo:
@@ -294,17 +370,18 @@ def answers(model_key, questions_file, output_dir, records_dir, machine, limit=N
             else:
                 done.append(line["qid"])
                 append_line(handle, {**base, **reply, "answer_seconds": detail})
-    stack = {"agent_mode": mode, "llm": caller.info(), "answer_prompt": ANSWER_PROMPT,
+    stack = {**opening, "llm": caller.info(), "answer_prompt": ANSWER_PROMPT,
              "contexts": project_path(Path(output_dir) / CONTEXTS), "questions": project_path(questions_file),
-             "output": project_path(output), "continues": continues, "started_at": started, "ended_at": now(),
+             "ended_at": now(),
              "skipped_already_saved": len(answerable) - len([line for line in answerable if line["qid"] not in saved]),
              "skipped_step_a_failures": len(questions) - len(answerable), "qids_done": done, "failures": failures,
              "stopped": stopped, "bge_m3_loaded": "sentence_transformers" in sys.modules}
-    record = write_session(records_dir, run_id, stack, [Path(questions_file), Path(output_dir) / CONTEXTS], output,
-                           {}, machine, test_prefix)
+    end_session(record, run_id, SPEC, stack, inputs, [output], {}, machine, "stopped" if stopped else "finished")
     print(f"answers {spec['model']}: {len(done)} new, {len(failures)} failed, {stack['skipped_already_saved']} skipped "
           f"as saved{f' | stopped: {stopped}' if stopped else ''} | {len(saved) + len(done) + len(failures)} of "
           f"{len(answerable)} saved -> {project_path(output)}\nrun record: {project_path(record)}")
+    if stopped:  # spec v1.2, RQ6 test (w): a stopped session exits non-zero, so nothing after it runs on partial answers
+        raise SystemExit(f"answers stopped ({stopped}); run the same step again to continue")
 
 
 # ---------- summary ----------

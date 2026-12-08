@@ -94,12 +94,17 @@ def save_index(folder, document, chunk_doc, info, embed_texts):
     (folder / "extraction.json").write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
     (folder / "chunks.json").write_text(json.dumps(chunk_doc, ensure_ascii=False, indent=2), encoding="utf-8")
     texts = [chunk["index_text"] for chunk in load_chunks(folder / "chunks.json")]
-    save_part(folder, "chunks", [text_key(text) for text in texts], embed_texts(texts))
+    vectors = embed_texts(texts) if texts else np.zeros((0, EMBEDDER["dimension"]), dtype=np.float32)  # empty index
+    save_part(folder, "chunks", [text_key(text) for text in texts], vectors)
     (folder / "index.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
 
 
 def chunk_vectors(folder, chunks):
+    """One row per chunk; (0, dimension) for an empty index, also one saved with shape (0,) before the fix (spec v1.2,
+    RQ6 clarification (y))."""
     cached, vectors = load_cache(folder)
+    if not vectors.size:
+        return np.zeros((0, EMBEDDER["dimension"]), dtype=np.float32)
     return vectors[[cached[text_key(chunk["index_text"])] for chunk in chunks]]
 
 
@@ -112,9 +117,12 @@ def read_spans(taken, pages):
 def retrieve(question, question_vector, chunks, vectors, text, budget, pages=()):
     """(context, tokens read, chunk indexes read in reading order, read spans), as scripts/aq_run.contexts: hybrid
     ranking of BM25 and dense, read within the budget, read parts joined by blank lines. pages is the extraction's
-    page list; without it the read spans carry no pages."""
+    page list; without it the read spans carry no pages. An empty index (no chunks, e.g. a PDF without a text layer
+    read by pdfplumber only) gives an empty context: 0 tokens read, nothing read (spec v1.2, RQ6 clarification (y))."""
     if budget not in BUDGETS:
         raise ValueError(f"budget must be one of {BUDGETS}, not {budget}")
+    if not chunks:
+        return "", 0, [], []
     order = hybrid_ranking(BM25([chunk["index_text"] for chunk in chunks]).ranking(question),
                            dense_ranking(question_vector, vectors))
     taken, used = read_ranking(order, chunks, text, budget)

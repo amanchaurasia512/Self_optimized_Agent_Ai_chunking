@@ -1,6 +1,7 @@
 """RQ6 test (spec v1.2, "RQ6 test, agent run 3" and its 7 Dec clarification): read spans with pages, the image-only
 page builder, the CUAD draw without the agent test 4 picks, output hashes in run records and the evidence-page hit.
 No model, no network: fake vectors (conftest), a hand-written PDF, tiny tables."""
+import hashlib
 import json
 
 import numpy as np
@@ -8,8 +9,9 @@ import pandas as pd
 import pdfplumber
 import pytest
 
+from scripts.aq_run import contained
 from scripts.p1_cuad_download import doc_id_for
-from src.agent import index, rq6
+from src.agent import index, providers, rq6, test4_llm
 from src.common import manifest
 
 
@@ -48,6 +50,24 @@ def test_retrieve_without_pages_keeps_its_first_three_values(fake_embedding):
     assert all(span["pages"] == [] for span in without[3])
 
 
+def test_empty_index_gives_an_empty_context_and_saves_zero_rows(tmp_path, fake_embedding):
+    """Clarification (y): a PDF without a text layer read by pdfplumber only has no chunks; its index saves vectors of
+    shape (0, dimension) and retrieval gives an empty context instead of crashing. An index saved with shape (0,)
+    before the fix (the Kaggle run) loads the same way."""
+    def no_texts(texts):
+        raise AssertionError("the embedder is never called without texts")
+    folder = tmp_path / "index"
+    index.save_index(folder, {"text": "", "pages": []}, {"chunks": []}, {"parser": "pdfplumber"}, no_texts)
+    dimension = index.EMBEDDER["dimension"]
+    assert np.load(folder / "chunks.npy").shape == (0, dimension)
+    vectors = index.chunk_vectors(folder, [])
+    assert vectors.shape == (0, dimension)
+    assert index.retrieve("What term?", fake_embedding(["What term?"])[0], [], vectors, "", 1250, []) == ("", 0, [], [])
+    np.save(folder / "chunks.npy", np.zeros(0, dtype=np.float32))  # as the Kaggle run saved it
+    assert index.chunk_vectors(folder, []).shape == (0, dimension)
+    assert not contained("", "five years")  # by its definition: gold not contained in an empty context
+
+
 # ---------- image-only pages ----------
 
 def text_pdf(path, texts):
@@ -75,7 +95,14 @@ def text_pdf(path, texts):
 def test_pages_to_replace_rounds_up_and_keeps_at_least_one(page_count, replaced):
     pages = rq6.pages_to_replace(page_count)
     assert len(pages) == replaced and pages == sorted(set(pages)) and 1 <= pages[0] and pages[-1] <= page_count
-    assert pages == rq6.pages_to_replace(page_count)  # seeded
+
+
+@pytest.mark.parametrize("page_count, frozen", [(24, [2, 9, 10, 13, 14, 17, 19, 23]), (6, [1, 5]),
+                                                (14, [1, 6, 7, 8, 9])])
+def test_pages_to_replace_gives_the_frozen_pages(page_count, frozen):
+    """Literal replaced pages of three mixed contracts as docs/rq6_manifest.json froze them (alamogordo 24 pages,
+    arconic 6, banuestra 14): a changed seed or draw fails here."""
+    assert rq6.pages_to_replace(page_count) == frozen
 
 
 def test_replaced_pages_have_no_characters(tmp_path):
@@ -108,19 +135,25 @@ def test_cuad_pool_leaves_out_byte_identical_contracts():
     hash_of = {"C": "hash-c", "D": "hash-used", "E": "hash-e"}
     assert list(rq6.without_used_hashes(eligible, hash_of, {"hash-used", "other"})["contract"]) == ["C", "E"]
     assert list(rq6.without_used_hashes(eligible, hash_of, set())["contract"]) == ["C", "D", "E"]
-    pool = rq6.without_used_hashes(eligible, hash_of, {"hash-used"})
-    assert list(rq6.draw_contracts(pool, 2)["contract"]) == list(rq6.draw_contracts(pool, 2)["contract"])  # seeded
+
+
+def test_draw_contracts_gives_the_seeded_draw():
+    """Literal: seed 42 draws c8, c1, c5 from ten contracts in name order; a changed seed or draw fails here."""
+    pool = pd.DataFrame({"contract": [f"c{number}" for number in reversed(range(10))], "questions": 3})
+    assert list(rq6.draw_contracts(pool, 3)["contract"]) == ["c8", "c1", "c5"]
 
 
 # ---------- run records ----------
 
 def test_records_hash_every_output(tmp_path):
     output, missing = tmp_path / "contexts.jsonl", tmp_path / "never_written.csv"
-    output.write_text('{"qid": "a"}\n', encoding="utf-8")
+    output.write_text("abc", encoding="utf-8")
     record = manifest.build_manifest("A-TEST-20261207-1", rq6.SPEC, {"agent_mode": "rq6_contexts"}, [], [output, missing],
                                      {}, "laptop")
-    assert record["output_sha256"] == {manifest.project_path(output): manifest.file_sha256(output),
-                                       manifest.project_path(missing): None}
+    # the SHA-256 of "abc" (FIPS 180-2 test vector), not recomputed by the code under test
+    assert record["output_sha256"] == {
+        manifest.project_path(output): "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        manifest.project_path(missing): None}
     assert record["outputs"] == [manifest.project_path(output), manifest.project_path(missing)]
 
 
@@ -242,3 +275,303 @@ def test_stopped_at_cap_counts_gemini_max_tokens(tmp_path):
         {"qid": "q3", "answer": "old line"}, {"qid": "q4", "failure": "rate limit"}]), encoding="utf-8")
     assert rq6.stopped_at_cap(tmp_path) == {"tool": {"answered": 3, "max_tokens": 1, "no_finish_reason": 1},
                                             "baseline": {"answered": 0, "max_tokens": 0, "no_finish_reason": 0}}
+
+
+# ---------- amendment (w): completeness, Holm family, run ids, half-written lines, resume and stop ----------
+
+def write_jsonl(path, lines):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+    return path
+
+
+def mmlb_question(number):
+    return {"pdf": f"doc{number % 2}.pdf", "question": f"Question {number}?", "gold": "five years", "kind": "mmlb",
+            "doc_id": f"doc{number % 2}.pdf", "domain": "Report", "answerable": "True", "page_hit_eligible": "True",
+            "word_for_word_eligible": "True", "evidence_pages": "[1]", "on_replaced_page": "", "gold_pages": ""}
+
+
+def rq6_inputs(tmp_path, monkeypatch, questions, skip_context=None):
+    """A data root with a context per question in every setup (except skip_context = (setup, qid)) and a Gemini
+    answer per context in setups 1 and 2; place and questions_file point at it."""
+    root, records = tmp_path / "rq6", tmp_path / "records"
+    path = tmp_path / "questions.csv"
+    pd.DataFrame(questions).to_csv(path, index=False)
+    rows = rq6.read_questions(path)
+    for name in rq6.SETUPS:
+        lines = [{"qid": row["qid"], "pdf": row["pdf"], "kind": row["kind"], "question": row["question"],
+                  "gold": row["gold"], "setup": name, "parser": "pdfplumber", "context": "term of five years",
+                  "tokens_read": 10, "read_spans": [{"start": 0, "end": 10, "pages": [1]}]}
+                 for row in rows if (name, row["qid"]) != skip_context]
+        write_jsonl(root / name / rq6.CONTEXTS, lines)
+        if name in rq6.ANSWER_SETUPS:
+            write_jsonl(root / name / rq6.MODELS["gemini"]["file"],
+                        [{"qid": line["qid"], "answer": "five years" if name == "tool" else "Not found"} for line in lines])
+    monkeypatch.setattr(rq6, "place", lambda limit, records_dir: (root, records))
+    monkeypatch.setattr(rq6, "questions_file", lambda limit=None: path)
+    monkeypatch.setattr(rq6, "EXPECTED_QUESTIONS", len(rows))
+    return root, records, rows
+
+
+def test_incomplete_names_missing_and_twice_saved_lines(tmp_path):
+    write_jsonl(tmp_path / "tool" / rq6.CONTEXTS, [{"qid": "a", "context": "x"}, {"qid": "b", "failure": "error"},
+                                                  {"qid": "b", "failure": "error"}])
+    write_jsonl(tmp_path / "tool" / "answers.jsonl", [])
+    problems = rq6.incomplete(tmp_path, ["a", "b", "c"], ("tool",), "answers.jsonl", ("tool",))
+    assert problems == {"tool contexts": "1 missing, 1 saved twice", "tool answers": "1 missing"}
+    write_jsonl(tmp_path / "tool" / rq6.CONTEXTS, [{"qid": "a", "context": "x"}, {"qid": "b", "failure": "error"}])
+    write_jsonl(tmp_path / "tool" / "answers.jsonl", [{"qid": "a", "failure": "rate limit"}])
+    assert rq6.incomplete(tmp_path, ["a", "b"], ("tool",), "answers.jsonl", ("tool",)) == {}  # failures count as saved
+
+
+def test_analyse_refuses_incomplete_input_and_writes_nothing(tmp_path, monkeypatch):
+    questions = [mmlb_question(number) for number in range(4)]
+    skipped = test4_llm.qid(questions[0]["pdf"], questions[0]["question"])
+    root, records, rows = rq6_inputs(tmp_path, monkeypatch, questions, skip_context=("top_fixed_token", skipped))
+    with pytest.raises(SystemExit, match="analyse refused, inputs incomplete .*top_fixed_token contexts: 1 missing"):
+        rq6.analyse(records, "laptop")
+    with pytest.raises(SystemExit, match="measures refused"):
+        rq6.measures(records, "laptop")
+    assert not list(root.glob("*analysis*")) and not list(root.glob("*measures*")) and not records.exists()
+
+
+def test_analyse_refuses_a_holm_family_short_of_ten(tmp_path, monkeypatch):
+    root, records, rows = rq6_inputs(tmp_path, monkeypatch, [mmlb_question(number) for number in range(4)])
+    with pytest.raises(SystemExit, match="Holm needs all 10 comparisons.*mixed gold_contained"):
+        rq6.analyse(records, "laptop")  # no mixed-CUAD question: 3 of the 10 have no pairs
+    assert not list(root.glob("*analysis*"))
+
+
+def test_run_ids_carry_the_machine(tmp_path, monkeypatch):
+    monkeypatch.setattr(test4_llm, "RUNS_DIR", tmp_path / "runs")
+    (tmp_path / "runs").mkdir(exist_ok=True)
+    assert test4_llm.session_id(tmp_path / "runs", "kaggle-gpu-t4x2").startswith("A-KAGGLE-")
+    assert test4_llm.session_id(tmp_path / "runs", "laptop").startswith("A-LOCAL-")
+    assert test4_llm.session_id(tmp_path / "tests", "kaggle-gpu-t4x2").startswith("A-KAGGLETEST-")
+    assert test4_llm.session_id(tmp_path / "tests", "laptop").startswith("A-TEST-")
+    day = test4_llm.session_id(tmp_path / "runs", "laptop").rsplit("-", 1)[0].removeprefix("A-LOCAL-")
+    (tmp_path / "runs" / f"A-KAGGLE-{day}-1.json").write_text("{}", encoding="utf-8")
+    assert test4_llm.session_id(tmp_path / "runs", "laptop") == f"A-LOCAL-{day}-1"  # numbered per machine
+    assert test4_llm.session_id(tmp_path / "runs", "kaggle-gpu-t4x2") == f"A-KAGGLE-{day}-2"
+
+
+def test_a_half_written_last_line_is_cut_kept_and_reported(tmp_path):
+    path = tmp_path / "answers.jsonl"
+    path.write_bytes(b'{"qid": "a"}\n{"qid": "b"}\n{"qid": "c", "ans')
+    dropped = test4_llm.drop_partial_line(path)
+    assert path.read_bytes() == b'{"qid": "a"}\n{"qid": "b"}\n'
+    assert (tmp_path / "answers.jsonl.dropped").read_bytes() == b'{"qid": "c", "ans\n'
+    assert dropped["bytes"] == 17 and len(dropped["sha256"]) == 64
+    assert test4_llm.drop_partial_line(path) is None and test4_llm.drop_partial_line(tmp_path / "absent.jsonl") is None
+
+
+def gemini_session(tmp_path, monkeypatch, outcomes, records):
+    """test4_llm.answers over four questions with one key entry whose calls give the listed outcomes in order; during
+    each call the session's run record must already exist with status running."""
+    spec = test4_llm.MODELS["gemini"]
+    entry = {"name": "GEMINI_KEY_1", "provider": "gemini", "model": spec["model"], "key_secret": "GEMINI_KEY_1"}
+    asked = []
+
+    def ask_entry(entry, prompt, settings):
+        newest = max(records.glob("test_at4llm_*.json"), key=lambda path: path.stat().st_mtime)
+        assert json.loads(newest.read_text())["stack"]["status"] == "running"
+        asked.append(prompt.split("Question: ")[-1].split("\n")[0])
+        outcome = outcomes.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return {"answer": outcome, "input_tokens": 5, "output_tokens": 1, "thinking_tokens": None, "model_version": "x",
+                "finish_reason": "STOP"}
+
+    monkeypatch.setattr(test4_llm.providers, "ask_entry", ask_entry)
+    test4_llm.answers("gemini", tmp_path / "questions.csv", tmp_path / "tool", records, "laptop",
+                      sleep=lambda seconds: None, clock=lambda: 0.0, gemini_entries=[entry])
+    return asked
+
+
+def test_answers_resume_skips_saved_and_failed_qids_and_a_stop_exits_non_zero(tmp_path, monkeypatch):
+    questions = [{"pdf": "a.pdf", "question": f"Q{number}?", "gold": "g", "kind": "mixed"} for number in range(4)]
+    pd.DataFrame(questions).to_csv(tmp_path / "questions.csv", index=False)
+    qids = [row["qid"] for row in rq6.read_questions(tmp_path / "questions.csv")]
+    write_jsonl(tmp_path / "tool" / rq6.CONTEXTS, [{"qid": key, "pdf": "a.pdf", "kind": "mixed", "question": f"Q{number}",
+                                                   "context": "c"} for number, key in enumerate(qids)])
+    answers = tmp_path / "tool" / rq6.MODELS["gemini"]["file"]
+    answers.write_bytes((json.dumps({"qid": qids[0], "answer": "zero"}) + "\n" + json.dumps({"qid": qids[1], "failure": "x"})
+                         + "\n" + '{"qid": "' + qids[2]).encode())  # q0 answered, q1 failed, q2 half-written
+    records = tmp_path / "records"
+    with pytest.raises(SystemExit) as stop:
+        gemini_session(tmp_path, monkeypatch, ["two", providers.RateLimit("daily")], records)
+    assert stop.value.code != 0 and "stopped" in str(stop.value.code)
+    first = json.loads(next(records.glob("test_at4llm_*.json")).read_text())
+    assert first["stack"]["status"] == "stopped" and first["stack"]["qids_done"] == [qids[2]]
+    assert first["stack"]["dropped_partial_line"]["bytes"] == len('{"qid": "') + 12
+    assert first["output_sha256"][manifest.project_path(answers)] == manifest.file_sha256(answers)
+    asked = gemini_session(tmp_path, monkeypatch, ["three"], records)  # resume: only q3 is asked
+    assert asked == ["Q3"]
+    second = max(records.glob("test_at4llm_*.json"), key=lambda path: path.stat().st_mtime)
+    second = json.loads(second.read_text())
+    assert second["stack"]["status"] == "finished" and second["stack"]["continues"] == first["run_id"]
+    lines = test4_llm.read_lines(answers)
+    assert [line["qid"] for line in lines] == [qids[0], qids[1], qids[2], qids[3]]  # each qid once
+
+
+def mixed_question(number, replaced, gold_pages):
+    return {"pdf": f"contract{number % 2}.pdf", "question": f"Clause {number}?", "gold": "five years", "kind": "mixed",
+            "doc_id": f"contract{number % 2}", "domain": "", "answerable": "", "page_hit_eligible": "",
+            "word_for_word_eligible": "", "evidence_pages": "", "on_replaced_page": replaced, "gold_pages": gold_pages}
+
+
+def test_page_type_results_and_failure_counts(tmp_path, monkeypatch):
+    questions = [mixed_question(0, "True", "[2]"), mixed_question(1, "True", "[3]"), mixed_question(2, "False", "[1]"),
+                 mixed_question(3, "False", "[]")]
+    root, records, rows = rq6_inputs(tmp_path, monkeypatch, questions)
+    by_qid = {row["qid"]: row for row in rows}
+    frame = rq6.measure_rows(root, by_qid).merge(rq6.answer_rows(root, by_qid), on=["qid", "setup"], how="left")
+    found = rq6.page_type_results(frame, by_qid)
+    assert set(found) == {"replaced_page", "image_free_page"}  # the not-located question is in neither
+    assert found["replaced_page"]["questions"] == 2 and found["image_free_page"]["questions"] == 1
+    assert found["replaced_page"]["document_means"]["tool"]["answer_contained"] == 1.0
+    assert found["replaced_page"]["document_means"]["baseline"]["not_found"] == 1.0
+    assert found["replaced_page"]["tool_minus_baseline_outside_holm"]["answer_contained"]["difference"] == 1.0
+    write_jsonl(root / "baseline" / rq6.MODELS["gemini"]["file"], [{"qid": rows[0]["qid"], "failure": "x"}])
+    counts = rq6.failure_counts(root)
+    assert counts["baseline"] == {"contexts": 0, "contexts_replaced_by_rerun": 0, "answers": 1}
+    assert counts["top_recursive"] == {"contexts": 0, "contexts_replaced_by_rerun": 0}
+
+
+# ---------- clarification (y): failures re-run, strict analyse, waits on per-minute limits, Kaggle placement ----------
+
+def test_a_rerun_context_replaces_its_failure_and_counts_once(tmp_path):
+    write_jsonl(tmp_path / "baseline" / rq6.CONTEXTS, [{"qid": "a", "context": "x"}, {"qid": "b", "failure": "matmul"},
+                                                      {"qid": "b", "context": "", "replaces_failure": True}])
+    write_jsonl(tmp_path / "baseline" / "answers.jsonl", [{"qid": "a", "answer": "x"}])
+    assert rq6.incomplete(tmp_path, ["a", "b"], ("baseline",), "answers.jsonl", ("baseline",)) == {
+        "baseline answers": "1 missing"}  # b now has a context, so it needs an answer
+    assert [line["qid"] for line in rq6.current_lines(rq6.read_lines(tmp_path / "baseline" / rq6.CONTEXTS))] == ["a", "b"]
+    write_jsonl(tmp_path / "baseline" / rq6.CONTEXTS, [{"qid": "a", "context": "x"}, {"qid": "a", "context": "y"}])
+    assert rq6.incomplete(tmp_path, ["a"], ("baseline",)) == {"baseline contexts": "1 saved twice"}
+
+
+def test_contexts_rerun_only_failures_with_an_empty_index(tmp_path, monkeypatch, fake_embedding):
+    """The 107 questions of clarification (y): a recorded failure is retrieved again from an empty index, appended with
+    replaces_failure, and gives an empty context; saved contexts are not touched."""
+    questions = [mmlb_question(number) for number in range(2)]
+    root, records, rows = rq6_inputs(tmp_path, monkeypatch, questions)
+    output = root / "baseline" / rq6.CONTEXTS
+    lines = rq6.read_lines(output)
+    write_jsonl(output, [lines[0], {key: lines[1][key] for key in ("qid", "pdf", "kind", "question", "gold")}
+                         | {"setup": "baseline", "failure": "ValueError: matmul"}])
+    monkeypatch.setattr(rq6, "refuse_sealed", lambda pdfs: None)
+    monkeypatch.setattr(rq6, "refuse_changed", lambda pdfs: None)
+    monkeypatch.setattr("src.agent.ask.load_embedder", lambda embed, logger: None)
+    empty = {"pdf_sha": "0", "parser": "pdfplumber", "chunk_doc": {"chunks": []}, "chunks": [],
+             "vectors": np.zeros((0, 64), dtype=np.float32), "document": {"text": "", "pages": []}}
+    monkeypatch.setattr(rq6, "open_setup", lambda *args, **kwargs: empty)
+    rq6.contexts(["baseline"], records, "laptop", embed=fake_embedding, rerun_failures=True)
+    after = rq6.read_lines(output)
+    assert after[:2] == [lines[0], after[1]] and len(after) == 3
+    assert after[2] == {**{key: lines[1][key] for key in ("qid", "pdf", "kind", "question", "gold")},
+                        "setup": "baseline", "replaces_failure": True, "parser": "pdfplumber", "context": "",
+                        "tokens_read": 0, "chunk_ids": [], "read_spans": []}
+    record = json.loads(next(records.glob("test_rq6_*.json")).read_text())
+    assert record["stack"]["rerun_failures"] and record["stack"]["qids_done"] == [lines[1]["qid"]]
+    assert rq6.failure_counts(root)["baseline"]["contexts_replaced_by_rerun"] == 1
+    with pytest.raises(SystemExit, match="no recorded failure to re-run"):
+        rq6.contexts(["baseline"], records, "laptop", embed=fake_embedding, rerun_failures=True)
+
+
+def test_analyse_refuses_without_every_answer_or_the_full_question_count(tmp_path, monkeypatch):
+    questions = [mmlb_question(number) for number in range(4)]
+    root, records, rows = rq6_inputs(tmp_path, monkeypatch, questions)
+    answers = root / "baseline" / rq6.MODELS["gemini"]["file"]
+    lines = rq6.read_lines(answers)
+    write_jsonl(answers, [*lines[:-1], {"qid": lines[-1]["qid"], "failure": "500"}])
+    with pytest.raises(SystemExit, match="analyse refused, inputs incomplete .*baseline answers: 1 of 4 without one"):
+        rq6.analyse(records, "laptop")
+    monkeypatch.setattr(rq6, "EXPECTED_QUESTIONS", 668)
+    with pytest.raises(SystemExit, match="4 questions, the frozen lists hold 668"):
+        rq6.analyse(records, "laptop")
+    assert not list(root.glob("*analysis*"))
+
+
+def test_gemini_waits_on_minute_limits_and_records_the_waits(monkeypatch):
+    spec = test4_llm.MODELS["gemini"]
+    entries = [{"name": f"GEMINI_KEY_{number}", "provider": "gemini", "model": spec["model"]} for number in (1, 2)]
+    outcomes = {"GEMINI_KEY_1": [providers.RateLimit("minute"), providers.RateLimit("minute"), "one",
+                                 providers.RateLimit("daily")],
+                "GEMINI_KEY_2": ["two", *[providers.RateLimit("minute")] * 3]}
+    calls, slept = [], []
+
+    def ask_entry(entry, prompt, settings):
+        calls.append(entry["name"])
+        outcome = outcomes[entry["name"]].pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return {"answer": outcome}
+
+    monkeypatch.setattr(providers, "ask_entry", ask_entry)
+    caller = test4_llm.GeminiCaller(spec, slept.append, lambda: 1e9, entries, minute_waits=2)
+    assert caller("p")["answer"] == "one"  # two per-minute limits waited out on the same key
+    assert caller("p") == {"answer": "two", "entry": "GEMINI_KEY_2"}  # a daily limit moves to the next key
+    with pytest.raises(providers.RateLimit):  # the waits in a row run out: the session stops
+        caller("p")
+    assert calls == ["GEMINI_KEY_1"] * 4 + ["GEMINI_KEY_2"] * 4
+    assert slept.count(test4_llm.MINUTE_WAIT) == 4  # the other sleeps are the pacing interval
+    info = caller.info()
+    assert [wait["entry"] for wait in info["minute_waits"]] == ["GEMINI_KEY_1"] * 2 + ["GEMINI_KEY_2"] * 2
+    assert info["minute_wait_seconds"] == 60 and info["switches"][0]["to"] == "GEMINI_KEY_2"
+
+
+def test_answers_session_waits_instead_of_stopping_and_stops_when_every_key_is_spent(tmp_path, monkeypatch):
+    questions = [{"pdf": "a.pdf", "question": f"Q{number}?", "gold": "g", "kind": "mixed"} for number in range(2)]
+    pd.DataFrame(questions).to_csv(tmp_path / "questions.csv", index=False)
+    qids = [row["qid"] for row in rq6.read_questions(tmp_path / "questions.csv")]
+    write_jsonl(tmp_path / "tool" / rq6.CONTEXTS, [{"qid": key, "pdf": "a.pdf", "kind": "mixed", "question": f"Q{number}",
+                                                   "context": "c"} for number, key in enumerate(qids)])
+    spec = test4_llm.MODELS["gemini"]
+    entry = {"name": "GEMINI_KEY_1", "provider": "gemini", "model": spec["model"]}
+    outcomes = [providers.RateLimit("minute"), "zero", providers.RateLimit("daily")]
+
+    def ask_entry(entry, prompt, settings):
+        outcome = outcomes.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return {"answer": outcome, "finish_reason": "STOP"}
+
+    monkeypatch.setattr(test4_llm.providers, "ask_entry", ask_entry)
+    records = tmp_path / "records"
+    with pytest.raises(SystemExit) as stop:
+        test4_llm.answers("gemini", tmp_path / "questions.csv", tmp_path / "tool", records, "laptop",
+                          sleep=lambda seconds: None, clock=lambda: 0.0, gemini_entries=[entry], minute_waits=5)
+    assert stop.value.code != 0 and "daily rate limit" in str(stop.value.code)
+    record = json.loads(next(records.glob("test_at4llm_*.json")).read_text())
+    assert record["stack"]["qids_done"] == [qids[0]] and len(record["stack"]["llm"]["minute_waits"]) == 1
+
+
+def test_place_kaggle_checks_hashes_and_never_overwrites(tmp_path, monkeypatch):
+    import zipfile
+    source, target = tmp_path / "download", tmp_path / "repo"
+    files = {"runs/A-LOCAL-1.json": None, "data/rq6/tool/contexts.jsonl": b'{"qid": "a"}\n',
+             "data/haiku/batches.json": b"{}"}
+    contexts_sha = hashlib.sha256(files["data/rq6/tool/contexts.jsonl"]).hexdigest()
+    files["runs/A-LOCAL-1.json"] = json.dumps({"created_at": "2026-12-08T11:00:00+00:00",
+                                               "output_sha256": {"data/rq6/tool/contexts.jsonl": contexts_sha}}).encode()
+    source.mkdir()
+    with zipfile.ZipFile(source / rq6.KAGGLE_ZIP, "w") as archive:
+        for name, data in files.items():
+            archive.writestr(name, data)
+            (source / name).parent.mkdir(parents=True, exist_ok=True)
+            (source / name).write_bytes(data)
+    (target / "data/haiku").mkdir(parents=True)
+    (target / "data/haiku/batches.json").write_bytes(b"{}")  # already in place, same bytes: left as it is
+    copy, present, problems = rq6.placement(source, target)
+    assert problems == {} and present == ["data/haiku/batches.json"]
+    assert sorted(copy) == ["data/rq6/tool/contexts.jsonl", "runs/A-LOCAL-1.json"]
+    (target / "data/haiku/batches.json").write_bytes(b'{"other": 1}')
+    (source / "data/rq6/tool/contexts.jsonl").write_bytes(b'{"qid": "changed"}\n')
+    problems = rq6.placement(source, target)[2]
+    assert problems["data/haiku/batches.json"].startswith("already in place with other content")
+    assert problems["data/rq6/tool/contexts.jsonl"] == "differs from its Kaggle run record"
+    monkeypatch.setattr(manifest, "RUNS_DIR", target / "runs")
+    with pytest.raises(SystemExit, match="place-kaggle refused, nothing copied"):
+        rq6.place_kaggle("laptop", source, target)
+    assert not (target / "runs").exists() and not (target / "data/rq6").exists()

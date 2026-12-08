@@ -8,6 +8,8 @@ Steps, from the repo root:
     .venv/bin/python -m src.agent.haiku wait             poll every few minutes, then save the answers
     .venv/bin/python -m src.agent.haiku retry            errored requests once more, in a second batch (listed)
     .venv/bin/python -m src.agent.haiku summary          RQ6 tool minus baseline (outside Holm), RQ4 and test 4 descriptive
+--batch rerun (submit, wait, retry): a second batch of only the RQ6 baseline contexts that replaced a recorded failure
+(clarification (y)), with at most one retry batch of its own.
 --limit N: a trial on the first N contexts of each part and setup, written to data/haiku/trial2/ and runs/tests/ only
 (data/haiku/trial/ is the first trial at the 256-token cap, kept as written; clarification (u)).
 The key is read only through src/agent/providers.py. Prints ids and counts only."""
@@ -16,6 +18,7 @@ import hashlib
 import json
 import re
 import time
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +26,7 @@ import pandas as pd
 
 from scripts.aq_run import ANSWER_PROMPT, contained, token_f1
 from src.agent import providers, rq6
-from src.agent.test4_llm import (CONTEXTS, OUTPUT as AT4_OUTPUT, RUN1_SETTING, document_mean, now,
+from src.agent.test4_llm import (CONTEXTS, OUTPUT as AT4_OUTPUT, RUN1_SETTING, document_mean, drop_partial_line, now,
                                  qid, read_lines, run_dir, session_id)
 from src.common import manifest
 from src.common.manifest import PROJECT_ROOT, file_sha256, project_path
@@ -43,6 +46,7 @@ RQ4_CONTEXTS = OUTPUT / "rq4_contexts.jsonl"
 RUN2_SETTING = "langchain_recursive_size256_overlap0_noprefix"
 CUSTOM_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")  # the Batches API's custom_id rule: no "/", so parts are joined by "-"
 POLL_SECONDS = 180
+BATCHES = {"first": "retry", "rerun": "rerun_retry"}  # each batch and its single retry batch (clarification (y))
 # Batch prices, USD per million tokens: half of Haiku 5.5's $0.10 input / $0.50 output (prompts up to 100K tokens).
 PRICE_PER_MILLION = {"input": 0.05, "output": 0.25}
 RQ4_SETS = {"tuning": (179, 7), "held_out": (114, 7)}  # questions, setups (amendment (p), clarification (t))
@@ -72,6 +76,15 @@ def rq4_settings():
     return [setting for parser, setting in DIGITAL]
 
 
+def request_for(part, setup, contexts_file, folder, line):
+    prompt = ANSWER_PROMPT.format(context=line["context"], question=line["question"])  # never the gold
+    return {"custom_id": custom_id(part, setup, line["qid"]), "part": part, "setup": setup,
+            "qid": line["qid"], "pdf": line["pdf"], "kind": line["kind"],
+            "contexts": project_path(contexts_file), "answers": project_path(Path(folder) / ANSWER_FILE),
+            "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "params": {**PARAMS, "messages": [{"role": "user", "content": prompt}]}}
+
+
 def build_requests(found, limit=None):
     """One request per saved context (a step-A failure has none), the answer prompt exactly as agent test 4 and
     RQ6 send it; for RQ4 only the lines of that setting. Refuses a missing contexts file or a repeated custom_id."""
@@ -81,13 +94,7 @@ def build_requests(found, limit=None):
             raise SystemExit(f"no contexts file for {part} {setup}: {project_path(contexts_file)}")
         lines = [line for line in read_lines(contexts_file)
                  if "context" in line and line.get("setting", setup) == setup][:limit]
-        for line in lines:
-            prompt = ANSWER_PROMPT.format(context=line["context"], question=line["question"])  # never the gold
-            requests.append({"custom_id": custom_id(part, setup, line["qid"]), "part": part, "setup": setup,
-                             "qid": line["qid"], "pdf": line["pdf"], "kind": line["kind"],
-                             "contexts": project_path(contexts_file), "answers": project_path(Path(folder) / ANSWER_FILE),
-                             "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
-                             "params": {**PARAMS, "messages": [{"role": "user", "content": prompt}]}})
+        requests += [request_for(part, setup, contexts_file, folder, line) for line in lines]
     ids = [request["custom_id"] for request in requests]
     if len(set(ids)) != len(ids):
         raise SystemExit("repeated custom_id: two contexts share part, setup and qid")
@@ -124,27 +131,96 @@ def send(client, requests):
                                                     for request in requests])
 
 
-def submit(machine, limit=None, client=None):
+def batch_size(batch):
+    counts = batch.request_counts
+    return sum(getattr(counts, field) for field in ("processing", "succeeded", "errored", "canceled", "expired"))
+
+
+def sent_since(client, started_at, count):
+    """The account's batches created at or after started_at that hold count requests (the API's list, newest first)."""
+    since, found = datetime.fromisoformat(started_at), []
+    for batch in client.messages.batches.list(limit=100):
+        if batch.created_at < since:
+            break
+        if batch_size(batch) == count:
+            found.append(batch)
+    return found
+
+
+def send_once(client, root, state, name, requests, requests_file):
+    """(batch, found_in_api): sends this step's batch at most once (amendment (w)). A "submitting" state is saved before
+    sending, so a stop between sending and saving the batch id is caught: the API is then searched for the batch, which
+    is taken when exactly one matches and never sent again; otherwise it stops for a person to check. A submitted batch
+    is never sent again."""
+    entry = state.get(name)
+    if entry and entry.get("id"):
+        raise SystemExit(f"{name} batch {entry['id']} already submitted; run wait")
+    if entry:
+        found = sent_since(client, entry["started_at"], entry["count"])
+        if len(found) != 1:
+            raise SystemExit(f"a {name} batch was being sent at {entry['started_at']} and {len(found)} batches of "
+                             f"{entry['count']} requests were created since; check them in the Console. Nothing sent")
+        batch, found_in_api = found[0], True
+    else:
+        state[name] = {"status": "submitting", "started_at": now(), "requests": project_path(requests_file),
+                       "count": len(requests)}
+        save_state(root, state)
+        batch, found_in_api = send(client, requests), False
+    state[name] = state[name] | {"status": "submitted", "id": batch.id, "submitted_at": now(), "found_in_api": found_in_api}
+    save_state(root, state)
+    return batch, found_in_api
+
+
+def rerun_requests(found):
+    """One request per RQ6 baseline context that replaced a recorded failure (re-run, clarification (y)); refuses when
+    there is none or when any of them already has a Haiku answer line."""
+    part, setup, contexts_file, folder = next(source for source in found if source[:2] == ("rq6", "baseline"))
+    lines = [line for line in rq6.current_lines(read_lines(contexts_file)) if line.get("replaces_failure") and "context" in line]
+    if not lines:
+        raise SystemExit(f"no re-run contexts in {project_path(contexts_file)}: run rq6 contexts --rerun-failures first")
+    answered = {line["qid"] for line in read_lines(Path(folder) / ANSWER_FILE)} & {line["qid"] for line in lines}
+    if answered:
+        raise SystemExit(f"{len(answered)} re-run qids already have a Haiku answer line; nothing sent")
+    return [request_for(part, setup, contexts_file, folder, line) for line in lines]
+
+
+def rq6_problems(limit=None):
+    """rq6.incomplete for the RQ6 contexts of all 5 setups on the frozen (or trial) question list."""
+    questions = [row["qid"] for row in rq6.read_questions(rq6.questions_file(limit))]
+    return rq6.incomplete(rq6.place(limit, manifest.RUNS_DIR)[0], questions)
+
+
+def submit(machine, limit=None, client=None, name="first"):
+    """One batch of every request (name first), or of the re-run baseline contexts only (name rerun, after the first
+    batch is saved; clarification (y)); refuses unless the RQ6 contexts cover every frozen qid in all 5 setups
+    (amendment (w)). After a stop while sending, the requests file written before is sent (or found in the API), never
+    rebuilt."""
     root, records_dir = root_of(limit)
     state = load_state(root)
-    if "first" in state:
-        raise SystemExit(f"batch {state['first']['id']} already submitted; run wait")
+    if state.get(name, {}).get("id"):
+        raise SystemExit(f"batch {state[name]['id']} already submitted; run wait")
+    if name != "first" and not state.get("first", {}).get("saved_at"):
+        raise SystemExit("the first batch is not saved yet; run wait")
     found = sources(limit)
-    requests = build_requests(found, limit)
-    requests_file = Path(root) / "requests_first.jsonl"
-    requests_file.parent.mkdir(parents=True, exist_ok=True)
-    requests_file.write_text("".join(json.dumps(request, ensure_ascii=False) + "\n" for request in requests), encoding="utf-8")
-    batch = send(client or providers.anthropic_client(), requests)
+    requests_file = Path(root) / f"requests_{name}.jsonl"
+    if name in state:
+        requests = read_lines(PROJECT_ROOT / state[name]["requests"])
+    else:
+        rq6.refuse_incomplete(rq6_problems(limit), "haiku submit")
+        requests = build_requests(found, limit) if name == "first" else rerun_requests(found)
+        requests_file.parent.mkdir(parents=True, exist_ok=True)
+        requests_file.write_text("".join(json.dumps(request, ensure_ascii=False) + "\n" for request in requests),
+                                 encoding="utf-8")
+    batch, found_in_api = send_once(client or providers.anthropic_client(), root, state, name, requests, requests_file)
     counts = pd.DataFrame(requests).groupby(["part", "setup"]).size()
-    state["first"] = {"id": batch.id, "requests": project_path(requests_file), "submitted_at": now(), "count": len(requests)}
-    save_state(root, state)
-    stack = {"agent_mode": "haiku_submit", "batch": "first", "batch_id": batch.id, "params": PARAMS,
-             "answer_prompt": ANSWER_PROMPT, "requests": len(requests),
+    stack = {"agent_mode": "haiku_submit", "batch": name, "batch_id": batch.id, "found_in_api": found_in_api,
+             "params": PARAMS, "answer_prompt": ANSWER_PROMPT, "requests": len(requests),
              "requests_per_part": {f"{part}/{setup}": int(count) for (part, setup), count in counts.items()},
              "contexts_sha256": {project_path(contexts): file_sha256(contexts) for part, setup, contexts, folder in found}}
-    path = record(session_id(records_dir), stack, [contexts for part, setup, contexts, folder in found],
+    path = record(session_id(records_dir, machine), stack, [contexts for part, setup, contexts, folder in found],
                   [requests_file, state_file(root)], {}, machine, records_dir)
-    print(f"batch {batch.id}: {len(requests)} requests submitted\nrun record: {project_path(path)}")
+    print(f"batch {batch.id}: {len(requests)} requests {'found in the API' if found_in_api else 'submitted'}\n"
+          f"run record: {project_path(path)}")
 
 
 def reply_line(request, result, batch_id, tries):
@@ -177,15 +253,19 @@ def cost(lines):
             "prices_per_million_usd": PRICE_PER_MILLION}
 
 
-def wait(machine, limit=None, client=None, sleep=time.sleep, poll_seconds=POLL_SECONDS):
-    """Polls the open batch (the retry batch once it exists) until it has ended, then saves every result. Errored
-    requests are listed in the run record; after the first batch they wait for retry, after the retry batch they are
-    saved as failure lines."""
+def wait(machine, limit=None, client=None, sleep=time.sleep, poll_seconds=POLL_SECONDS, batch_name="first"):
+    """Polls the open batch of batch_name (its retry batch once that exists) until it has ended, then saves every
+    result. Errored requests are listed in the run record; after the batch they wait for retry, after the retry batch
+    they are saved as failure lines."""
     root, records_dir = root_of(limit)
     state = load_state(root)
-    name = "retry" if "retry" in state else "first"
+    retry_name = BATCHES[batch_name]
+    name = retry_name if retry_name in state else batch_name
     if name not in state:
         raise SystemExit("no batch submitted; run submit")
+    if not state[name].get("id"):
+        raise SystemExit(f"the {name} batch was never confirmed as sent; run {'retry' if name == retry_name else 'submit'} "
+                         f"again (it looks for the batch in the API first)")
     if state[name].get("saved_at"):
         raise SystemExit(f"batch {state[name]['id']} already saved")
     client = client or providers.anthropic_client()
@@ -197,11 +277,20 @@ def wait(machine, limit=None, client=None, sleep=time.sleep, poll_seconds=POLL_S
     requests = {request["custom_id"]: request for request in read_lines(PROJECT_ROOT / state[name]["requests"])}
     found = results(client, batch.id)
     lines, errored = [], sorted(set(requests) - {key for key, value in found.items() if value["type"] == "succeeded"})
-    by_file = {}
+    # amendment (w): a stop after saving answers but before saved_at must never save a custom_id twice
+    answer_files = sorted({request["answers"] for request in requests.values()})
+    dropped = {path: drop_partial_line(PROJECT_ROOT / path) for path in answer_files}
+    dropped = {path: value for path, value in dropped.items() if value}
+    for path, value in dropped.items():
+        print(f"dropped a half-written last line of {path} ({value['bytes']} bytes, kept in {value['kept_in']})")
+    saved = {line.get("custom_id") for path in answer_files for line in read_lines(PROJECT_ROOT / path)}
+    by_file, already = {}, sorted(set(requests) & saved)
     for key, request in requests.items():
         result = found.get(key, {"type": "missing", "error": "no result returned"})
-        if result["type"] == "succeeded" or name == "retry":
-            line = reply_line(request, result, batch.id, 1 if name == "first" else 2)
+        if key in saved:
+            continue
+        if result["type"] == "succeeded" or name == retry_name:
+            line = reply_line(request, result, batch.id, 1 if name == batch_name else 2)
             by_file.setdefault(request["answers"], []).append(line)
             lines.append(line)
     for answers_path, file_lines in by_file.items():
@@ -214,35 +303,39 @@ def wait(machine, limit=None, client=None, sleep=time.sleep, poll_seconds=POLL_S
     stack = {"agent_mode": "haiku_results", "batch": name, "batch_id": batch.id,
              "request_counts": {field: getattr(counts, field) for field in ("succeeded", "errored", "canceled", "expired")},
              "errored_custom_ids": errored, "errored_reasons": {key: found.get(key, {}).get("error") for key in errored},
-             "saved_lines": len(lines), "next": "retry" if errored and name == "first" else None}
-    path = record(session_id(records_dir), stack, [PROJECT_ROOT / state[name]["requests"]],
+             "saved_lines": len(lines), "already_saved_not_appended": already, "dropped_partial_lines": dropped,
+             "next": "retry" if errored and name == batch_name else None}
+    path = record(session_id(records_dir, machine), stack, [PROJECT_ROOT / state[name]["requests"]],
                   [PROJECT_ROOT / answers_path for answers_path in by_file] + [state_file(root)], cost(lines), machine,
                   records_dir)
     print(f"batch {batch.id} ({name}): {len(lines)} lines saved, {len(errored)} errored"
-          f"{' -> run retry' if errored and name == 'first' else ''}\nrun record: {project_path(path)}")
+          f"{' -> run retry' if errored and name == batch_name else ''}\nrun record: {project_path(path)}")
 
 
-def retry(machine, limit=None, client=None):
-    """The first batch's errored requests, unchanged, in one second batch; at most once."""
+def retry(machine, limit=None, client=None, batch_name="first"):
+    """The errored requests of batch_name, unchanged, in one second batch; at most once."""
     root, records_dir = root_of(limit)
     state = load_state(root)
-    if not state.get("first", {}).get("saved_at"):
-        raise SystemExit("the first batch is not saved yet; run wait")
-    if "retry" in state:
-        raise SystemExit(f"a retry batch was already sent ({state['retry']['id']}); errored requests are re-sent once only")
-    errored = set(state["first"]["errored"])
+    retry_name = BATCHES[batch_name]
+    if not state.get(batch_name, {}).get("saved_at"):
+        raise SystemExit(f"the {batch_name} batch is not saved yet; run wait")
+    if state.get(retry_name, {}).get("id"):
+        raise SystemExit(f"a retry batch was already sent ({state[retry_name]['id']}); errored requests are re-sent once only")
+    errored = set(state[batch_name]["errored"])
     if not errored:
         raise SystemExit("no errored requests: nothing to retry")
-    requests = [request for request in read_lines(PROJECT_ROOT / state["first"]["requests"]) if request["custom_id"] in errored]
-    requests_file = Path(root) / "requests_retry.jsonl"
-    requests_file.write_text("".join(json.dumps(request, ensure_ascii=False) + "\n" for request in requests), encoding="utf-8")
-    batch = send(client or providers.anthropic_client(), requests)
-    state["retry"] = {"id": batch.id, "requests": project_path(requests_file), "submitted_at": now(), "count": len(requests)}
-    save_state(root, state)
-    stack = {"agent_mode": "haiku_submit", "batch": "retry", "batch_id": batch.id, "first_batch_id": state["first"]["id"],
-             "requests": len(requests), "custom_ids": sorted(errored)}
-    path = record(session_id(records_dir), stack, [PROJECT_ROOT / state["first"]["requests"]], [requests_file, state_file(root)],
-                  {}, machine, records_dir)
+    requests = [request for request in read_lines(PROJECT_ROOT / state[batch_name]["requests"])
+                if request["custom_id"] in errored]
+    requests_file = Path(root) / f"requests_{retry_name}.jsonl"
+    if retry_name not in state:  # after a stop while sending, the file written then is kept as it is
+        requests_file.write_text("".join(json.dumps(request, ensure_ascii=False) + "\n" for request in requests),
+                                 encoding="utf-8")
+    batch, found_in_api = send_once(client or providers.anthropic_client(), root, state, retry_name, requests, requests_file)
+    stack = {"agent_mode": "haiku_submit", "batch": retry_name, "batch_id": batch.id,
+             "first_batch_id": state[batch_name]["id"], "found_in_api": found_in_api, "requests": len(requests),
+             "custom_ids": sorted(errored)}
+    path = record(session_id(records_dir, machine), stack, [PROJECT_ROOT / state[batch_name]["requests"]],
+                  [requests_file, state_file(root)], {}, machine, records_dir)
     print(f"retry batch {batch.id}: {len(requests)} requests\nrun record: {project_path(path)}")
 
 
@@ -334,7 +427,7 @@ def rq4_contexts(machine):
              "note": "post hoc robustness re-answer (clarification (t)); no RQ4 or held-out result is changed",
              "rq4_files_sha256": {project_path(path): file_sha256(path) for path in (SAMPLE_FILE, ANSWERS_FILE)},
              "locked_sha256": file_sha256(RQ4_CONTEXTS)}
-    path = record(session_id(manifest.RUNS_DIR), stack, [SAMPLE_FILE, ANSWERS_FILE], [RQ4_CONTEXTS], {}, machine,
+    path = record(session_id(manifest.RUNS_DIR, machine), stack, [SAMPLE_FILE, ANSWERS_FILE], [RQ4_CONTEXTS], {}, machine,
                   manifest.RUNS_DIR)
     print(f"RQ4 contexts: {per_set}, every token count as in RQ4 -> {project_path(RQ4_CONTEXTS)}\n"
           f"run record: {project_path(path)}")
@@ -424,14 +517,28 @@ def stopped_at_cap(root):
             "files": counts}
 
 
-def summary(limit=None):
-    root = root_of(limit)[0]
+def failures_per_file(root):
+    """Per answers file, the requests saved as failures (errored, expired or canceled after the retry; amendment (w))."""
+    counts = {project_path(path): sum("failure" in line for line in read_lines(path))
+              for path in sorted(Path(root).rglob(ANSWER_FILE))}
+    return {"total": sum(counts.values()), "files": counts}
+
+
+def summary(machine, limit=None):
+    """haiku_summary.json named by the run id (never overwritten), with its own run record (amendment (w))."""
+    root, records_dir = root_of(limit)
+    run_id = session_id(records_dir, machine)
     result = {"model": MODEL, "params": PARAMS, "note": "robustness check (amendment (p)): outside the Holm family",
-              "stopped_at_max_tokens": stopped_at_cap(root), "rq6": rq6_summary(root, limit), "at4": at4_summary(root)}
+              "stopped_at_max_tokens": stopped_at_cap(root), "failures": failures_per_file(root),
+              "rq6": rq6_summary(root, limit), "at4": at4_summary(root)}
     if RQ4_CONTEXTS.exists():
         result["rq4"] = rq4_summary(root)
-    (root / "haiku_summary.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
-    print(f"-> {project_path(root / 'haiku_summary.json')}")
+    output = Path(root) / f"{run_id}_haiku_summary.json"
+    output.write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
+    inputs = sorted(Path(root).rglob(ANSWER_FILE)) + [RQ4_CONTEXTS] * RQ4_CONTEXTS.exists()
+    path = record(run_id, {"agent_mode": "haiku_summary", "root": project_path(root)}, inputs, [output], {}, machine,
+                  records_dir)
+    print(f"-> {project_path(output)}\nrun record: {project_path(path)}")
 
 
 def main():
@@ -439,15 +546,19 @@ def main():
     arg_parser.add_argument("step", choices=("rq4-contexts", "submit", "wait", "retry", "summary"))
     arg_parser.add_argument("--limit", type=int, help="trial: first N contexts per part and setup; runs/tests only")
     arg_parser.add_argument("--machine", default="laptop")
+    arg_parser.add_argument("--batch", choices=tuple(BATCHES), default="first",
+                            help="submit, wait, retry: the first batch or the re-run batch (clarification (y))")
     args = arg_parser.parse_args()
     if args.step == "rq4-contexts":
         if args.limit:
             arg_parser.error("rq4-contexts has no trial")
         rq4_contexts(args.machine)
     elif args.step == "summary":
-        summary(args.limit)
+        summary(args.machine, args.limit)
+    elif args.step == "submit":
+        submit(args.machine, args.limit, name=args.batch)
     else:
-        {"submit": submit, "wait": wait, "retry": retry}[args.step](args.machine, args.limit)
+        {"wait": wait, "retry": retry}[args.step](args.machine, args.limit, batch_name=args.batch)
 
 
 if __name__ == "__main__":
