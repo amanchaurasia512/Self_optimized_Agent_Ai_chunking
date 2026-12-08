@@ -111,3 +111,4 @@ c24ab500131ad6b7e1be17fa4ed3448e7797db1c895e5382a0b5bddef3b70e4f  data/results/p
 b49b09e9c7b20cf0a832755c7b45e6c41013dbe11250bf37f0fd4f03dbfd49e9  data/results/repro-20261114/comparison/aq_judge_check.log
 # paper/data/manual_facts.csv: removed 2026-11-20; see tag paper-v1.2
 # 7e3bebf7c879b83d55cfbed415db0b06e1fe79cdba0a837fce47a05bdfe0ded5  paper/data/manual_facts.csv
+# Note (2026-12-08): pdfs/split.csv later gained the 53 held-out set 2 rows (spec/spec_v1.2.md:1814); the hash at line 86 is of the earlier version (paper-v1.2 tag). Its current hash is in docs/paper_checksums_v1.4.txt, so `sha256sum -c` on this file reports split.csv as FAILED by design.

@@ -273,3 +273,12 @@ Hindi and other languages; per-document tuning; tables as structured data; user 
   for the paper's claims. It may come back in later work.
 - Test 4 was run on 2026-11-23 (A-LOCAL-20261123-1 to -3); its LLM comparison is reference only, not in paper 1
   (spec_v1.2.md, 2026-11-24 notes). This updates "tests 4 and 5 ... still not done" in the 2026-11-18 clarification.
+
+## Correction to "What self-optimised means here" and pointers to the default (2026-12-08)
+- Lines 9-10 overstate the scan switch. OCR is not chosen per page. In fast mode, if any page has no text layer,
+  the whole PDF goes to Docling, so pages with a text layer go through Docling too (see Clarifications, 2026-11-18).
+  Thorough mode always uses Docling, so it has no switch.
+- Lines 17-21 (Defaults, chunker) and 49-51 (Parser choice) still name method1_tree T384. That was the default
+  until 2026-11-24. The current default is in "Default chunker (2026-11-24)":
+  the tuning winner docling/langchain_recursive_size256_overlap0_noprefix. Both modes use this chunker; fast mode
+  parses with pdfplumber unless the switch above sends the PDF to Docling. The old lines stay as written.

@@ -10,6 +10,42 @@ file is a summary). Each finding names the run it comes from.
   This applies to the gold placement, the scorer sanity tests, the held-out gold-drop and size-by-source reports,
   the AQ analysis and judge, and the document-level checks.
 
+## Status of each result
+
+The status is the word the spec uses (`spec/spec_v1.2.md` unless named). Where the spec does not use pre-registered,
+descriptive, diagnostic or post hoc, the column says "not labelled" and quotes what the spec says instead; no status
+is assigned here that the spec does not give.
+
+| Result (section) | Status | Spec wording and line |
+|---|---|---|
+| RQ1 primary, held-out 1: best single, oracle, gap, GO/NO-GO (§1) | pre-registered | "Held-out evaluation plan, frozen before opening" :155-168; result :197-201 |
+| RQ1 tuning winner applied unchanged, held-out 1 (§1) | pre-registered | plan item (a) :163-164 |
+| RQ1 full grid and original grid, held-out 1 (§1) | pre-registered (secondary) | "Secondary: the full grid" :169; result :203 |
+| RQ2 on tuning, per source (§2) | descriptive | "RQ2 on tuning … is descriptive" :1741 |
+| RQ2 size by source, held-out 1 (§2) | descriptive | "Descriptive only, no tests" :363 |
+| RQ5(b) chunker size vs default (§2) | not labelled | "Specified after the held-out scores existed (disclosed)" :251 |
+| RQ5(a) parser settings (§3) | not labelled; scanned part descriptive | question "added 2026-11-05" after P3 :101; "design frozen before running" :215; scanned "Reported descriptively" :249 |
+| Scorer sanity (§4) | not labelled | run before scorer_v1 was frozen :109-114 |
+| RQ4 answer quality (§5) | not labelled | "design frozen before running"; "Uses the held-out set a third time … disclosed" :269-271 |
+| Gold coverage and held-out accounting (§6) | not labelled | "reporting" :337, :388 |
+| RQ3 fixed-k (RQ3 section) | diagnostic | "Diagnostic only; no decision is changed" :325-327 |
+| RQ3 controls: budget sweep, random floor | diagnostic; intervals descriptive | :764, :791; result :861 |
+| Supplementary tables 8.1-8.5 | descriptive | "read-only, descriptive" :525 |
+| 8.6 without the Indian documents, tuning | descriptive | "read-only, descriptive" :650 |
+| 8.6 without the Indian documents, held-out | not labelled | asked by the author after held-out 1, "no decision changes" :679-685 |
+| 8.7 GOLDEN_200 | descriptive; stopped (deviation) | :606; "stopped after batch 1 … deviation" :667 |
+| §9 extension: RQ1 with 32 setups | not labelled | "added after the main study" :823-825; result :1075 |
+| §9 extension: vs reference, table questions, @750 and @2,000 | descriptive | :1036, :1047, :1096, :1102 |
+| §9 extension: diagnostics added after the first look | post hoc | "Post-hoc (added after the first …)" :1111-1123 |
+| §10 second embedder (nomic) | not labelled | "design before any code", tuning only :1163-1165; result :1201 |
+| §11 held-out 2: RQ1 per set | not labelled | "replication, design before any document is opened" :1252 |
+| §11 held-out 2: pooled gap | not labelled | "secondary" :1432, :1437 |
+| §11 held-out 2: RQ2, all held-out 2 | not labelled | "confirmatory RQ2 rule … fixed before held-out set 2" :1742 |
+| §11 held-out 2: RQ2 per corpus | descriptive | :1446, :1651 |
+| §12 agent test 4: LLM comparison | not in paper 1 | "reference only, not in paper 1" :1702, :1712; `spec/agent_v1.md:274` |
+| §13 agent test 4 runs 1 and 2 (Gemini) | descriptive | "A test of the tool, not a research claim" :1237-1238; runs "compared descriptively" :1823 |
+| RQ6 (agent run 3) | post hoc; not run yet | "post hoc in status, though fixed before running" :1827 |
+
 ## 1. Main question: per-document choice versus one fixed setup (held-out)
 
 Source: P4-FINAL-20261106-1 on scores P3-FINAL-20261106-1. Hybrid, Recall@1,250. ✅ Checked against the run record
@@ -531,6 +567,35 @@ Source: spec notes "Agent test 4: LLM comparison" (2026-11-23) and the two 2026-
   scanned +0.173 [0.116, 0.235], Holm p < 0.001. No step-A or step-B failures.
 - Gemini times include the 4.3 s pacing wait and are not comparable with qwen's.
 
+## 13. Agent test 4: runs 1 and 2, Gemini only (descriptive)
+
+Source: spec notes "Agent test 4 (scaled)" (2026-11-20) and "Agent test 4, run 2" (26 Nov and 7 Dec 2026); the
+locked summaries `data/agent_test4/llm_summary.json` (run 1, Gemini part only) and
+`data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/llm_summary.json` (run 2), both in
+`docs/paper_checksums_v1.4.txt`. A test of the tool, not a research claim; no test between the runs was specified.
+Same 100 unseen documents (50 digital, 50 scanned), 300 questions, thorough mode (Docling), hybrid retrieval at
+1,250 tokens, gemini-3.5-flash-lite with the same prompt and 4.3 s pacing. The qwen2.5:3b comparison (§12) stays out
+of paper 1.
+
+| | Run 1: method1_tree T384 | Run 2: LangChain recursive 256 (tool default) |
+|---|---|---|
+| Run records | A-LOCAL-20261123-1 (contexts), -2 (answers) | A-LOCAL-20261127-1 (index), -2 (contexts), -3 and A-LOCAL-20261207-1 (answers) |
+| Gold contained in context, digital / scanned | 0.54 / 0.64 | 0.58 / 0.633 |
+| Token F1, digital / scanned | 0.276 / 0.397 | 0.294 / 0.394 |
+| Answer contained, digital / scanned | 0.173 / 0.473 | 0.200 / 0.447 |
+| "not found", digital / scanned | 0.500 / 0.420 | 0.440 / 0.433 |
+| Median input / output tokens | 1,215.5 / 3 | 1,214 / 3 |
+| Median answer seconds [IQR] | 4.617 [3.793, 6.454] | 4.299 [4.035, 4.551] |
+| Step A / step B failures | 0 / 0 | 0 / 0 |
+
+- ⚠️ The two `llm_summary.json` files are written by a report step with no run record. The run records above cover
+  the contexts and answers they are computed from, and the files are locked by SHA-256.
+- Run 1's outputs were not hashed when written; they were locked on 7 Dec 2026 (spec note of that date).
+- Run 2's answers came in two sessions, 27 Nov (180 of 300, stopped on Gemini's per-minute limit) and 7 Dec. The
+  10-day gap is disclosed because a hosted model can change behind the same name.
+- Answer seconds include the pacing wait. By token count, no run 1 answer reached the 256-token cap (longest 252).
+  Run 1 stored no finish reasons.
+
 ## Spec corrections
 
 The spec's Errata (2026-11-12) corrects:
@@ -545,4 +610,5 @@ The spec's Errata (2026-11-18) corrects the AQ held-out langchain_default line f
 +0.048 [0.002, 0.099]: data/results/aq/analysis_held_out_vs_best.csv holds 0.0475 [0.0015, 0.099], rounded half up
 to 3 decimals, as in the paper table. Holm p 0.176 and the conclusion are unchanged.
 
-Not yet corrected: spec v1.2 repeats the line "A document is picked at most once…" (lines 23–24 and 44–45).
+The spec's Errata (2026-11-18) also covers the repeated line "A document is picked at most once…" (spec v1.2 lines
+21–22, 23–24 and 44–45): it is one rule, stated once, and the old lines stay as written.

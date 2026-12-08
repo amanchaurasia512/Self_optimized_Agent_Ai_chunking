@@ -1853,3 +1853,19 @@ Clarification before any run (7 Dec 2026), RQ6 test: (t) the Haiku RQ4 re-answer
 Clarification before any scoring run (7 Dec 2026), RQ6 test: (u) The Haiku trial (batch msgbatch_017aqNKZbJxgrCbr9Q3rvoaT) showed 12 of 14 RQ4 answers stopped at the 256-token cap, mid-sentence. Haiku's cap is raised to 1,024 output tokens; the answer prompt is unchanged and identical for both models; Gemini keeps 256 as in agent test 4 and RQ4. Not found is detected for both models by the same rule (the answer starts with 'not found'); no other wording is counted. Haiku often declines in other words, so its not-found rate under this rule understates its refusals; this is reported, not corrected.
 
 Clarification before any scoring run (7 Dec 2026), RQ6 test: (v) Gemini answers now also store the model's finish reason, so answers stopped at the 256-token cap can be counted exactly; this changes no answer, prompt or setting. Agent test 4 did not store finish reasons; by token count, none of its 600 Gemini answers reached 256 tokens (longest 252).
+
+## Clarification: RQ1 budget and uncited run records (2026-12-08, reporting only)
+- RQ1 was analysed at 1,250 tokens only. This sharpens "Planned RQ1 at budgets 750 and 2,000: not run" (2026-11-25):
+  P4-EXT-20261119-3 lists all three budgets in its record (budgets [1250, 750, 2000]), but its RQ1 table
+  (data/results/ext/P4-EXT-20261119-3_rq1.csv) is at 1,250 only. The other budgets feed its descriptive
+  versus-reference rows. No RQ1 claim is made at 750 or 2,000.
+- Run records used but not cited by ID so far; nothing is re-run and no result changes:
+  - P4-EXT-20261119-3: re-run of the extension analysis at commit 4f186b6 with no uncommitted changes. Its five
+    output CSVs are byte-identical to those of P4-EXT-20261119-2, which ran with uncommitted changes and is the one
+    reported.
+  - P4-H2-20261124-6: h2_analyse, pooled held-out 1 + held-out 2 gap (data/results/h2/P4-H2-20261124-6_pooled*.csv),
+    the "Pooled (secondary)" result.
+  - P4-H2-20261124-7: h2_analyse, RQ2 on held-out 2 per parser and budget (data/results/h2/P4-H2-20261124-7_rq2.csv).
+  - A-LOCAL-20261207-3: the Haiku RQ4 contexts rebuilt by notes (s) and (t) of the RQ6 test, at commit 68f8639 with
+    no uncommitted changes. The first build ran before the commit and has the same ID. It is kept as
+    runs/tests/test_haiku_rq4contexts_uncommitted_A-LOCAL-20261207-3.json, and its output is identical.
