@@ -11,7 +11,7 @@ import pytest
 
 from scripts.aq_run import contained
 from scripts.p1_cuad_download import doc_id_for
-from src.agent import index, providers, rq6, test4_llm
+from src.agent import haiku, index, providers, rq6, test4_llm
 from src.common import manifest
 
 
@@ -344,6 +344,7 @@ def test_analyse_refuses_a_holm_family_short_of_ten(tmp_path, monkeypatch):
 
 def test_run_ids_carry_the_machine(tmp_path, monkeypatch):
     monkeypatch.setattr(test4_llm, "RUNS_DIR", tmp_path / "runs")
+    monkeypatch.setattr(test4_llm, "RUN_ID_ROOTS", ())
     (tmp_path / "runs").mkdir(exist_ok=True)
     assert test4_llm.session_id(tmp_path / "runs", "kaggle-gpu-t4x2").startswith("A-KAGGLE-")
     assert test4_llm.session_id(tmp_path / "runs", "laptop").startswith("A-LOCAL-")
@@ -603,3 +604,143 @@ def test_place_kaggle_checks_hashes_and_never_overwrites(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="place-kaggle refused, nothing copied"):
         rq6.place_kaggle("laptop", source, target)
     assert not (target / "runs").exists() and not (target / "data/rq6").exists()
+
+
+# ---------- weak points #5, #8, #11, #14 and the contexts scratch check ----------
+
+def test_run_ids_never_repeat_an_id_in_outputs_or_copied_records(tmp_path, monkeypatch):
+    """#5: a fresh clone's runs/ is empty, but a same-day id seen in an output name or a copied record is never reused."""
+    data, attached = tmp_path / "data", tmp_path / "kaggle_input"
+    monkeypatch.setattr(test4_llm, "RUNS_DIR", tmp_path / "runs")
+    monkeypatch.setattr(test4_llm, "RUN_ID_ROOTS", (data, attached))
+    day = f"{test4_llm.datetime.now():%Y%m%d}"
+    assert test4_llm.session_id(tmp_path / "runs", "kaggle-gpu-t4x2") == f"A-KAGGLE-{day}-1"
+    (data / "rq6").mkdir(parents=True)
+    (data / "rq6" / f"A-KAGGLE-{day}-3_measures.csv").write_text("", encoding="utf-8")
+    assert test4_llm.session_id(tmp_path / "runs", "kaggle-gpu-t4x2") == f"A-KAGGLE-{day}-4"
+    (attached / "runs").mkdir(parents=True)
+    (attached / "runs" / f"A-KAGGLE-{day}-12.json").write_text("{}", encoding="utf-8")
+    (attached / "runs" / f"A-KAGGLE-{day}1-99.json").write_text("{}", encoding="utf-8")  # another day's prefix
+    assert test4_llm.session_id(tmp_path / "runs", "kaggle-gpu-t4x2") == f"A-KAGGLE-{day}-13"
+    assert test4_llm.session_id(tmp_path / "runs", "laptop") == f"A-LOCAL-{day}-1"  # numbered per machine
+
+
+@pytest.mark.parametrize("step", ["measures", "analyse"])
+def test_measures_and_analyse_never_overwrite_an_output(tmp_path, monkeypatch, step):
+    """#8: an existing output under the run id stops the step before anything is written."""
+    unanswerable = [{**mmlb_question(number), "gold": "Not answerable", "answerable": "False",
+                     "page_hit_eligible": "False", "word_for_word_eligible": "False"} for number in (4, 5)]
+    questions = ([mmlb_question(number) for number in range(4)] + unanswerable
+                 + [mixed_question(number, "False", "[1]") for number in range(4)])
+    root, records, rows = rq6_inputs(tmp_path, monkeypatch, questions)
+    monkeypatch.setattr(rq6, "session_id", lambda records_dir, machine: "A-TEST-20261209-1")
+    name = "measures_summary.json" if step == "measures" else "analysis.json"
+    existing = root / f"A-TEST-20261209-1_{name}"
+    existing.write_text("old", encoding="utf-8")
+    with pytest.raises(SystemExit, match=f"{step} refused, outputs already exist"):
+        getattr(rq6, step)(records, "laptop")
+    assert existing.read_text(encoding="utf-8") == "old"
+    assert sorted(path.name for path in root.glob("A-TEST-*")) == [existing.name] and not records.exists()
+
+
+def test_haiku_summary_never_overwrites_its_output(tmp_path, monkeypatch):
+    root, records = tmp_path / "haiku", tmp_path / "records"
+    root.mkdir()
+    monkeypatch.setattr(haiku, "root_of", lambda limit: (root, records))
+    monkeypatch.setattr(haiku, "session_id", lambda records_dir, machine: "A-TEST-20261209-1")
+    existing = root / "A-TEST-20261209-1_haiku_summary.json"
+    existing.write_text("old", encoding="utf-8")
+    with pytest.raises(SystemExit, match="haiku summary refused, outputs already exist"):
+        haiku.summary("laptop")
+    assert existing.read_text(encoding="utf-8") == "old" and not records.exists()
+
+
+def test_every_timed_step_says_whether_it_read_a_cache(tmp_path, fake_embedding):
+    """#11: build, then open again: each step carries cached, true only where a saved result was read."""
+    from src.agent.ask import load_embedder
+    from src.common.cost_logger import CostLogger
+    pdf = text_pdf(tmp_path / "doc.pdf", [f"Clause {number} of the agreement on terms and payment" for number in range(3)])
+    built, opened = CostLogger(), CostLogger()
+    load_embedder(fake_embedding, built)
+    rq6.open_setup(pdf, "baseline", tmp_path / "cache", built, "A-TEST-20261209-1", fake_embedding, build=True)
+    session = rq6.open_setup(pdf, "baseline", tmp_path / "cache", opened, "A-TEST-20261209-1", fake_embedding)
+    with opened.stage("retrieve") as stage:  # as contexts times it
+        stage["cached"] = False
+        rq6.context_fields("Which clause?", session, fake_embedding)
+    flags = lambda logger: {stage["stage"]: stage.get("cached") for stage in logger.stages}
+    assert flags(built) == {"load_embedder": False, "load_index": False, "parse": False, "chunk": False, "embed": False,
+                            "load_vectors": True}
+    assert flags(opened) == {"load_index": True, "load_vectors": True, "retrieve": False}
+
+
+def test_docling_refuses_unless_the_weights_match_the_kaggle_index_records(tmp_path, monkeypatch):
+    """#14: compared once before Docling parses; no recorded weights, or other weights, stop it."""
+    from src.common.cost_logger import CostLogger
+    weights = {"huggingface:docling-project/docling-layout-heron@abc": {"model.safetensors": "1" * 64}}
+    stored = {"value": None}
+    monkeypatch.setattr(rq6, "kaggle_index_records",
+                        lambda: [{"stack": {"model_weights": stored["value"]}} for run_id in rq6.KAGGLE_INDEX_RECORDS])
+    monkeypatch.setattr(rq6, "model_weights", lambda: weights)
+    checks = [None, {"other": {}}, weights]
+    outcomes = []
+    for recorded in checks:
+        stored["value"] = recorded
+        rq6.refuse_changed_weights.cache_clear()
+        try:
+            rq6.refuse_changed_weights()
+            outcomes.append("ran")
+        except SystemExit as stop:
+            outcomes.append(str(stop))
+    assert "carry no model weights" in outcomes[0] and "differ from the Kaggle index records" in outcomes[1]
+    assert outcomes[2] == "ran"
+    def no_parse(*args):
+        raise AssertionError("Docling never runs before the weights are checked")
+    monkeypatch.setattr(rq6, "parse", no_parse)
+    stored["value"] = None
+    rq6.refuse_changed_weights.cache_clear()
+    with pytest.raises(SystemExit, match="Docling refused"):
+        rq6.extraction(tmp_path / "doc.pdf", "0" * 64, "docling", "scan", tmp_path / "cache", CostLogger())
+    rq6.refuse_changed_weights.cache_clear()
+
+
+def test_compare_contexts_names_identical_order_only_and_chunk_set():
+    line = {"parser": "pdfplumber", "context": "a\n\nb", "tokens_read": 4, "chunk_ids": ["c1", "c2"],
+            "read_spans": [{"start": 0, "end": 1, "pages": [1]}]}
+    assert rq6.compare_contexts(line, dict(line)) == "identical"
+    assert rq6.compare_contexts(line, line | {"chunk_ids": ["c2", "c1"], "context": "b\n\na"}) == "order_only"
+    assert rq6.compare_contexts(line, line | {"chunk_ids": ["c1", "c3"]}) == "chunk_set"
+
+
+def test_verify_dir_recomputes_into_scratch_and_never_writes_under_data_rq6(tmp_path, monkeypatch, fake_embedding):
+    text, pages, chunks = three_pages()
+    session = {"parser": "pdfplumber", "chunks": chunks, "vectors": fake_embedding([chunk["index_text"] for chunk in chunks]),
+               "document": {"text": text, "pages": pages},
+               "chunk_doc": {"chunks": [{"chunk_id": f"c{number}"} for number in range(3)]}}
+    questions = [mmlb_question(number) | {"question": word} for number, word in enumerate(("alpha", "beta", "gamma"))]
+    output, path = tmp_path / "rq6", tmp_path / "questions.csv"
+    pd.DataFrame(questions).to_csv(path, index=False)
+    rows = rq6.read_questions(path)
+    locked = [{"qid": row["qid"], **rq6.context_fields(row["question"], session, fake_embedding)} for row in rows]
+    locked[1] |= {"chunk_ids": locked[1]["chunk_ids"][::-1]}  # same chunks, other order
+    locked[2] |= {"chunk_ids": ["c9"]}  # other chunks
+    write_jsonl(output / "tool" / rq6.CONTEXTS, locked + [{"qid": "failed", "failure": "x"}])
+    before = {item: item.read_bytes() for item in output.rglob("*") if item.is_file()}
+    monkeypatch.setattr(rq6, "OUTPUT", output)
+    monkeypatch.setattr(rq6, "questions_file", lambda limit=None: path)
+    for check in ("refuse_sealed", "refuse_changed", "refuse_changed_index"):
+        monkeypatch.setattr(rq6, check, lambda arguments: None)
+    monkeypatch.setattr(rq6, "open_setup", lambda *args, **kwargs: session)
+    monkeypatch.setattr("src.agent.ask.load_embedder", lambda embed, logger: None)
+    with pytest.raises(SystemExit, match="inside"):
+        rq6.verify_contexts(["tool"], output / "scratch", "laptop", embed=fake_embedding)
+    scratch = tmp_path / "scratch"
+    rq6.verify_contexts(["tool"], scratch, "laptop", embed=fake_embedding)
+    summary = json.loads((scratch / "verify_summary.json").read_text())["tool"]
+    assert {key: summary[key] for key in ("compared", "identical", "order_only", "chunk_set")} == {
+        "compared": 3, "identical": 1, "order_only": 1, "chunk_set": 1}
+    assert summary["differing_qids"] == sorted([rows[1]["qid"], rows[2]["qid"]])
+    assert len(rq6.read_lines(scratch / "tool" / rq6.CONTEXTS)) == 3
+    assert {item: item.read_bytes() for item in output.rglob("*") if item.is_file()} == before
+    assert next((manifest.RUNS_DIR / "tests").glob("test_rq6_verify_A-TEST-*.json"))
+    with pytest.raises(SystemExit, match="verify refused, outputs already exist"):
+        rq6.verify_contexts(["tool"], scratch, "laptop", embed=fake_embedding)

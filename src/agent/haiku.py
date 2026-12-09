@@ -27,7 +27,7 @@ import pandas as pd
 from scripts.aq_run import ANSWER_PROMPT, contained, token_f1
 from src.agent import providers, rq6
 from src.agent.test4_llm import (CONTEXTS, OUTPUT as AT4_OUTPUT, RUN1_SETTING, document_mean, drop_partial_line, now,
-                                 qid, read_lines, run_dir, session_id)
+                                 qid, read_lines, refuse_existing, run_dir, session_id)
 from src.common import manifest
 from src.common.manifest import PROJECT_ROOT, file_sha256, project_path
 from src.common.paths import DATA
@@ -530,12 +530,13 @@ def summary(machine, limit=None):
     """haiku_summary.json named by the run id (never overwritten), with its own run record (amendment (w))."""
     root, records_dir = root_of(limit)
     run_id = session_id(records_dir, machine)
+    output = Path(root) / f"{run_id}_haiku_summary.json"
+    refuse_existing([output], "haiku summary")
     result = {"model": MODEL, "params": PARAMS, "note": "robustness check (amendment (p)): outside the Holm family",
               "stopped_at_max_tokens": stopped_at_cap(root), "failures": failures_per_file(root),
               "rq6": rq6_summary(root, limit), "at4": at4_summary(root)}
     if RQ4_CONTEXTS.exists():
         result["rq4"] = rq4_summary(root)
-    output = Path(root) / f"{run_id}_haiku_summary.json"
     output.write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
     inputs = sorted(Path(root).rglob(ANSWER_FILE)) + [RQ4_CONTEXTS] * RQ4_CONTEXTS.exists()
     path = record(run_id, {"agent_mode": "haiku_summary", "root": project_path(root)}, inputs, [output], {}, machine,

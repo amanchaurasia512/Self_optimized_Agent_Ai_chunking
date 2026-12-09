@@ -22,6 +22,7 @@ import ast
 import io
 import json
 import math
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -35,8 +36,8 @@ from src.agent.pipeline import (CHUNKER_NAME, CHUNKER_SETTINGS, HEADING_PREFIX, 
                                 setting_name)
 from src.agent.test4 import PICKS as AT4_PICKS, digital_questions, known_hashes
 from src.agent.test4_llm import (CONTEXTS, MAX_OUTPUT_TOKENS, MODELS, append_line, document_mean, drop_partial_line,
-                                 end_session, now, previous_session, read_lines, read_questions, session_id,
-                                 start_session)
+                                 end_session, now, previous_session, read_lines, read_questions, refuse_existing,
+                                 session_id, start_session)
 from src.agent.unseen_scanned import MIN_QUESTIONS, SEED
 from src.common import manifest
 from src.common.manifest import PROJECT_ROOT, file_sha256, project_path
@@ -94,6 +95,8 @@ assert len(COMPARISONS) == HOLM_FAMILY
 EXPECTED_QUESTIONS = EXPECTED_MMLB[1] + 3 * MIXED_DOCUMENTS  # 668: analyse runs on all of them or not at all (y)
 MINUTE_WAITS = 30  # clarification (y): per-minute Gemini limits waited out in a row (60 s each) before stopping
 KAGGLE_DOWNLOAD = DATA / "kaggle_download" / "A-RQ6-KN01"
+KAGGLE_INDEX_RECORDS = tuple(f"A-LOCAL-20261208-{number}" for number in range(1, 6))  # the Kaggle index run, note (bb)
+CONTEXT_FIELDS = ("parser", "context", "tokens_read", "chunk_ids", "read_spans")
 KAGGLE_ZIP = "a-rq6-kn01_outputs.zip"
 PLACED = ("runs", "data/rq6", "data/haiku", "data/external/kaggle_out")
 
@@ -394,6 +397,8 @@ def extraction(pdf, pdf_sha, parser, reason, cache_root, logger):
         stage.update(parser=parser, cached=path.exists())
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))
+        if parser == "docling":
+            refuse_changed_weights()
         document = parse(pdf, parser, pdf.stem, reason)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
@@ -431,8 +436,9 @@ def open_setup(pdf, name, cache_root, logger, run_id, embed, build=False):
     else:
         parser, reason = "pdfplumber", "baseline: pdfplumber only, no scan check"
     folder = Path(cache_root) / pdf_sha / f"{parser}_{setting_of(name)}"
-    with logger.stage("load_index"):
+    with logger.stage("load_index") as stage:
         found = index.cached_index(folder, parser, chunker_info(name))
+        stage["cached"] = bool(found)
     if found:
         document, chunk_doc, info = found
     elif not build:
@@ -441,11 +447,12 @@ def open_setup(pdf, name, cache_root, logger, run_id, embed, build=False):
         document = extraction(pdf, pdf_sha, parser, reason, cache_root, logger)
         with logger.stage("chunk") as stage:
             chunk_doc = chunk(document, name, run_id, {"sha256": pdf_sha, "file": pdf.name})
-            stage["chunks"] = len(chunk_doc["chunks"])
+            stage.update(chunks=len(chunk_doc["chunks"]), cached=False)
         with logger.stage("embed") as stage:
             index.save_index(folder, document, chunk_doc, index.index_info(document["parser"], chunker_info(name)), embed)
-            stage["chunks"] = len(chunk_doc["chunks"])
-    with logger.stage("load_vectors"):
+            stage.update(chunks=len(chunk_doc["chunks"]), cached=False)
+    with logger.stage("load_vectors") as stage:
+        stage["cached"] = True  # read from the saved index
         chunks = index.load_chunks(folder / "chunks.json")
         vectors = index.chunk_vectors(folder, chunks)
     return {"pdf_sha": pdf_sha, "parser": parser, "reason": reason, "pages": page_count, "empty_pages": empty_pages,
@@ -547,6 +554,34 @@ def index_documents(names, records_dir, machine, limit=None, embed=None):
             raise SystemExit(f"index {name}: {len(failures)} documents failed (listed in the run record); stopped")
 
 
+def context_fields(question, session, embed):
+    """The saved fields of one context: retrieval from the open index as contexts writes them."""
+    from src.agent import index
+    context, used, read, spans = index.retrieve(question, embed([question])[0], session["chunks"], session["vectors"],
+                                                session["document"]["text"], BUDGET, session["document"]["pages"])
+    return {"parser": session["parser"], "context": context, "tokens_read": int(used),
+            "chunk_ids": [session["chunk_doc"]["chunks"][position]["chunk_id"] for position in read], "read_spans": spans}
+
+
+def kaggle_index_records(records=KAGGLE_INDEX_RECORDS):
+    return [json.loads((manifest.RUNS_DIR / f"{run_id}.json").read_text(encoding="utf-8")) for run_id in records]
+
+
+@cache
+def refuse_changed_weights():
+    """Before Docling runs: the model weights on this machine must equal those in the Kaggle index records; refuses
+    when they differ or when those records carry none (once per process)."""
+    recorded = [record["stack"].get("model_weights") for record in kaggle_index_records()]
+    if not all(recorded):
+        raise SystemExit(f"Docling refused: the Kaggle index records {', '.join(KAGGLE_INDEX_RECORDS)} carry no model "
+                         "weights to compare with")
+    current = model_weights()
+    differing = sorted({name for weights in recorded for name in weights.keys() | current.keys()
+                        if weights.get(name) != current.get(name)})
+    if differing:
+        raise SystemExit(f"Docling refused: model weights differ from the Kaggle index records: {', '.join(differing)}")
+
+
 def model_weights():
     """The model weights Docling can use on this machine (amendment (w)): each Hugging Face snapshot of a docling-project
     repo, named by its revision, the Docling and EasyOCR model folders and RapidOCR's packaged models, every file with
@@ -610,13 +645,9 @@ def contexts(names, records_dir, machine, limit=None, embed=None, rerun_failures
                     if current[0] != row["pdf"]:  # one open index at a time; questions come grouped by PDF
                         current = (row["pdf"], open_setup(row["pdf"], name, root / "cache", logger, run_id, embed))
                     session = current[1]
-                    with logger.stage("retrieve"):
-                        context, used, read, spans = index.retrieve(
-                            row["question"], embed([row["question"]])[0], session["chunks"], session["vectors"],
-                            session["document"]["text"], BUDGET, session["document"]["pages"])
-                    line = {**base, "parser": session["parser"], "context": context, "tokens_read": int(used),
-                            "chunk_ids": [session["chunk_doc"]["chunks"][position]["chunk_id"] for position in read],
-                            "read_spans": spans}
+                    with logger.stage("retrieve") as stage:
+                        stage["cached"] = False
+                        line = {**base, **context_fields(row["question"], session, embed)}
                     done.append(row["qid"])
                 except Exception as error:  # recorded and reported, never re-run silently
                     line = {**base, "failure": f"{type(error).__name__}: {error}"}
@@ -673,6 +704,73 @@ def placement(source, target):
     problems |= {name: "already in place with other content; never overwritten" for name in present
                  if file_sha256(target / name) != digests[name]}
     return {name: path for name, path in files.items() if name not in present}, sorted(present), problems
+
+
+def refuse_changed_index(names):
+    """Every saved index file of these setups must still have the SHA-256 its Kaggle index record lists."""
+    changed = sorted(path for record in kaggle_index_records() if record["stack"]["setup"] in names
+                     for path, digest in record["output_sha256"].items()
+                     if not (PROJECT_ROOT / path).is_file() or file_sha256(PROJECT_ROOT / path) != digest)
+    if changed:
+        raise SystemExit(f"verify refused: {len(changed)} saved index files differ from the Kaggle index records, "
+                         f"first {changed[0]}")
+
+
+def compare_contexts(locked, recomputed):
+    """identical, order_only (same chunks read, other order) or chunk_set (other chunks read)."""
+    if all(locked.get(field) == recomputed.get(field) for field in CONTEXT_FIELDS):
+        return "identical"
+    return "order_only" if set(locked["chunk_ids"]) == set(recomputed["chunk_ids"]) else "chunk_set"
+
+
+def verify_contexts(names, scratch, machine, embed=None):
+    """Scratch check: each setup's contexts recomputed from its saved indexes (checked against the Kaggle index records,
+    never rebuilt) into <scratch>/<setup>/contexts.jsonl, compared line by line with the locked data/rq6/<setup>/
+    contexts.jsonl (lines in force with a context). Writes nothing under data/rq6; record in runs/tests."""
+    from src.agent import index
+    from src.agent.ask import load_embedder
+    from src.common.cost_logger import CostLogger
+    embed = embed or index.embed
+    scratch = Path(scratch).resolve()
+    if scratch.is_relative_to(OUTPUT.resolve()):
+        raise SystemExit(f"verify refused: {scratch} is inside {project_path(OUTPUT)}; give a scratch folder outside it")
+    questions_path = questions_file()
+    questions = {row["qid"]: row for row in read_questions(questions_path)}
+    pdfs = list(dict.fromkeys(row["pdf"] for row in questions.values()))
+    refuse_sealed(pdfs)
+    refuse_changed(pdfs)
+    refuse_changed_index(names)
+    outputs = [scratch / name / CONTEXTS for name in names] + [scratch / "verify_summary.json"]
+    refuse_existing(outputs, "verify")
+    logger, records_dir = CostLogger(), manifest.RUNS_DIR / "tests"
+    run_id = session_id(records_dir, machine)
+    load_embedder(embed, logger)
+    summary = {}
+    for name, output in zip(names, outputs):
+        locked = {line["qid"]: line for line in current_lines(read_lines(OUTPUT / name / CONTEXTS)) if "context" in line}
+        rows = sorted((questions[qid] for qid in locked), key=lambda row: row["pdf"])
+        output.parent.mkdir(parents=True, exist_ok=True)
+        verdicts, current = {}, (None, None)
+        with output.open("x", encoding="utf-8") as handle:
+            for row in rows:
+                if current[0] != row["pdf"]:
+                    current = (row["pdf"], open_setup(row["pdf"], name, OUTPUT / "cache", logger, run_id, embed))
+                line = {"qid": row["qid"], **context_fields(row["question"], current[1], embed)}
+                verdicts[row["qid"]] = compare_contexts(locked[row["qid"]], line)
+                append_line(handle, line | {"verdict": verdicts[row["qid"]]})
+        counts = pd.Series(verdicts, dtype=str).value_counts()
+        summary[name] = {"compared": len(verdicts), **{verdict: int(counts.get(verdict, 0))
+                                                       for verdict in ("identical", "order_only", "chunk_set")},
+                         "differing_qids": sorted(qid for qid, verdict in verdicts.items() if verdict != "identical")}
+        print(f"verify {name}: " + ", ".join(f"{key} {value}" for key, value in summary[name].items()
+                                             if key != "differing_qids"))
+    outputs[-1].write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    inputs = [questions_path, *(OUTPUT / name / CONTEXTS for name in names)]
+    stack = {"agent_mode": "rq6_verify_contexts", "setups": list(names), "scratch": str(scratch),
+             "index_records": list(KAGGLE_INDEX_RECORDS)}
+    record = write_record(manifest.build_manifest(run_id, SPEC, stack, inputs, outputs, logger.summary(), machine),
+                          records_dir, "test_rq6_verify_")
+    print(f"-> {outputs[-1]}\nrun record: {project_path(record)}")
 
 
 def place_kaggle(machine, source=KAGGLE_DOWNLOAD, target=PROJECT_ROOT):
@@ -810,6 +908,7 @@ def measures(records_dir, machine, limit=None):
     refuse_incomplete(incomplete(root, questions), "measures")
     run_id = session_id(records_dir, machine)
     outputs = [root / f"{run_id}_{name}" for name in ("measures.csv", "steps.csv", "measures_summary.json")]
+    refuse_existing(outputs, "measures")
     frame = measure_rows(root, questions)
     frame.to_csv(outputs[0], index=False)
     steps = step_summary(stage_rows(records_dir, root))
@@ -1017,6 +1116,7 @@ def analyse(records_dir, machine, limit=None):
                          f"paired questions: {', '.join(lacking)}; nothing written")
     run_id = session_id(records_dir, machine)
     outputs = [root / f"{run_id}_{name}" for name in ("analysis_rows.csv", "analysis_comparisons.csv", "analysis.json")]
+    refuse_existing(outputs, "analyse")
     frame.to_csv(outputs[0], index=False)
     comparisons = pd.DataFrame(results)
     comparisons.to_csv(outputs[1], index=False)
@@ -1052,6 +1152,9 @@ def main():
     arg_parser.add_argument("--machine", default="laptop")
     arg_parser.add_argument("--rerun-failures", action="store_true",
                             help="contexts: only qids whose saved line is a recorded failure (clarification (y))")
+    arg_parser.add_argument("--verify-dir", help="contexts: recompute from the saved indexes into this scratch folder "
+                                                 "(outside data/rq6) and compare with the locked contexts; writes "
+                                                 "nothing under data/rq6")
     args = arg_parser.parse_args()
     names = args.setup or list(SETUPS)
     if args.step == "freeze":
@@ -1064,6 +1167,10 @@ def main():
         place_kaggle(args.machine)
     elif args.step == "index":
         index_documents(names, args.records_dir, args.machine, args.limit)
+    elif args.step == "contexts" and args.verify_dir:
+        if args.limit or args.rerun_failures:
+            arg_parser.error("--verify-dir takes neither --limit nor --rerun-failures")
+        verify_contexts(names, args.verify_dir, args.machine)
     elif args.step == "contexts":
         contexts(names, args.records_dir, args.machine, args.limit, rerun_failures=args.rerun_failures)
     elif args.step == "measures":

@@ -1972,3 +1972,22 @@ Kaggle outputs zip is also locked in v1.5. The RQ6 results had been looked at be
 2. No RQ6 document hash matches any document of the tuning, held-out 1, held-out 2 or agent test 4 sets.
 3. Note (l): gold pages were located with case-and-whitespace normalisation (rq6.py:286-291), while gold_contained also removes punctuation and articles (scripts/aq_run.py:194-216), applied identically to every setup and parser. 35 of the 150 mixed questions (22 contracts) could not be located: 34 because of punctuation or spacing differences, 1 because the gold contains a typo ('thewritten', qid 78c255be633e). Note (l) is reported as specified for the 70 replaced-page and 45 image-free-page questions, and the 35 are reported as a third group, 'location not determined'. No question is re-located.
 4. Locked in docs/paper_checksums_v1.5.txt (92 files): the RQ6 inputs, outputs and records named in (bb), the Kaggle outputs zip (git-ignored; hash only), and the 27 P4-H2-20261124-1/-2/-3 output files (committed in c97984f, previously locked only through their primary_setups files).
+
+(dd) Note (9 Dec 2026), RQ6 test: code changes after the lock, and a verification, defined before it is run.
+0. (bb)'s '65 files' was the count when written; the final count of v1.5 is 92, see (cc).
+1. Code changes, for future runs only: run-ID numbering also counts IDs found in output and record names; measures,
+analyse and haiku summary refuse to overwrite an existing output; every timed step records whether it read a cache (RQ6
+step timings are not reported); Docling refuses to run unless the model weights match a recorded reference. git diff
+4fba9c8..HEAD shows no change to what is computed: extraction, chunking and retrieval are unchanged except the
+empty-index case (see (y)); the prompt, model names, model settings, pacing and answer parsing including the 'not found'
+rule are byte-identical. Answers made on Kaggle (commit 4fba9c8) and on the laptop therefore used the same prompt and
+settings.
+2. The Docling model weights used on Kaggle were not recorded (the index records at 4fba9c8 predate weight recording).
+The parsed texts every setup actually read are the cached extraction files under data/rq6/cache; they are locked in
+checksums v1.6.
+3. Verification: the contexts of all 5 setups are recomputed on the laptop from the saved Kaggle indexes (index hashes
+checked) into data/rq6_verify/ and compared line by line with the locked contexts: identical / same chunks in another
+order / different chunks. Since the retrieval code is unchanged, any difference is attributed to GPU (Kaggle) versus CPU
+(laptop) arithmetic in the question embeddings. Rule fixed before running: the locked contexts and results stay as
+reported; the counts per setup are reported; if any line has different chunks, the retrieval measures are also computed
+on the recomputed contexts and reported next to the locked ones as a descriptive check; no LLM answer is re-run.

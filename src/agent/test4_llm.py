@@ -16,6 +16,7 @@ Prints ids and counts only."""
 import argparse
 import hashlib
 import json
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -40,6 +41,7 @@ QUESTIONS, CACHE = OUTPUT / "questions.csv", OUTPUT / "cache"
 CONTEXTS = "contexts.jsonl"
 RUN1_SETTING = "method1_tree_T384_noprefix"  # the AT4-KN01 index (src/agent/ask.SETTING until 2026-11-24)
 MAX_OUTPUT_TOKENS, TRIES, ERROR_WAIT = 256, 3, 30
+RUN_ID_ROOTS = (DATA, Path("/kaggle/input"))  # outputs and copied run records, besides the records folder (#5)
 MINUTE_WAIT = 60  # seconds before asking again after a per-minute limit (when the caller allows waits)
 MODELS = {
     "gemini": {"model": "gemini-3.5-flash-lite", "entry": "gemini-a", "file": "answers_gemini-3.5-flash-lite.jsonl",
@@ -90,8 +92,23 @@ def session_id(records_dir, machine="laptop"):
     if Path(records_dir).resolve() != RUNS_DIR.resolve():
         source = "TEST" if source == "LOCAL" else "KAGGLETEST"
     prefix = f"A-{source}-{datetime.now():%Y%m%d}"
-    numbers = [int(path.stem.rsplit("-", 1)[1]) for path in Path(records_dir).glob(f"*{prefix}-*.json")]
-    return f"{prefix}-{max(numbers, default=0) + 1}"
+    return f"{prefix}-{max(used_numbers(prefix, records_dir, RUNS_DIR, *RUN_ID_ROOTS), default=0) + 1}"
+
+
+def used_numbers(prefix, *roots):
+    """Every n already used as {prefix}-n in a file or folder name under these folders: run records (also those copied
+    back from Kaggle, or attached as a Kaggle input) and outputs named by their run id, so a same-day re-run on a
+    fresh clone never repeats an id that exists anywhere it can see."""
+    pattern = re.compile(rf"{re.escape(prefix)}-(\d+)(?!\d)")
+    return {int(match.group(1)) for root in dict.fromkeys(map(Path, roots)) if root.is_dir()
+            for path in root.rglob(f"*{prefix}-*") if (match := pattern.search(path.name))}
+
+
+def refuse_existing(paths, step):
+    """Stops before writing when any output already exists: outputs are never overwritten."""
+    found = [project_path(path) for path in paths if Path(path).exists()]
+    if found:
+        raise SystemExit(f"{step} refused, outputs already exist (nothing written): {', '.join(found)}")
 
 
 def previous_session(records_dir, mode, output):

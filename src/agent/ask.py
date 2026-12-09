@@ -36,7 +36,8 @@ class ProgressLogger(CostLogger):
 
 def load_embedder(embed, logger):
     """Loads bge-m3 in its own step, so later steps time only their own work (a fake embed loads nothing)."""
-    with logger.stage("load_embedder"):
+    with logger.stage("load_embedder") as stage:
+        stage["cached"] = False  # loading the model is real work in every session
         if embed is index.embed:
             index.encoder()
 
