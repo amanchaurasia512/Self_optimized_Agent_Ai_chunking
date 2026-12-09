@@ -1954,3 +1954,21 @@ do not use this notebook. The diff is kept in data/kaggle_download/notebook_unco
 re-run (A-LOCAL-20261209-1 to -3) gave byte-identical CSV outputs but was itself marked uncommitted because this note
 was not yet committed; it is kept as a test re-run. The offline steps (measures, analyse, haiku summary) are re-run on a
 clean commit and compared with records -24, -25 and -26. The RQ6 results had been looked at before this note.
+
+(bb) Note (9 Dec 2026), RQ6 test, run records and roles. Kaggle (A-RQ6-KN01, commit 4fba9c8, machine kaggle-gpu-t4x2):
+A-LOCAL-20261208-1 to -5 index (tool, baseline, top_method1_tree, top_recursive, top_fixed_token); -6 to -10 contexts
+(same order); -11 measures and -14 analyse (not used, (y)); -12 and -13 Gemini answers for tool and baseline (stopped by
+rate limit); -15 Haiku submit, -16 Haiku results. Laptop (commit e40da89, uncommitted_changes true, see (aa)): -17
+places the Kaggle outputs; -18 re-runs the baseline contexts (y); -19 and -20 continue the tool Gemini answers
+(continues -12, then -19); -21 continues the baseline answers (continues -13); -22 Haiku re-submit and -23 its results
+(107 baseline questions); -24 measures, -25 analyse, -26 Haiku summary. Test re-run (commit e325a37, uncommitted):
+A-LOCAL-20261209-1 to -3, kept, not reported. Clean re-run (commit eef352a, uncommitted_changes false): -4 measures, -5
+analyse, -6 Haiku summary, the reported outputs; -7 to -9 repeat them. The outputs of -4 to -9 are byte-identical to
+those of -24 to -26. All inputs, outputs and these records are locked in docs/paper_checksums_v1.5.txt (65 files). The
+Kaggle outputs zip is also locked in v1.5. The RQ6 results had been looked at before this note.
+
+(cc) Note (9 Dec 2026), RQ6 test, disclosures found while locking (results already looked at):
+1. Duplicate document: SAO-StudentSupport_Guidebook-Content.pdf (3 questions) and StudentSupport_Guidebook.pdf (1 question, unanswerable) in the MMLongBench set have the same SHA-256 (7515cd26…); the 4 questions are distinct. The spec does not define the bootstrap unit as file or hash; the analysis grouped by file (src/agent/rq6.py:900), so they are 2 units. The reported results are kept as run; a post hoc check with the two merged into one unit is defined in a later note.
+2. No RQ6 document hash matches any document of the tuning, held-out 1, held-out 2 or agent test 4 sets.
+3. Note (l): gold pages were located with case-and-whitespace normalisation (rq6.py:286-291), while gold_contained also removes punctuation and articles (scripts/aq_run.py:194-216), applied identically to every setup and parser. 35 of the 150 mixed questions (22 contracts) could not be located: 34 because of punctuation or spacing differences, 1 because the gold contains a typo ('thewritten', qid 78c255be633e). Note (l) is reported as specified for the 70 replaced-page and 45 image-free-page questions, and the 35 are reported as a third group, 'location not determined'. No question is re-located.
+4. Locked in docs/paper_checksums_v1.5.txt (92 files): the RQ6 inputs, outputs and records named in (bb), the Kaggle outputs zip (git-ignored; hash only), and the 27 P4-H2-20261124-1/-2/-3 output files (committed in c97984f, previously locked only through their primary_setups files).
