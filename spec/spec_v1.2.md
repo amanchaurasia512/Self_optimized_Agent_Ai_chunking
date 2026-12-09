@@ -1945,3 +1945,12 @@ comparison, per setup and per LLM. An answer beginning 'not found', including an
 an answer, not a failure, and is scored under the existing rules. Addition to (x): the Kaggle run started at
 2026-12-08T08:31:08+00:00 (source: runs/A-LOCAL-20261208-1.json, field stack.started_at, the first stage, index of
 setup tool). The RQ6 results were not looked at before this note.
+
+(aa) Note (9 Dec 2026), RQ6 test: laptop records A-LOCAL-20261208-17 to -26 are marked uncommitted_changes: true. They
+ran at commit e40da89 (HEAD at the time); git diff --stat showed one changed tracked file,
+notebooks/kaggle/a-rq6-kn01.ipynb, whose safety-net edits had been left out of commit 23bf9e4 by mistake (committed
+afterwards as b017805, whose message names e40da89 in error). No file under src/ or spec/ was changed. The laptop runs
+do not use this notebook. The diff is kept in data/kaggle_download/notebook_uncommitted_20261209.diff. A first offline
+re-run (A-LOCAL-20261209-1 to -3) gave byte-identical CSV outputs but was itself marked uncommitted because this note
+was not yet committed; it is kept as a test re-run. The offline steps (measures, analyse, haiku summary) are re-run on a
+clean commit and compared with records -24, -25 and -26. The RQ6 results had been looked at before this note.
