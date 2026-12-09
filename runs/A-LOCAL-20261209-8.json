@@ -1,0 +1,75 @@
+{
+  "run_id": "A-LOCAL-20261209-8",
+  "created_at": "2026-12-09T05:23:20+00:00",
+  "code": {
+    "commit": "eef352a677cd1e674e8b3cab4c32f692887dad7d",
+    "uncommitted_changes": false
+  },
+  "spec_version": "spec_v1.2-rq6",
+  "config": null,
+  "stack": {
+    "agent_mode": "rq6_analyse",
+    "root": "data/rq6"
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/rq6/questions.csv",
+      "sha256": "2480f1b11bf12299fabad11f94e24ad85ffed000a81bd82e0e2fc9ca936acf75"
+    },
+    {
+      "path": "data/rq6/tool/contexts.jsonl",
+      "sha256": "ea4d684cc7d668342f64b5e793b87919dc0d9b89d275ab33edc7256d1a8438c7"
+    },
+    {
+      "path": "data/rq6/baseline/contexts.jsonl",
+      "sha256": "ccf5c0ee6fbcb868bfc8a75ca12e83929473a282d4f49297e86ee49b1750e041"
+    },
+    {
+      "path": "data/rq6/top_method1_tree/contexts.jsonl",
+      "sha256": "0b12ef48b675442eb23d6ed58ac391fdbd28a37ce51a95ef41a6d6dcfe6bdc0b"
+    },
+    {
+      "path": "data/rq6/top_recursive/contexts.jsonl",
+      "sha256": "7af79735c957dc70d65562d63b8153f67b507c31a2bb54b2a4a5bb46c26809e2"
+    },
+    {
+      "path": "data/rq6/top_fixed_token/contexts.jsonl",
+      "sha256": "97e7a0d96efb9b4a18c28e80b6a98de05437819b2289f4b12f35d88af6fe1f9d"
+    },
+    {
+      "path": "data/rq6/tool/answers_gemini-3.5-flash-lite.jsonl",
+      "sha256": "544133fc83917d301efd4d1c209d5efa9a72a75907b9b5a14a87f3c793ffa19b"
+    },
+    {
+      "path": "data/rq6/baseline/answers_gemini-3.5-flash-lite.jsonl",
+      "sha256": "957afe95fe0afdaa29799a3a746d9af4bcf4ef2314edc0fa585068dc023507b3"
+    }
+  ],
+  "outputs": [
+    "data/rq6/A-LOCAL-20261209-8_analysis_rows.csv",
+    "data/rq6/A-LOCAL-20261209-8_analysis_comparisons.csv",
+    "data/rq6/A-LOCAL-20261209-8_analysis.json"
+  ],
+  "output_sha256": {
+    "data/rq6/A-LOCAL-20261209-8_analysis_rows.csv": "726d6c1864ffae386af3bf7124e1e36e9c6f77ed495f1b52213a4ae7a46756f2",
+    "data/rq6/A-LOCAL-20261209-8_analysis_comparisons.csv": "44039c46e496289d440f31700eb849773c105379f6f6c5759928884613a58a55",
+    "data/rq6/A-LOCAL-20261209-8_analysis.json": "e9c70abd32bb4bca3ea7e2b30110c0710ca03cb275f5589be7ce3fbb215a31cc"
+  },
+  "costs": {}
+}
