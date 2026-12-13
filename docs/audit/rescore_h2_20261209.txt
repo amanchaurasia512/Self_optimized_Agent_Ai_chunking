@@ -1,0 +1,4 @@
+# H2 re-score vs locked file, counts and hashes only; code at commit 3b5e758
+P3-H2-20261124-1: rows locked 56,745 new 56,745 | duplicate keys 0/0 | only locked 0 only new 0 | identical 56,745 differing 0 | differing per column none | new sha256 e54ae595b9f66311
+P3-H2-20261124-2: rows locked 58,968 new 58,968 | duplicate keys 0/0 | only locked 0 only new 0 | identical 58,968 differing 0 | differing per column none | new sha256 fd11c80bc65f0638
+P3-H2-20261124-3: rows locked 34,515 new 34,515 | duplicate keys 0/0 | only locked 0 only new 0 | identical 34,515 differing 0 | differing per column none | new sha256 cc13b42ee0f8c6e3

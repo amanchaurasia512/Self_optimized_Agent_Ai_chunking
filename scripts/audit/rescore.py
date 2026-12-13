@@ -18,6 +18,13 @@ def p3_argv(stack, pairs, frame, held_out):
     return argv + (["--final", "--docs", *sorted(frame.doc_id.unique())] if held_out else [])
 
 
+def point_p3_at(scratch):
+    """Send p3_score's chunks, outputs and records into the scratch folder; p3_score writes its test record to
+    <scratch>/runs/tests without creating it, so the folder is made here."""
+    p3_score.CHUNKS, p3_score.OUTPUT, p3_score.RUNS_DIR = scratch / "chunks", scratch / "p3", scratch / "runs"
+    (p3_score.RUNS_DIR / "tests").mkdir(parents=True, exist_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("scratch"); parser.add_argument("run")
@@ -34,7 +41,7 @@ def main():
         link = scratch / "chunks" / parser_name / setting
         link.parent.mkdir(parents=True, exist_ok=True)
         link.symlink_to((p3_score.CHUNKS / parser_name / (setting + args.suffix if setting in args.old else setting)).resolve())
-    p3_score.CHUNKS, p3_score.OUTPUT, p3_score.RUNS_DIR = scratch / "chunks", scratch / "p3", scratch / "runs"
+    point_p3_at(scratch)
     sys.argv = p3_argv(stack, pairs, frame, args.held_out)
     p3_score.main()
 
