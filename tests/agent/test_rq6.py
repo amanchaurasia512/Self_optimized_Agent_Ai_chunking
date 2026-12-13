@@ -428,8 +428,9 @@ def test_page_type_results_and_failure_counts(tmp_path, monkeypatch):
     by_qid = {row["qid"]: row for row in rows}
     frame = rq6.measure_rows(root, by_qid).merge(rq6.answer_rows(root, by_qid), on=["qid", "setup"], how="left")
     found = rq6.page_type_results(frame, by_qid)
-    assert set(found) == {"replaced_page", "image_free_page"}  # the not-located question is in neither
+    assert set(found) == {"replaced_page", "image_free_page", rq6.NOT_LOCATED}  # (ff) 7: not located, third group
     assert found["replaced_page"]["questions"] == 2 and found["image_free_page"]["questions"] == 1
+    assert found[rq6.NOT_LOCATED]["questions"] == 1
     assert found["replaced_page"]["document_means"]["tool"]["answer_contained"] == 1.0
     assert found["replaced_page"]["document_means"]["baseline"]["not_found"] == 1.0
     assert found["replaced_page"]["tool_minus_baseline_outside_holm"]["answer_contained"]["difference"] == 1.0

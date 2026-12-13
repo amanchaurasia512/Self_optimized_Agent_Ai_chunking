@@ -45,12 +45,11 @@ def test_identical_setups_give_gap_zero_and_no_go():
     assert (result["gap"], result["low"], result["high"]) == (0.0, 0.0, 0.0) and mc.verdict(result) == "NO-GO"
 
 
-def test_pooled_gap_is_against_the_tuning_winner(monkeypatch):
+def test_pooled_gap_is_against_the_tuning_winner():
     """The winner w scores 0.5 on every question and setup x 1: the oracle picks x, so every gap is 0.5."""
-    monkeypatch.setattr(mc, "TUNING_WINNER", "w")
     sets = [matrix({(f"{name}{number}", f"q{question}"): {"w": 0.5, "x": 1.0} for number in range(3) for question in range(2)})
             for name in ("h1_", "h2_")]
-    result = mc.pooled_result(sets, np.random.default_rng(5))
+    result = mc.pooled_result(sets, np.random.default_rng(5), "w")
     assert result == {"gap": 0.5, "low": 0.5, "high": 0.5, "tied": None}
 
 

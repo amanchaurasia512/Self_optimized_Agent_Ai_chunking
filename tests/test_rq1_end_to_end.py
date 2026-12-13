@@ -78,7 +78,7 @@ def study(tmp_path, monkeypatch):
     monkeypatch.setattr(p4_analyse, "write_manifest", write_manifest)
     monkeypatch.setattr(h2_analyse, "RESULTS", results)
     monkeypatch.setattr(h2_analyse, "RUNS_DIR", runs)
-    monkeypatch.setattr(h2_analyse, "HELD_OUT_1_BEST", R)
+    monkeypatch.setattr(h2_analyse, "TUNING_SCORES", SCORES_RUN)  # the tuning winner is derived from it: L
     monkeypatch.setattr(h2_analyse, "tuning_ids", lambda: set(documents()))
     monkeypatch.setattr(h2_analyse, "primary_settings", lambda: sorted(setup.split("/")[1] for setup in (L, R, F)))
     monkeypatch.setattr(h2_analyse, "new_test_run_id", lambda phase, source: "P4-H2TEST-1")
@@ -140,3 +140,13 @@ def test_h2_pooled_gap_against_the_tuning_winner(study, monkeypatch):
     row = table.iloc[0]
     assert row["documents"] == 42 and row["questions"] == 82
     assert row["gap_oracle_minus_tuning_winner"] == pytest.approx(10 / 21) and row["decision_secondary"] == "GO"
+
+
+def test_h2_side_derives_the_tuning_winner_and_records_the_budget(study, monkeypatch):
+    """Note (ff) 3: no fixed name; the winner is chosen on the tuning scores at the budget (L, see the docstring), and
+    held-out 1's best single comes from its P4 record (L)."""
+    run_p4(monkeypatch)
+    table = run_h2(monkeypatch, "side", "--held-out-1", P4_RUN, "--runs", P4_RUN)
+    stack = json.loads((study / "runs" / "tests" / "test_h2_analyse_P4-H2TEST-1.json").read_text())["stack"]
+    assert (stack["tuning_winner"], stack["budget"]) == (L, 1250)
+    assert table["tuning_winner_recall"].tolist() == table["held_out_1_best_recall"].tolist() == pytest.approx([10 / 21] * 2)

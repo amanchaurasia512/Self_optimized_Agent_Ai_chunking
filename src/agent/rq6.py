@@ -1026,12 +1026,15 @@ def holm_adjust(results):
     return tested
 
 
+NOT_LOCATED = "location_not_determined"
+
+
 def page_type(question):
     """Clarifications (k) and (l): replaced_page (gold located in the original on a replaced page), image_free_page
-    (located only on pages that keep their text layer) or None (not located)."""
+    (located only on pages that keep their text layer) or, not located, the third group of note (ff) 7."""
     if question["on_replaced_page"] == "True":
         return "replaced_page"
-    return "image_free_page" if question["gold_pages"] not in ("", "[]") else None
+    return "image_free_page" if question["gold_pages"] not in ("", "[]") else NOT_LOCATED
 
 
 PAGE_TYPE_MEASURES = ("gold_contained", "f1", "answer_contained", "not_found")
@@ -1066,7 +1069,8 @@ def left_out(root, questions, kind, column, answer_file, setups=ANSWER_SETUPS, a
 
 def page_type_results(frame, questions):
     """Clarification (l), descriptive only, outside the Holm family: the mixed-CUAD measures per page type, as document
-    means of every setup and as tool minus baseline with its bootstrap interval."""
+    means of every setup and as tool minus baseline with its bootstrap interval; note (ff) 7: the questions whose gold
+    was not located are kept as a third group (each group has its own seed-42 bootstrap, so the other two are as locked)."""
     mixed = frame[frame["kind"] == "mixed"]
     mixed = mixed.assign(page_type=mixed["qid"].map(lambda key: page_type(questions[key])))
     return {name: {"questions": int(group["qid"].nunique()),
@@ -1075,7 +1079,7 @@ def page_type_results(frame, questions):
                                       for setup, by_setup in group.groupby("setup")},
                    "tool_minus_baseline_outside_holm": {column: paired_bootstrap(group, column)
                                                         for column in PAGE_TYPE_MEASURES}}
-            for name, group in mixed.dropna(subset=["page_type"]).groupby("page_type")}
+            for name, group in mixed.groupby("page_type")}
 
 
 def failure_counts(root, answer_file=MODELS["gemini"]["file"], answer_setups=ANSWER_SETUPS):

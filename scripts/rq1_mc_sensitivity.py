@@ -4,20 +4,21 @@ exclusion and the pooled secondary), from the locked score files only: the gap (
 single; pooled: minus the tuning winner), its 95% document bootstrap interval, the tied setups and the GO/NO-GO verdict,
 re-computed with (a) a separate generator per scope, (b) 20 seeds per scope, (c) oracle ties broken at random instead
 of alphabetically. First each locked analysis is re-run exactly as it ran (shared generator, alphabetical ties, seed 42)
-and compared with its locked numbers, so the inputs are shown to be the same. A disclosure: the locked results stay
-the reported results. p4_analyse.py, h2_analyse.py and robust_no_indian.py are reused, not changed; no chunk or
+and compared with its locked numbers; any difference above 1e-9 stops the run with a non-zero exit before anything is
+written (spec note (ff) 1). Added by (ff) 1: oracle minus the tuning winner for held-out 1 and held-out 2 separately
+(no locked value, none reproduced). A disclosure: the locked results stay the reported results. p4_analyse.py, h2_analyse.py and robust_no_indian.py are reused, not changed; no chunk or
 document file is read (cost tables are zeros, as in h2_analyse). Held-out score files need --final.
 Writes data/results/rq1_mc/<run id>_seeds.csv and <run id>_summary.csv and a run record (P4-MC-<date>-n); never
 overwrites. From the repo root:
     .venv/bin/python -m scripts.rq1_mc_sensitivity --final"""
 import argparse
 import json
-from functools import lru_cache
+from functools import lru_cache, partial
 
 import numpy as np
 import pandas as pd
 
-from scripts.h2_analyse import TUNING_WINNER, common_set_result, pooled as locked_pooled, shape_questions
+from scripts.h2_analyse import P4_BUDGET, shape_questions, stratified_means, tuning_winner, winner_gaps
 from scripts.h2_embed_bundle import primary_settings
 from scripts.p4_analyse import analyse, in_scope, question_matrix, resampled_means, tied_with_best, SPLITS
 from scripts.robust_no_indian import EXCLUDED_SOURCE, ORIGINAL_RUN, PRIMARY_FILE
@@ -61,11 +62,13 @@ def hybrid_rows(run, final, budget=1250, retriever="hybrid"):
 
 def locked_way(questions, rng):
     """The locked analysis exactly as p4_analyse ran it (alphabetical oracle ties; the caller's generator, shared in
-    scope order): gap, interval and tied setups."""
+    scope order): gap, interval, tied setups and the bootstrap standard error of the mean gap (same resamples)."""
     zeros = pd.DataFrame(0.0, index=questions.index.get_level_values("doc_id").unique(), columns=questions.columns)
     single, per_doc, setups = analyse(questions, zeros, zeros, rng)
-    low, high = np.quantile(resampled_means(per_doc[["gap"]].to_numpy(), rng)[:, 0], QUANTILES)
-    return {"gap": per_doc["gap"].mean(), "low": low, "high": high, "tied": int(setups["tied_with_best"].sum())}
+    means = resampled_means(per_doc[["gap"]].to_numpy(), rng)[:, 0]
+    low, high = np.quantile(means, QUANTILES)
+    return {"gap": per_doc["gap"].mean(), "low": low, "high": high, "tied": int(setups["tied_with_best"].sum()),
+            "se": float(means.std(ddof=1))}
 
 
 def split_half_random(doc_questions, rng, splits=SPLITS):
@@ -98,10 +101,17 @@ def best_single_result(questions, rng):
     return {"gap": float(gaps.mean()), "low": float(low), "high": float(high), "tied": tied}
 
 
-def pooled_result(sets, rng):
+def winner_result(questions, rng, winner):
+    """Oracle minus the tuning winner on one set (note (ff) 1) and the 95% document bootstrap interval; no tied count."""
+    gaps = oracle_gaps(questions, winner, rng)
+    low, high = np.quantile(resampled_means(gaps[:, None], rng)[:, 0], QUANTILES)
+    return {"gap": float(gaps.mean()), "low": float(low), "high": float(high), "tied": None}
+
+
+def pooled_result(sets, rng, winner):
     """Pooled secondary (h2_analyse pooled): oracle minus the tuning winner on every set's documents, the bootstrap
     stratified by set; no tied count."""
-    gaps = [oracle_gaps(questions, TUNING_WINNER, rng) for questions in sets]
+    gaps = [oracle_gaps(questions, winner, rng) for questions in sets]
     total = sum(len(part) for part in gaps)
     resampled = sum(resampled_means(part[:, None], rng)[:, 0] * len(part) / total for part in gaps)
     low, high = np.quantile(resampled, QUANTILES)
@@ -153,7 +163,7 @@ def noindian_entries(name, run, final):
 
 def exclusion_entries(final):
     """h2_analyse exclusion: the held-out 2 primary common set with and without the HR-shape questions, each with a
-    fresh generator (seed 42), as it ran."""
+    fresh generator (seed 42), as it ran (h2_analyse.common_set_result: analyse, then the gap bootstrap)."""
     stack, table = record(EXCLUSION_RUN)["stack"], pd.read_csv(RESULTS / "h2" / f"{EXCLUSION_RUN}_exclusion.csv")
     questions = question_matrix(hybrid_rows(stack["scores_run"], final), primary_settings())[0]
     excluded = shape_questions(PROJECT_ROOT / stack["page_sizes"])[0]
@@ -161,23 +171,50 @@ def exclusion_entries(final):
     entries = []
     for (label, matrix), row in zip((("all questions", questions), ("without the HR-shape questions", kept)),
                                     table.itertuples(index=False)):
-        result = common_set_result(matrix)
-        reproduced = {"gap": result["gap"], "low": result["gap_low"], "high": result["gap_high"], "tied": result["tied_with_best"]}
+        reproduced = locked_way(matrix, np.random.default_rng(SEED))
         locked = {"gap": row.gap, "low": row.gap_low, "high": row.gap_high, "tied": int(row.tied_with_best)}
         entries.append(entry(f"held-out 2 exclusion / {label}", EXCLUSION_RUN, matrix, best_single_result, locked, reproduced))
     return entries
 
 
-def pooled_entry(final):
-    """h2_analyse pooled (secondary): held-out 1 + held-out 2, oracle minus the tuning winner."""
+def pooled_runs():
     stack = record(POOLED_RUN)["stack"]
-    runs = (stack["held_out_1_scores"], stack["held_out_2_scores"])
+    return {"held-out 1": stack["held_out_1_scores"], "held-out 2": stack["held_out_2_scores"]}
+
+
+def pooled_entry(final, winner):
+    """h2_analyse pooled (secondary): held-out 1 + held-out 2, oracle minus the tuning winner, re-run with its own
+    functions (winner_gaps, stratified_means)."""
+    runs = pooled_runs()
     row = pd.read_csv(RESULTS / "h2" / f"{POOLED_RUN}_pooled.csv").iloc[0]
-    again = locked_pooled(*runs, final)[0].iloc[0]
-    sets = [question_matrix(hybrid_rows(run, final), primary_settings())[0] for run in runs]
+    gaps = {name: winner_gaps(run, final, P4_BUDGET, winner) for name, run in runs.items()}
+    means = stratified_means(gaps)
+    low, high = np.quantile(means, QUANTILES)
+    reproduced = {"gap": pd.concat(gaps.values())["gap"].mean(), "low": low, "high": high, "tied": None,
+                  "se": float(means.std(ddof=1))}
+    sets = [question_matrix(hybrid_rows(run, final), primary_settings())[0] for run in runs.values()]
     locked = {"gap": row["gap_oracle_minus_tuning_winner"], "low": row["gap_low"], "high": row["gap_high"], "tied": None}
-    reproduced = {"gap": again["gap_oracle_minus_tuning_winner"], "low": again["gap_low"], "high": again["gap_high"], "tied": None}
-    return entry("pooled held-out 1 + 2 (secondary)", POOLED_RUN, sets, pooled_result, locked, reproduced)
+    return entry("pooled held-out 1 + 2 (secondary)", POOLED_RUN, sets, partial(pooled_result, winner=winner), locked, reproduced)
+
+
+def winner_entries(final, winner):
+    """Note (ff) 1, added: oracle minus the tuning winner on held-out 1 and on held-out 2 separately (the pooled
+    run's score files); no locked value exists, so nothing is reproduced."""
+    return [entry(f"{name} / oracle minus tuning winner (added, (ff) 1)", run,
+                  question_matrix(hybrid_rows(run, final), primary_settings())[0], partial(winner_result, winner=winner),
+                  None, None)
+            for name, run in pooled_runs().items()]
+
+
+def locked_entries(final, winner):
+    """Every reported RQ1 scope with its locked numbers and their seed-42 re-computation."""
+    entries = [item for name, run in P4_RUNS.items() for item in p4_entries(name, run, final)]
+    entries += [item for name, run in NOINDIAN_RUNS.items() for item in noindian_entries(name, run, final)]
+    return entries + exclusion_entries(final) + [pooled_entry(final, winner)]
+
+
+def not_reproduced(entries):
+    return [item["analysis"] for item in entries if item["locked"] is not None and not same(item["locked"], item["reproduced"])]
 
 
 # ---------- spread over seeds ----------
@@ -200,19 +237,22 @@ def seed_rows(entries, seeds):
 
 
 def summary_rows(entries, seeds_frame):
-    """Per scope: the locked numbers, whether the as-run re-computation reproduced them, and the spread over seeds."""
+    """Per scope: the locked numbers, whether the as-run re-computation reproduced them (None for an added scope
+    without locked numbers), and the spread over seeds."""
     rows = []
     for item in entries:
         part, locked = seeds_frame[seeds_frame["analysis"] == item["analysis"]], item["locked"]
         row = {"analysis": item["analysis"], "source": item["source"], "seeds": len(part),
-               **{f"locked_{key}": value for key, value in locked.items()}, "locked_verdict": verdict(locked),
-               "reproduced": same(locked, item["reproduced"])}
+               **{f"locked_{key}": (locked or {}).get(key) for key in ("gap", "low", "high", "tied")},
+               "locked_verdict": verdict(locked) if locked else None,
+               "reproduced": same(locked, item["reproduced"]) if locked else None}
         for key in ("gap", "low", "high", "tied"):
             values = part[key].dropna()
             row |= {f"{key}_{name}": (function(values) if len(values) else None)
                     for name, function in (("min", np.min), ("median", np.median), ("max", np.max))}
         row |= {"upper_below_0_share": float(part["upper_below_0"].mean()), "go_share": float((part["verdict"] == "GO").mean()),
-                "verdict_differs_from_locked": int((part["verdict"] != row["locked_verdict"]).sum())}
+                "go_seeds": int((part["verdict"] == "GO").sum()),
+                "verdict_differs_from_locked": int((part["verdict"] != row["locked_verdict"]).sum()) if locked else None}
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -242,9 +282,13 @@ def main():
     if any(path.exists() for path in outputs):
         raise FileExistsError(f"outputs already exist, never overwritten: {outputs}")
     with logger.stage("rq1_mc_sensitivity"):
-        entries = [item for name, run in P4_RUNS.items() for item in p4_entries(name, run, args.final)]
-        entries += [item for name, run in NOINDIAN_RUNS.items() for item in noindian_entries(name, run, args.final)]
-        entries += exclusion_entries(args.final) + [pooled_entry(args.final)]
+        winner = tuning_winner(P4_BUDGET)
+        entries = locked_entries(args.final, winner)
+        failed = not_reproduced(entries)
+        if failed:
+            raise SystemExit(f"seed 42 does not reproduce the locked values (tolerance {TOLERANCE}) of: {'; '.join(failed)}; "
+                             "stopped, nothing written")
+        entries += winner_entries(args.final, winner)
         seeds = list(range(1, args.seeds + 1))
         seeds_frame = seed_rows(entries, seeds)
         summary = summary_rows(entries, seeds_frame)
@@ -256,11 +300,11 @@ def main():
              "disclosure_only": True, "seeds": seeds, "generator": "numpy default_rng(seed), one per scope and seed",
              "oracle_ties": "random among the setups tied on the choosing half", "splits": SPLITS, "level": LEVEL,
              "locked_way_seed": SEED, "scopes": [item["analysis"] for item in entries], "sources": sources,
-             "not_reproduced": summary.loc[~summary["reproduced"], "analysis"].tolist(), "final": args.final}
+             "tuning_winner": winner, "not_reproduced": [], "final": args.final}
     path = write_manifest(build_manifest(run_id, "v1.2", stack, input_files(), outputs, logger.summary(), args.machine))
     pd.set_option("display.width", 240)
     columns = ["analysis", "locked_gap", "locked_low", "locked_high", "locked_verdict", "reproduced", "gap_min", "gap_max",
-               "low_min", "low_max", "high_min", "high_max", "upper_below_0_share", "verdict_differs_from_locked"]
+               "low_min", "low_max", "high_min", "high_max", "upper_below_0_share", "go_seeds", "verdict_differs_from_locked"]
     print(f"{summary[columns].round(4).to_string(index=False)}\n\n-> {', '.join(project_path(output) for output in outputs)}\n"
           f"run {run_id} | record: {project_path(path)}")
 
