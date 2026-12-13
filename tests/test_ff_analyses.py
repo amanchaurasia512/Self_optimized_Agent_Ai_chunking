@@ -49,6 +49,58 @@ def test_winner_gaps_use_the_given_winner(tuning_scores, monkeypatch):
     assert gaps["gap"].tolist() == pytest.approx([0.4, 0.4])
 
 
+
+# ---------- (gg) 1: a tuning winner that does not fit at 750 ----------
+
+def test_a_winner_that_does_not_fit_gives_no_winner_value_and_no_gap(tuning_scores, monkeypatch):
+    """At 750 B does not fit, so it is not in the matrix: winner, gap (and one-question oracles) empty."""
+    monkeypatch.setattr(h2_analyse, "primary_settings", lambda: [A, B])
+    gaps = h2_analyse.winner_gaps("tuning", False, 750, f"docling/{B}")
+    assert gaps["tuning_winner"].isna().all() and gaps["gap"].isna().all()
+    assert gaps["oracle"].tolist() == pytest.approx([0.5, 0.5])  # oracle among the fitting setups is still computed
+
+
+def test_common_set_result_notes_a_missing_winner_and_adds_nothing_when_it_fits():
+    questions = matrix({(f"d{number}", f"q{question}"): {"w": 0.5, "x": 1.0} for number in range(2) for question in range(2)})
+    fits = h2_analyse.common_set_result(questions, "w", 750)
+    missing = h2_analyse.common_set_result(questions, "gone", 750)
+    assert "tuning_winner_note" not in fits and fits["tuning_winner_recall"] == pytest.approx(0.5)
+    assert missing["tuning_winner_recall"] is None and missing["tuning_winner_note"] == "does not fit at 750"
+    assert {key: value for key, value in missing.items() if not key.startswith("tuning_winner")} == \
+        {key: value for key, value in fits.items() if not key.startswith("tuning_winner")}
+
+
+def test_pooled_gap_is_not_computable_when_the_winner_does_not_fit_in_a_set(monkeypatch):
+    def gaps(run, final, budget, winner):
+        base = np.nan if run == "h2" else 0.5
+        return pd.DataFrame([{"doc_id": f"{run}d{n}", "questions": 2, "tuning_winner": base, "oracle": 0.9, "gap": 0.9 - base}
+                             for n in range(2)])
+    monkeypatch.setattr(h2_analyse, "winner_gaps", gaps)
+    row = h2_analyse.pooled("h1", "h2", True, 750, "w")[0].iloc[0]
+    assert row["decision_secondary"] == "not computable" and row["tuning_winner_note"] == "does not fit at 750 in held-out 2"
+    assert row[["tuning_winner", "oracle", "gap_oracle_minus_tuning_winner", "gap_low", "gap_high"]].isna().all()
+    assert (row["documents"], row["questions"]) == (4, 8)
+    fits = h2_analyse.pooled("h1", "h1", True, 750, "w")[0]
+    assert "tuning_winner_note" not in fits and fits.iloc[0]["gap_oracle_minus_tuning_winner"] == pytest.approx(0.4)
+
+
+def test_side_reports_a_winner_that_does_not_fit_without_values(tmp_path, monkeypatch):
+    setups = {"fits": pd.DataFrame({"recall": [0.6, 0.4], "tied_with_best": [True, False]}, index=["w", "b"]),
+              "misses": pd.DataFrame({"recall": [0.7, 0.3], "tied_with_best": [True, False]}, index=["b", "x"])}
+    summary = {"setups": 2, "documents": 1, "questions": 2, "best_single": "b", "best_single_recall": 0.7,
+               "tied_with_best": 1, "oracle": 0.7, "gap": 0.0, "gap_interval": [-0.1, 0.1]}
+    record = lambda run: {"stack": {"scores_run": "s", "budget": 750, "summary": {"primary": summary | {"best_single": "b"}}}}
+    monkeypatch.setattr(h2_analyse, "p4_primary", lambda run: (record(run), setups[run]))
+    pd.DataFrame({"doc_id": ["d1"]}).to_csv(tmp_path / "s.csv", index=False)
+    monkeypatch.setattr(h2_analyse, "scores_path", lambda run: tmp_path / "s.csv")
+    monkeypatch.setattr(h2_analyse, "tuning_ids", lambda: {"d1"})
+    table = h2_analyse.side("fits", ["misses"], False, 750, "w")[0].set_index("p4_run")
+    assert table.loc["fits", "tuning_winner_recall"] == pytest.approx(0.6) and pd.isna(table.loc["fits", "tuning_winner_note"])
+    assert table.loc["misses", "tuning_winner_note"] == "does not fit at 750"
+    assert table.loc["misses", ["tuning_winner_recall", "tuning_winner_rank", "tuning_winner_tied"]].isna().all()
+    assert table.loc["misses", "held_out_1_best_recall"] == pytest.approx(0.7)  # held-out 1's best still fits
+    assert "held_out_1_best_note" not in table
+
 # ---------- (ff) 1: Monte Carlo ----------
 
 def test_per_set_gap_is_against_the_tuning_winner():

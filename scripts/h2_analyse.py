@@ -7,7 +7,9 @@ to data/results/tests/ and runs/tests/. p4_analyse.py is reused, not changed.
              p4_analyse gap, oracle minus each set's best single), bootstrap stratified by set
   rq2        size-recall Spearman per parser and budget (13 setups), for all and per corpus, document bootstrap
 --budget (spec v1.2 note (ff) 3): side, exclusion and pooled at 750, 1,250 (default) or 2,000 tokens; the tuning
-winner is derived at that budget (tuning_winner), at 750 among the setups whose chunks fit (fits_750).
+winner is derived at that budget (tuning_winner), at 750 among the setups whose chunks fit (fits_750). Note (gg) 1:
+where a reported setup does not fit in a set it is reported as 'does not fit at <budget>' with empty values, and gaps
+against the tuning winner as not computable; nothing else changes.
 Prints counts and numbers only."""
 import argparse
 import json
@@ -72,6 +74,10 @@ def p4_primary(run):
     return record, setups
 
 
+def does_not_fit(budget):
+    return f"does not fit at {budget}"
+
+
 def interval(values):
     return [float(value) for value in np.quantile(values, [(1 - LEVEL) / 2, (1 + LEVEL) / 2])]
 
@@ -93,15 +99,17 @@ def side(held_out_1, runs, final, budget=P4_BUDGET, winner=None):
         if record["stack"]["budget"] != budget:
             raise SystemExit(f"{run} ran at budget {record['stack']['budget']}, not {budget}")
         summary, ranks = record["stack"]["summary"]["primary"], setups["recall"].rank(ascending=False)
-        applied = {f"{name}_{field}": value for name, setup in (("tuning_winner", winner), ("held_out_1_best", held_out_1_best))
-                   for field, value in (("recall", setups.loc[setup, "recall"]), ("rank", int(ranks[setup])),
-                                        ("tied", bool(setups.loc[setup, "tied_with_best"])))}
+        pairs = (("tuning_winner", winner), ("held_out_1_best", held_out_1_best))
+        applied = {f"{name}_{field}": value if setup in setups.index else None for name, setup in pairs
+                   for field, value in (("recall", setups["recall"].get(setup)), ("rank", int(ranks.get(setup, 0))),
+                                        ("tied", bool(setups["tied_with_best"].get(setup))))}
+        notes = {f"{name}_note": does_not_fit(budget) for name, setup in pairs if setup not in setups.index}
         low, high = summary["gap_interval"]
         rows.append({"set": label, "p4_run": run, "scores_run": record["stack"]["scores_run"], "setups": summary["setups"],
                      "documents": summary["documents"], "questions": summary["questions"], **applied,
                      "best_single": summary["best_single"], "best_single_recall": summary["best_single_recall"],
                      "tied_with_best": summary["tied_with_best"], "oracle": summary["oracle"], "gap": summary["gap"],
-                     "gap_low": low, "gap_high": high, "decision": "GO" if low > 0 else "NO-GO"})
+                     "gap_low": low, "gap_high": high, "decision": "GO" if low > 0 else "NO-GO", **notes})
     return pd.DataFrame(rows), {"held_out_1": held_out_1, "runs": runs}
 
 
@@ -112,15 +120,16 @@ def shape_questions(page_sizes):
     return set(pages.loc[shape_diff > SHAPE_LIMIT, "question_id"]), int((shape_diff > SHAPE_LIMIT).sum())
 
 
-def common_set_result(questions, winner):
+def common_set_result(questions, winner, budget=P4_BUDGET):
     zeros = pd.DataFrame(0.0, index=questions.index.get_level_values("doc_id").unique(), columns=questions.columns)
     rng = np.random.default_rng(SEED)
     single, per_doc, setups = analyse(questions, zeros, zeros, rng)
     low, high = interval(resampled_means(per_doc[["gap"]].to_numpy(), rng)[:, 0])
     return {"documents": len(per_doc), "questions": len(questions), "best_single": single,
             "best_single_recall": setups.loc[single, "recall"], "tied_with_best": int(setups["tied_with_best"].sum()),
-            "tuning_winner_recall": setups.loc[winner, "recall"], "oracle": per_doc["oracle"].mean(),
-            "gap": per_doc["gap"].mean(), "gap_low": low, "gap_high": high, "decision": "GO" if low > 0 else "NO-GO"}
+            "tuning_winner_recall": setups["recall"].get(winner), "oracle": per_doc["oracle"].mean(),
+            "gap": per_doc["gap"].mean(), "gap_low": low, "gap_high": high, "decision": "GO" if low > 0 else "NO-GO",
+            **({} if winner in setups.index else {"tuning_winner_note": does_not_fit(budget)})}
 
 
 def exclusion(run, page_sizes, final, budget=P4_BUDGET, winner=None):
@@ -128,20 +137,21 @@ def exclusion(run, page_sizes, final, budget=P4_BUDGET, winner=None):
     questions = question_matrix(scores(run, budget, final), primary_settings())[0]
     excluded, pages = shape_questions(page_sizes)
     kept = questions[~questions.index.get_level_values("question_id").isin(excluded)]
-    table = pd.DataFrame([{"questions_set": "all", **common_set_result(questions, winner)},
-                          {"questions_set": f"without shape > {SHAPE_LIMIT:.0%}", **common_set_result(kept, winner)}])
+    table = pd.DataFrame([{"questions_set": "all", **common_set_result(questions, winner, budget)},
+                          {"questions_set": f"without shape > {SHAPE_LIMIT:.0%}", **common_set_result(kept, winner, budget)}])
     return table, {"scores_run": run, "page_sizes": project_path(page_sizes), "pages_over_limit": pages,
                    "common_set_questions_excluded": len(questions) - len(kept)}
 
 
 def winner_gaps(run, final, budget=P4_BUDGET, winner=None):
-    """Per document: split-half oracle minus the tuning winner (one-question documents: the winner's value)."""
+    """Per document: split-half oracle minus the tuning winner (one-question documents: the winner's value). A winner
+    that does not fit in this set (note (gg) 1): winner, gap and one-question oracles empty (not computable)."""
     winner = winner or tuning_winner(budget)
     questions = question_matrix(scores(run, budget, final), primary_settings())[0]
     rng = np.random.default_rng(SEED)
     rows = []
     for doc, doc_questions in questions.groupby(level="doc_id"):
-        base = doc_questions[winner].mean()
+        base = doc_questions[winner].mean() if winner in doc_questions else np.nan
         oracle = split_half_oracle(doc_questions, rng)[0] if len(doc_questions) > 1 else base
         rows.append({"doc_id": doc, "questions": len(doc_questions), "tuning_winner": base, "oracle": oracle,
                      "gap": oracle - base})
@@ -156,15 +166,24 @@ def stratified_means(sets):
 
 
 def pooled(held_out_1, run, final, budget=P4_BUDGET, winner=None):
+    """Pooled gap against the tuning winner; where the winner does not fit in a set (note (gg) 1) the pooled row is not
+    computable: winner, oracle (it uses the winner on one-question documents), gap and interval empty."""
     winner = winner or tuning_winner(budget)
     sets = {"held-out 1": winner_gaps(held_out_1, final, budget, winner), "held-out 2": winner_gaps(run, final, budget, winner)}
-    total, resampled = sum(len(frame) for frame in sets.values()), stratified_means(sets)
+    total = sum(len(frame) for frame in sets.values())
     frame = pd.concat([frame.assign(set=name) for name, frame in sets.items()])
-    low, high = interval(resampled)
-    table = pd.DataFrame([{"set": "pooled (secondary)", "documents": total, "questions": int(frame["questions"].sum()),
-                           "tuning_winner": frame["tuning_winner"].mean(), "oracle": frame["oracle"].mean(),
-                           "gap_oracle_minus_tuning_winner": frame["gap"].mean(), "gap_low": low, "gap_high": high,
-                           "decision_secondary": "GO" if low > 0 else "NO-GO"}])
+    missing = [name for name, part in sets.items() if part["tuning_winner"].isna().any()]
+    row = {"set": "pooled (secondary)", "documents": total, "questions": int(frame["questions"].sum())}
+    if missing:
+        row |= {"tuning_winner": None, "oracle": None, "gap_oracle_minus_tuning_winner": None, "gap_low": None,
+                "gap_high": None, "decision_secondary": "not computable",
+                "tuning_winner_note": f"{does_not_fit(budget)} in {', '.join(missing)}"}
+    else:
+        low, high = interval(stratified_means(sets))
+        row |= {"tuning_winner": frame["tuning_winner"].mean(), "oracle": frame["oracle"].mean(),
+                "gap_oracle_minus_tuning_winner": frame["gap"].mean(), "gap_low": low, "gap_high": high,
+                "decision_secondary": "GO" if low > 0 else "NO-GO"}
+    table = pd.DataFrame([row])
     return table, {"held_out_1_scores": held_out_1, "held_out_2_scores": run,
                    "documents": {name: len(part) for name, part in sets.items()}}, frame
 
