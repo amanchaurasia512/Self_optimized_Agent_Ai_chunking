@@ -329,13 +329,14 @@ class QwenCaller:
 
 
 def answer_with_retries(caller, prompt, sleep):
-    """(reply, tries, seconds of the answering call) or (None, tries, reason). RateLimit passes through (stops)."""
+    """(reply, tries, seconds of the answering call) or (None, tries, reason). RateLimit and AuthError pass through
+    (both stop the session; an AuthError is never retried)."""
     reason = None
     for attempt in range(1, TRIES + 1):
         start = time.monotonic()
         try:
             return caller(prompt), attempt, round(time.monotonic() - start, 3)
-        except providers.RateLimit:
+        except (providers.RateLimit, providers.AuthError):
             raise
         except Exception as error:
             reason = f"{type(error).__name__}: {error}" if str(error) else type(error).__name__
@@ -378,6 +379,9 @@ def answers(model_key, questions_file, output_dir, records_dir, machine, limit=N
                 reply, tries, detail = answer_with_retries(caller, prompt, sleep)
             except providers.RateLimit as limit:  # quota or rate limit: nothing saved for this qid; stop the session
                 stopped = f"{limit.kind} rate limit at qid {line['qid']}"
+                break
+            except providers.AuthError as error:  # key refused (note (hh)): nothing saved, no retry; stop the session
+                stopped = f"{error} at qid {line['qid']}"
                 break
             base = {"qid": line["qid"], "pdf": line["pdf"], "kind": line["kind"], "model": spec["model"],
                     "settings": caller.settings(), "tries": tries}

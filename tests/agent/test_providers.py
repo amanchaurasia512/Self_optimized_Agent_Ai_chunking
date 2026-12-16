@@ -230,6 +230,30 @@ def test_real_client_rate_limit_is_classified(adapter_name, body, headers, kind,
     assert send.seen and all(call["open"] for call in send.seen)
 
 
+
+@pytest.mark.parametrize("adapter_name, code", [("ask_gemini", 401), ("ask_gemini", 403), ("ask_groq", 401), ("ask_groq", 403)])
+def test_a_refused_key_raises_auth_error_without_the_key(adapter_name, code, monkeypatch):
+    """Note (hh): 401/403 is an AuthError (one request, never retried here), and its message never holds the key."""
+    import httpx
+    from src.agent import providers
+    send = OpenCheckingSend(code, {"error": {"code": code, "status": "UNAUTHENTICATED", "message": "API key not valid."}})
+    monkeypatch.setattr(httpx.Client, "send", lambda client, request, **options: send(client, request, **options))
+    with pytest.raises(providers.AuthError) as refused:
+        getattr(providers, adapter_name)("some-model", "FAKE-KEY-not-real-0000", "What is the term?")
+    assert refused.value.code == code and str(code) in str(refused.value) and "FAKE-KEY" not in str(refused.value)
+    assert len(send.seen) == 1
+
+
+def test_ask_entry_passes_an_auth_error_through(monkeypatch):
+    from src.agent import providers
+    monkeypatch.setattr(providers, "read_key", lambda entry: "FAKE-KEY-not-real-0000")
+
+    def refuse(model, key, prompt, settings):
+        raise providers.AuthError("gemini", 401, "UNAUTHENTICATED")
+    entry = {"name": "GEMINI_KEY_1", "provider": "gemini", "model": "m"}
+    with pytest.raises(providers.AuthError):
+        providers.ask_entry(entry, "prompt", adapters={"gemini": refuse})
+
 def test_gemini_reply_returns_the_finish_reason(monkeypatch):
     from types import SimpleNamespace
 

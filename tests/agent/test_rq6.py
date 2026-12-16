@@ -415,6 +415,25 @@ def test_answers_resume_skips_saved_and_failed_qids_and_a_stop_exits_non_zero(tm
     assert [line["qid"] for line in lines] == [qids[0], qids[1], qids[2], qids[3]]  # each qid once
 
 
+
+def test_a_refused_key_stops_at_the_first_call_with_no_retry_and_no_saved_line(tmp_path, monkeypatch):
+    """Note (hh): 401/403 stops the session at once (non-zero exit, record stopped); nothing is written for the qid."""
+    questions = [{"pdf": "a.pdf", "question": f"Q{number}?", "gold": "g", "kind": "mixed"} for number in range(3)]
+    pd.DataFrame(questions).to_csv(tmp_path / "questions.csv", index=False)
+    qids = [row["qid"] for row in rq6.read_questions(tmp_path / "questions.csv")]
+    write_jsonl(tmp_path / "tool" / rq6.CONTEXTS, [{"qid": key, "pdf": "a.pdf", "kind": "mixed", "question": f"Q{number}",
+                                                   "context": "c"} for number, key in enumerate(qids)])
+    records = tmp_path / "records"
+    outcomes = [providers.AuthError("gemini", 401, "UNAUTHENTICATED"), "never asked", "never asked"]
+    with pytest.raises(SystemExit) as stop:
+        gemini_session(tmp_path, monkeypatch, outcomes, records)
+    assert stop.value.code != 0 and "refused the key: 401" in str(stop.value.code)
+    assert len(outcomes) == 2  # one call only: no retry, no next question
+    answers = tmp_path / "tool" / rq6.MODELS["gemini"]["file"]
+    assert not answers.exists() or answers.read_text() == ""
+    record = json.loads(next(records.glob("test_at4llm_*.json")).read_text())
+    assert record["stack"]["status"] == "stopped" and record["stack"]["failures"] == []
+
 def mixed_question(number, replaced, gold_pages):
     return {"pdf": f"contract{number % 2}.pdf", "question": f"Clause {number}?", "gold": "five years", "kind": "mixed",
             "doc_id": f"contract{number % 2}", "domain": "", "answerable": "", "page_hit_eligible": "",

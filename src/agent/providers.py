@@ -40,6 +40,19 @@ class ProviderError(RuntimeError):
     """Stops the agent with a clear message; the message never holds a key."""
 
 
+class AuthError(ProviderError):
+    """A 401 or 403: the key is refused. Never retried; it stops the run at the first call (spec v1.2 note (hh))."""
+
+    def __init__(self, provider, code, status=""):
+        super().__init__(f"{provider} refused the key: {code} {status}".strip())
+        self.code = code
+
+
+def refuse_auth(provider, code, status=""):
+    if code in (401, 403):
+        raise AuthError(provider, code, status)
+
+
 def limit_kind(detail):
     return "daily" if DAILY.search(detail) else "minute"
 
@@ -68,6 +81,7 @@ def gemini_reply(model, key, prompt, settings=None):
             raise RateLimit(limit_kind(detail), float(delay.group(1)) if delay else None) from None
         if error.code == 503:
             raise Overloaded() from None
+        refuse_auth("gemini", error.code, error.status or "")
         raise
     usage = response.usage_metadata
     reason = response.candidates[0].finish_reason if response.candidates else None
@@ -88,6 +102,7 @@ def ask_groq(model, key, prompt):
         raise RateLimit(limit_kind(response.text), float(retry_after) if retry_after else None)
     if response.status_code == 503:
         raise Overloaded()
+    refuse_auth("groq", response.status_code)
     response.raise_for_status()
     return response.json()["choices"][0]["message"]["content"] or ""
 
@@ -104,6 +119,7 @@ def ask_ollama(model, prompt, options, url=OLLAMA_URL):
         response = client.post(f"{url}/api/generate", json={"model": model, "prompt": prompt, "stream": False,
                                                             "options": options})
         response.read()
+    refuse_auth("ollama", response.status_code)
     response.raise_for_status()
     body = response.json()
     return {"answer": body.get("response") or "", "input_tokens": body.get("prompt_eval_count"),
@@ -135,13 +151,13 @@ REPLY_ADAPTERS = {"gemini": gemini_reply}
 
 def ask_entry(entry, prompt, settings=None, adapters=REPLY_ADAPTERS):
     """One call to this entry only, no rotation, no waits, no state file: the reply with the response's token counts.
-    RateLimit and Overloaded pass through; any other error is raised as ProviderError with the key redacted."""
+    RateLimit, Overloaded and AuthError pass through; any other error is raised as ProviderError with the key redacted."""
     if entry["provider"] not in adapters:
         raise ProviderError(f"entry '{entry['name']}': no adapter with token counts for {entry['provider']}")
     key = read_key(entry)
     try:
         return adapters[entry["provider"]](entry["model"], key, prompt, settings)
-    except (RateLimit, Overloaded):
+    except (RateLimit, Overloaded, AuthError):
         raise
     except Exception as error:
         raise ProviderError(f"provider entry '{entry['name']}' ({entry['provider']}, {entry['model']}) failed: "
@@ -262,6 +278,8 @@ def try_entry(entry, prompt, adapter, sleep, now):
             delay = limit.retry_after or wait
         except Overloaded:
             delay = wait
+        except AuthError:
+            raise
         except Exception as error:
             raise ProviderError(f"provider entry '{entry['name']}' ({entry['provider']}, {entry['model']}) failed: "
                                 f"{redact(f'{type(error).__name__}: {error}', key)} (key file {entry['key_file']})") from None
