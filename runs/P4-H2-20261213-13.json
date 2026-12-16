@@ -1,0 +1,74 @@
+{
+  "run_id": "P4-H2-20261213-13",
+  "created_at": "2026-12-13T11:21:21+00:00",
+  "code": {
+    "commit": "af924397ef7e160cf6b1ab98bff2410fd479cafd",
+    "uncommitted_changes": false
+  },
+  "spec_version": "v1.2",
+  "config": null,
+  "stack": {
+    "analysis": "h2_side",
+    "held_out_1": "P4-FINAL-20261213-2",
+    "runs": [
+      "P4-H2-20261213-10",
+      "P4-H2-20261213-11",
+      "P4-H2-20261213-12"
+    ],
+    "budget": 2000,
+    "tuning_winner": "pdfplumber/langchain_recursive_size256_overlap0_noprefix",
+    "resamples": 2000,
+    "level": 0.95,
+    "seed": 42,
+    "final": true,
+    "test": false
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [],
+  "outputs": [
+    "data/results/h2/P4-H2-20261213-13_side.csv"
+  ],
+  "output_sha256": {
+    "data/results/h2/P4-H2-20261213-13_side.csv": "4dbec41b0716197c451cb2d9acff348d34ad1547ad7f595cf889b6b225920af4"
+  },
+  "costs": {
+    "stages": [
+      {
+        "stage": "h2_analyse:side",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 3.678,
+        "peak_ram_mb": 1070.8,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      }
+    ],
+    "totals": {
+      "wall_seconds": 3.678,
+      "llm_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "paid_credits": 0.0,
+      "peak_ram_mb": 1070.8,
+      "gpu_peak_mb": 0.0
+    }
+  }
+}

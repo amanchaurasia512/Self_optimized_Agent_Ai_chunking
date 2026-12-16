@@ -1,0 +1,67 @@
+{
+  "run_id": "A-LOCAL-20261213-5",
+  "created_at": "2026-12-13T11:22:54+00:00",
+  "code": {
+    "commit": "af924397ef7e160cf6b1ab98bff2410fd479cafd",
+    "uncommitted_changes": false
+  },
+  "spec_version": "spec_v1.2-ff",
+  "config": null,
+  "stack": {
+    "agent_mode": "rq6_ff_closed_book_sample",
+    "pool": 561,
+    "pool_per_set": {
+      "mmlb_answerable": 257,
+      "mmlb_unanswerable": 163,
+      "mixed": 141
+    },
+    "sample_per_set": {
+      "mmlb_answerable": 46,
+      "mmlb_unanswerable": 29,
+      "mixed": 25
+    },
+    "seed": 42,
+    "rule": "non-empty context in both tool and baseline; proportional allocation, largest remainder"
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/rq6/questions.csv",
+      "sha256": "2480f1b11bf12299fabad11f94e24ad85ffed000a81bd82e0e2fc9ca936acf75"
+    },
+    {
+      "path": "data/rq6/tool/contexts.jsonl",
+      "sha256": "ea4d684cc7d668342f64b5e793b87919dc0d9b89d275ab33edc7256d1a8438c7"
+    },
+    {
+      "path": "data/rq6/baseline/contexts.jsonl",
+      "sha256": "ccf5c0ee6fbcb868bfc8a75ca12e83929473a282d4f49297e86ee49b1750e041"
+    }
+  ],
+  "outputs": [
+    "data/rq6/closed_book/A-LOCAL-20261213-5/questions.csv",
+    "data/rq6/closed_book/A-LOCAL-20261213-5/contexts.jsonl",
+    "data/rq6/closed_book/A-LOCAL-20261213-5/sample.csv"
+  ],
+  "output_sha256": {
+    "data/rq6/closed_book/A-LOCAL-20261213-5/questions.csv": "facf3d44cf9ec18d65cd312fb186291f93c2ec75e7b0bab8268ae25fee94c750",
+    "data/rq6/closed_book/A-LOCAL-20261213-5/contexts.jsonl": "d97f756268b463d42b6ef4c3c806c5cba6ad00a5e1bff2591a1f6f37832e5ecc",
+    "data/rq6/closed_book/A-LOCAL-20261213-5/sample.csv": "06a4e049901a8ffb75fea4ad6be7e33d567c46c53f3548078cd24653ae6e7764"
+  },
+  "costs": {}
+}

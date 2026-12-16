@@ -1,0 +1,178 @@
+{
+  "run_id": "P4-H2-20261213-4",
+  "created_at": "2026-12-13T10:42:18+00:00",
+  "code": {
+    "commit": "f05cd415c2f9fa5c811a461e6f405139adf636e7",
+    "uncommitted_changes": false
+  },
+  "spec_version": "v1.2",
+  "config": null,
+  "stack": {
+    "analysis": "p4_v2",
+    "scores_run": "P3-H2-20261124-1",
+    "original_run": "P3-LOCAL-20261105-2",
+    "retriever": "hybrid",
+    "budget": 750,
+    "metric": "recall",
+    "resamples": 2000,
+    "level": 0.95,
+    "seed": 42,
+    "splits": 200,
+    "cost": "index tokens (chunk + prefix) and chunk count per document; LLM tokens not included",
+    "summary": {
+      "full": {
+        "setups": 22,
+        "documents": 52,
+        "questions": 229,
+        "questions_left_out": 27,
+        "documents_left_out": [
+          "vidore_pharmaceuticals_presentation_douglas_throckmorton_fdas_role_in_confronting_the_opioid_epidemic"
+        ],
+        "best_single": "docling/method1_tree_T256_noprefix",
+        "best_single_recall": 0.7425934503472693,
+        "tied_with_best": 16,
+        "oracle": 0.7106175467976272,
+        "raw_max_oracle": 0.8983318183735507,
+        "gap": -0.0319759035496419,
+        "gap_interval": [
+          -0.07880881995642611,
+          0.022967587291055087
+        ],
+        "raw_gap": 0.15573836802628135
+      },
+      "original": {
+        "setups": 10,
+        "documents": 52,
+        "questions": 229,
+        "questions_left_out": 27,
+        "documents_left_out": [
+          "vidore_pharmaceuticals_presentation_douglas_throckmorton_fdas_role_in_confronting_the_opioid_epidemic"
+        ],
+        "best_single": "docling/fixed_token_size256_overlap0_noprefix",
+        "best_single_recall": 0.716850523535211,
+        "tied_with_best": 6,
+        "oracle": 0.6915434471788071,
+        "raw_max_oracle": 0.8618721660722558,
+        "gap": -0.025307076356404182,
+        "gap_interval": [
+          -0.05680404557361713,
+          0.005230486263070039
+        ],
+        "raw_gap": 0.1450216425370447
+      },
+      "primary": {
+        "setups": 22,
+        "documents": 52,
+        "questions": 229,
+        "questions_left_out": 27,
+        "documents_left_out": [
+          "vidore_pharmaceuticals_presentation_douglas_throckmorton_fdas_role_in_confronting_the_opioid_epidemic"
+        ],
+        "best_single": "docling/method1_tree_T256_noprefix",
+        "best_single_recall": 0.7425934503472693,
+        "tied_with_best": 15,
+        "oracle": 0.7073821575967325,
+        "raw_max_oracle": 0.8983318183735507,
+        "gap": -0.035211292750536666,
+        "gap_interval": [
+          -0.08237395097419367,
+          0.01682930459315015
+        ],
+        "raw_gap": 0.15573836802628135
+      }
+    }
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/results/p3/P3-H2-20261124-1.csv.gz",
+      "sha256": "340ee7f72c05c708e38510fb2a6b365a79034bf426aa755733eb9bec00af6bf3"
+    }
+  ],
+  "outputs": [
+    "data/results/p4/P4-H2-20261213-4_full_documents.csv",
+    "data/results/p4/P4-H2-20261213-4_full_setups.csv",
+    "data/results/p4/P4-H2-20261213-4_full_left_out.csv",
+    "data/results/p4/P4-H2-20261213-4_original_documents.csv",
+    "data/results/p4/P4-H2-20261213-4_original_setups.csv",
+    "data/results/p4/P4-H2-20261213-4_original_left_out.csv",
+    "data/results/p4/P4-H2-20261213-4_primary_documents.csv",
+    "data/results/p4/P4-H2-20261213-4_primary_setups.csv",
+    "data/results/p4/P4-H2-20261213-4_primary_left_out.csv"
+  ],
+  "output_sha256": {
+    "data/results/p4/P4-H2-20261213-4_full_documents.csv": "8e05fad36d2ac7bb0295bcbe9978c6793e3ff56cb50b51e45f572d867df17f2e",
+    "data/results/p4/P4-H2-20261213-4_full_setups.csv": "a506db26cb69ecc059630c0e8b8229a9dfbd8b62665a7f17e9d137ecfda4fca5",
+    "data/results/p4/P4-H2-20261213-4_full_left_out.csv": "a8a9d15accec0ce970f614579e537f1288d7a80e59dfd3f8ad191764993da98a",
+    "data/results/p4/P4-H2-20261213-4_original_documents.csv": "f4d2de29bb783157e15541a16e51bd791ef30c1f84454960075cfa6f744def11",
+    "data/results/p4/P4-H2-20261213-4_original_setups.csv": "7c8c30f5ac26c59b1d2b58a2ea8e2c25909c77616808447b4591ae783bfd5bd0",
+    "data/results/p4/P4-H2-20261213-4_original_left_out.csv": "a7c077d0a59a095c133e293f12c9073428684c9af74276dcd0e7733a602e3f68",
+    "data/results/p4/P4-H2-20261213-4_primary_documents.csv": "70e2cdcc33f78a86d8a1690fc186ecef70d52df8253c286ce03d555aa057ac01",
+    "data/results/p4/P4-H2-20261213-4_primary_setups.csv": "f99b224863b05e603b27ac59d5a53fec0694aca04e34256957d8da223ecb93a0",
+    "data/results/p4/P4-H2-20261213-4_primary_left_out.csv": "a8a9d15accec0ce970f614579e537f1288d7a80e59dfd3f8ad191764993da98a"
+  },
+  "costs": {
+    "stages": [
+      {
+        "stage": "analyse:full",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 3.125,
+        "peak_ram_mb": 770.3,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      },
+      {
+        "stage": "analyse:original",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 1.16,
+        "peak_ram_mb": 770.5,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      },
+      {
+        "stage": "analyse:primary",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 2.3,
+        "peak_ram_mb": 772.9,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      }
+    ],
+    "totals": {
+      "wall_seconds": 6.585,
+      "llm_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "paid_credits": 0.0,
+      "peak_ram_mb": 772.9,
+      "gpu_peak_mb": 0.0
+    }
+  }
+}

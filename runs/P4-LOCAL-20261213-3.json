@@ -1,0 +1,172 @@
+{
+  "run_id": "P4-LOCAL-20261213-3",
+  "created_at": "2026-12-13T11:19:46+00:00",
+  "code": {
+    "commit": "af924397ef7e160cf6b1ab98bff2410fd479cafd",
+    "uncommitted_changes": false
+  },
+  "spec_version": "v1.2",
+  "config": null,
+  "stack": {
+    "analysis": "p4_v2",
+    "scores_run": "P3-LOCAL-20261105-4",
+    "original_run": "P3-LOCAL-20261105-2",
+    "retriever": "hybrid",
+    "budget": 2000,
+    "metric": "recall",
+    "resamples": 2000,
+    "level": 0.95,
+    "seed": 42,
+    "splits": 200,
+    "cost": "index tokens (chunk + prefix) and chunk count per document; LLM tokens not included",
+    "summary": {
+      "full": {
+        "setups": 100,
+        "documents": 19,
+        "questions": 860,
+        "questions_left_out": 44,
+        "documents_left_out": [],
+        "best_single": "pdfplumber/langchain_recursive_size256_overlap0_noprefix",
+        "best_single_recall": 0.8547242491575668,
+        "tied_with_best": 35,
+        "oracle": 0.8212583478543386,
+        "raw_max_oracle": 0.9124135032942178,
+        "gap": -0.03346590130322814,
+        "gap_interval": [
+          -0.06587333045555403,
+          -1.0527886482703134e-05
+        ],
+        "raw_gap": 0.05768925413665097
+      },
+      "original": {
+        "setups": 44,
+        "documents": 19,
+        "questions": 860,
+        "questions_left_out": 44,
+        "documents_left_out": [],
+        "best_single": "docling/sentence_sentences5_noprefix",
+        "best_single_recall": 0.8478252135586821,
+        "tied_with_best": 16,
+        "oracle": 0.8144960747852202,
+        "raw_max_oracle": 0.9046342724977097,
+        "gap": -0.03332913877346172,
+        "gap_interval": [
+          -0.05231661586767604,
+          -0.013152818338108791
+        ],
+        "raw_gap": 0.0568090589390276
+      },
+      "primary": {
+        "setups": 26,
+        "documents": 19,
+        "questions": 860,
+        "questions_left_out": 44,
+        "documents_left_out": [],
+        "best_single": "pdfplumber/langchain_recursive_size256_overlap0_noprefix",
+        "best_single_recall": 0.8547242491575668,
+        "tied_with_best": 19,
+        "oracle": 0.8457734022575254,
+        "raw_max_oracle": 0.9031077887027588,
+        "gap": -0.00895084690004125,
+        "gap_interval": [
+          -0.039232429345097915,
+          0.02159636775753193
+        ],
+        "raw_gap": 0.04838353954519194
+      }
+    }
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/results/p3/P3-LOCAL-20261105-4.csv.gz",
+      "sha256": "10f2c1e6c436392d00992cc8bc2bade11bfda8b0ef33cd164a92da2aa1fa9889"
+    }
+  ],
+  "outputs": [
+    "data/results/p4/P4-LOCAL-20261213-3_full_documents.csv",
+    "data/results/p4/P4-LOCAL-20261213-3_full_setups.csv",
+    "data/results/p4/P4-LOCAL-20261213-3_full_left_out.csv",
+    "data/results/p4/P4-LOCAL-20261213-3_original_documents.csv",
+    "data/results/p4/P4-LOCAL-20261213-3_original_setups.csv",
+    "data/results/p4/P4-LOCAL-20261213-3_original_left_out.csv",
+    "data/results/p4/P4-LOCAL-20261213-3_primary_documents.csv",
+    "data/results/p4/P4-LOCAL-20261213-3_primary_setups.csv",
+    "data/results/p4/P4-LOCAL-20261213-3_primary_left_out.csv"
+  ],
+  "output_sha256": {
+    "data/results/p4/P4-LOCAL-20261213-3_full_documents.csv": "311e52e08def8ffd54b48ea5a2d4f8f565fb2bcae31ede93e03199e6b352d26b",
+    "data/results/p4/P4-LOCAL-20261213-3_full_setups.csv": "bbff1d0326343ff0aaa94b0afb07840955601996e60b3d9207f31c905b68ce9e",
+    "data/results/p4/P4-LOCAL-20261213-3_full_left_out.csv": "9663e03531e7414587cc1890fed0d42d4e72784d9d86fedfc0c310d765edeb5d",
+    "data/results/p4/P4-LOCAL-20261213-3_original_documents.csv": "6fa74300862a3eed2f561df37ecd9bb7033d142bfd101de46dc6f66e2ee0a6f8",
+    "data/results/p4/P4-LOCAL-20261213-3_original_setups.csv": "0418ced681c6b6860d436e014e9ac5d3ed73f821620b3a22db1012195befcf46",
+    "data/results/p4/P4-LOCAL-20261213-3_original_left_out.csv": "f9fd13beda4d4ec290d56fdc308291b888ef83cea15e1c52983d313f85cdc148",
+    "data/results/p4/P4-LOCAL-20261213-3_primary_documents.csv": "1997cf47863637197e3accf9db909b706433b342b3a623f85a2068447470b857",
+    "data/results/p4/P4-LOCAL-20261213-3_primary_setups.csv": "b4bec6f919085b1cb01172add6b868cab62ca9af0798973bba4702f60c456492",
+    "data/results/p4/P4-LOCAL-20261213-3_primary_left_out.csv": "52e287154ca787913ccc46b39d5b40adc018d673af3b48b50deaaf91227c69a4"
+  },
+  "costs": {
+    "stages": [
+      {
+        "stage": "analyse:full",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 5.641,
+        "peak_ram_mb": 1007.7,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      },
+      {
+        "stage": "analyse:original",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 1.753,
+        "peak_ram_mb": 957.0,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      },
+      {
+        "stage": "analyse:primary",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 1.365,
+        "peak_ram_mb": 957.0,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      }
+    ],
+    "totals": {
+      "wall_seconds": 8.759,
+      "llm_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "paid_credits": 0.0,
+      "peak_ram_mb": 1007.7,
+      "gpu_peak_mb": 0.0
+    }
+  }
+}

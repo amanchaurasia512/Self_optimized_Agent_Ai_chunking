@@ -1,0 +1,231 @@
+{
+  "run_id": "P4-BOUND-20261213-1",
+  "created_at": "2026-12-13T10:16:51+00:00",
+  "code": {
+    "commit": "f05cd415c2f9fa5c811a461e6f405139adf636e7",
+    "uncommitted_changes": false
+  },
+  "spec_version": "v1.2",
+  "config": null,
+  "stack": {
+    "analysis": "rq1_gain_bounds",
+    "spec": "spec_v1.2.md note (ff) 2",
+    "disclosure_only": true,
+    "gains": [
+      0.02,
+      0.03,
+      0.05
+    ],
+    "mde_factor": 2.8,
+    "se": "standard deviation (ddof 1) of the locked 2,000 resampled means",
+    "seed": 42,
+    "tuning_winner": "docling/langchain_recursive_size256_overlap0_noprefix",
+    "scopes": [
+      "held-out 1 / full",
+      "held-out 1 / original",
+      "held-out 1 / primary",
+      "held-out 2, drop rule / full",
+      "held-out 2, drop rule / original",
+      "held-out 2, drop rule / primary",
+      "held-out 2, sensitivity / full",
+      "held-out 2, sensitivity / original",
+      "held-out 2, sensitivity / primary",
+      "held-out 2, certain-only / full",
+      "held-out 2, certain-only / original",
+      "held-out 2, certain-only / primary",
+      "tuning, all tuning / full",
+      "tuning, all tuning / original",
+      "tuning, all tuning / primary",
+      "tuning, without Indian / full",
+      "tuning, without Indian / original",
+      "tuning, without Indian / primary",
+      "held-out 1, all held-out / full",
+      "held-out 1, all held-out / original",
+      "held-out 1, all held-out / primary",
+      "held-out 1, without Indian / full",
+      "held-out 1, without Indian / original",
+      "held-out 1, without Indian / primary",
+      "held-out 2 exclusion / all questions",
+      "held-out 2 exclusion / without the HR-shape questions",
+      "pooled held-out 1 + 2 (secondary)"
+    ],
+    "final": true
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "runs/P4-FINAL-20261106-1.json",
+      "sha256": "c0d9846f8ea84ee2d562d64c4a9b3e6ebc85a10e897b1223982b9b585470908a"
+    },
+    {
+      "path": "runs/P4-H2-20261124-1.json",
+      "sha256": "dc27729a9ca964e3c0c43e62e5c50eb2e4e14e3b6f6cafc7bbd24e62ba427f59"
+    },
+    {
+      "path": "runs/P4-H2-20261124-2.json",
+      "sha256": "c345d95abfca8a689818ff0280e426b3725c467fa03df6bba36adaa66c8c4ad6"
+    },
+    {
+      "path": "runs/P4-H2-20261124-3.json",
+      "sha256": "37f2fcd701d5d759b70b7f4c0e7b60e96beb2ec91f142f1ffac13e4605de89f3"
+    },
+    {
+      "path": "runs/P4-NOINDIAN-20261114-1.json",
+      "sha256": "bb05f2e1969f585cb2be17d188504f1744f5296c88eb675184ddfeb3b152bd1b"
+    },
+    {
+      "path": "runs/P4-FINAL-NOINDIAN-20261114-1.json",
+      "sha256": "9e84ffa5df67481510c68f65a06b962f9e8631fb3c51c67499bc42b17c65a65a"
+    },
+    {
+      "path": "runs/P4-H2-20261124-5.json",
+      "sha256": "744adb47d904d4fc3de06666d069c2a3d1c46e7cec989e61c5ac690ed8ebf84c"
+    },
+    {
+      "path": "runs/P4-H2-20261124-6.json",
+      "sha256": "ce69675eb652cb6c62a3c1e017ee11764d49d4cd175379fc92b71c9334a9b831"
+    },
+    {
+      "path": "data/results/p4/P4-FINAL-20261106-1_full_setups.csv",
+      "sha256": "1b9f31ce4f9b45b87e1cf67b97840040758aadb322fbae420a974cfbacc7cb25"
+    },
+    {
+      "path": "data/results/p4/P4-FINAL-20261106-1_original_setups.csv",
+      "sha256": "4e998228133cb8e205447162549385a0a876f4b0f9fc11d5cd72bd4c87b0d3a1"
+    },
+    {
+      "path": "data/results/p4/P4-FINAL-20261106-1_primary_setups.csv",
+      "sha256": "86ab5e793ed34e0a65fc39fca0ae649ed7009ff7a70ebd6594ad8b8516efef58"
+    },
+    {
+      "path": "data/results/p4/P4-H2-20261124-1_full_setups.csv",
+      "sha256": "763e297cd9068ed64bf39f3a7eec4e9688983b25178bca1a61002416f18a27bb"
+    },
+    {
+      "path": "data/results/p4/P4-H2-20261124-1_original_setups.csv",
+      "sha256": "1e96ea916b2f1f9d8da139575c7911fa21f207d90163388a0dbddaaf705ceeb7"
+    },
+    {
+      "path": "data/results/p4/P4-H2-20261124-1_primary_setups.csv",
+      "sha256": "9f5c062b5e5dfe178c011b999f2814e8cfccaf97be70ca8bb34ae83cb7c4d3ba"
+    },
+    {
+      "path": "data/results/p4/P4-H2-20261124-2_full_setups.csv",
+      "sha256": "4689a210c87a287b95abc7fdf3626946e5c1b5d3e11ba6308140486a7081fbd4"
+    },
+    {
+      "path": "data/results/p4/P4-H2-20261124-2_original_setups.csv",
+      "sha256": "d5f46a061448199c553734e64154a8902d52523de4e309ebde7fae2a25635566"
+    },
+    {
+      "path": "data/results/p4/P4-H2-20261124-2_primary_setups.csv",
+      "sha256": "4689a210c87a287b95abc7fdf3626946e5c1b5d3e11ba6308140486a7081fbd4"
+    },
+    {
+      "path": "data/results/p4/P4-H2-20261124-3_full_setups.csv",
+      "sha256": "7bdae1efb3fd94b21ea7022eb2c79cad9db588d033fb45f699dee10a954f455c"
+    },
+    {
+      "path": "data/results/p4/P4-H2-20261124-3_original_setups.csv",
+      "sha256": "744ea3fefddbf80929f7279517791ac00f0f203c9552a79e84213c6886d20b7b"
+    },
+    {
+      "path": "data/results/p4/P4-H2-20261124-3_primary_setups.csv",
+      "sha256": "7bdae1efb3fd94b21ea7022eb2c79cad9db588d033fb45f699dee10a954f455c"
+    },
+    {
+      "path": "data/results/p4/P4-NOINDIAN-20261114-1_p4.csv",
+      "sha256": "dc1af7ef6ddd96f316502f322d01dc179810a7c723395b9bd73b77e176efb7f1"
+    },
+    {
+      "path": "data/results/p4/P4-FINAL-NOINDIAN-20261114-1_p4.csv",
+      "sha256": "c24ab500131ad6b7e1be17fa4ed3448e7797db1c895e5382a0b5bddef3b70e4f"
+    },
+    {
+      "path": "data/results/h2/P4-H2-20261124-5_exclusion.csv",
+      "sha256": "9e227f20d2c3fbe07879e483c0f13ea4bdbdf9ca242f780b7f850bf83f39bcf6"
+    },
+    {
+      "path": "data/results/h2/P4-H2-20261124-6_pooled.csv",
+      "sha256": "6e0c58c4e24997c42e6fec8e7360d70fe46fc1660f31f6bb3730f2d0cd375ebc"
+    },
+    {
+      "path": "data/results/p4/P4-FINAL-20261106-1_primary_setups.csv",
+      "sha256": "86ab5e793ed34e0a65fc39fca0ae649ed7009ff7a70ebd6594ad8b8516efef58"
+    },
+    {
+      "path": "data/heldout2/page_sizes.csv",
+      "sha256": "d9472f22ce71b2f75ecb25113553b9988afee8bfd35cc754b24ee25b9b4fa2d9"
+    },
+    {
+      "path": "data/results/p3/P3-FINAL-20261106-1.csv.gz",
+      "sha256": "4ef21b75991e607a67848a1298d8f88aec1f7ee9e44560ed1b0764b1852da828"
+    },
+    {
+      "path": "data/results/p3/P3-H2-20261124-1.csv.gz",
+      "sha256": "340ee7f72c05c708e38510fb2a6b365a79034bf426aa755733eb9bec00af6bf3"
+    },
+    {
+      "path": "data/results/p3/P3-H2-20261124-2.csv.gz",
+      "sha256": "8777379546507ee78c65ddce9b0a29aa3d75f5f544b9171471d8b60399e8c041"
+    },
+    {
+      "path": "data/results/p3/P3-H2-20261124-3.csv.gz",
+      "sha256": "393d01cd63aab5e812b543d33206e88f43ff0b92e11465de25a240e5c004802c"
+    },
+    {
+      "path": "data/results/p3/P3-LOCAL-20261105-2.csv.gz",
+      "sha256": "191c04ddedf846ca480dc33e373b05d3edbf48aa3c2885d394bbee84dabc1f40"
+    },
+    {
+      "path": "data/results/p3/P3-LOCAL-20261105-4.csv.gz",
+      "sha256": "10f2c1e6c436392d00992cc8bc2bade11bfda8b0ef33cd164a92da2aa1fa9889"
+    }
+  ],
+  "outputs": [
+    "data/results/rq1_mc/P4-BOUND-20261213-1_gain_bounds.csv"
+  ],
+  "output_sha256": {
+    "data/results/rq1_mc/P4-BOUND-20261213-1_gain_bounds.csv": "884196457ab5bb37d25e1aaf175eeaf91157ee31bec0fb52ae7cc3c7605b704d"
+  },
+  "costs": {
+    "stages": [
+      {
+        "stage": "rq1_gain_bounds",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 19.39,
+        "peak_ram_mb": 1343.5,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      }
+    ],
+    "totals": {
+      "wall_seconds": 19.39,
+      "llm_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "paid_credits": 0.0,
+      "peak_ram_mb": 1343.5,
+      "gpu_peak_mb": 0.0
+    }
+  }
+}

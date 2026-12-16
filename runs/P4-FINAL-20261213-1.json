@@ -1,0 +1,172 @@
+{
+  "run_id": "P4-FINAL-20261213-1",
+  "created_at": "2026-12-13T10:41:57+00:00",
+  "code": {
+    "commit": "f05cd415c2f9fa5c811a461e6f405139adf636e7",
+    "uncommitted_changes": false
+  },
+  "spec_version": "v1.2",
+  "config": null,
+  "stack": {
+    "analysis": "p4_v2",
+    "scores_run": "P3-FINAL-20261106-1",
+    "original_run": "P3-LOCAL-20261105-2",
+    "retriever": "hybrid",
+    "budget": 750,
+    "metric": "recall",
+    "resamples": 2000,
+    "level": 0.95,
+    "seed": 42,
+    "splits": 200,
+    "cost": "index tokens (chunk + prefix) and chunk count per document; LLM tokens not included",
+    "summary": {
+      "full": {
+        "setups": 45,
+        "documents": 17,
+        "questions": 530,
+        "questions_left_out": 98,
+        "documents_left_out": [],
+        "best_single": "pdfplumber/method1_tree_T384_noprefix",
+        "best_single_recall": 0.7223102349674312,
+        "tied_with_best": 13,
+        "oracle": 0.6941942091429487,
+        "raw_max_oracle": 0.8010539761326845,
+        "gap": -0.028116025824482464,
+        "gap_interval": [
+          -0.09505347066149449,
+          0.02767840360113588
+        ],
+        "raw_gap": 0.07874374116525334
+      },
+      "original": {
+        "setups": 20,
+        "documents": 17,
+        "questions": 530,
+        "questions_left_out": 98,
+        "documents_left_out": [],
+        "best_single": "docling/method1_tree_T512_noprefix",
+        "best_single_recall": 0.6710228488580614,
+        "tied_with_best": 14,
+        "oracle": 0.671281357261909,
+        "raw_max_oracle": 0.7815121100416517,
+        "gap": 0.00025850840384750325,
+        "gap_interval": [
+          -0.040612057642715596,
+          0.039222748373006336
+        ],
+        "raw_gap": 0.11048926118359018
+      },
+      "primary": {
+        "setups": 24,
+        "documents": 17,
+        "questions": 530,
+        "questions_left_out": 98,
+        "documents_left_out": [],
+        "best_single": "pdfplumber/method1_tree_T384_noprefix",
+        "best_single_recall": 0.7223102349674312,
+        "tied_with_best": 9,
+        "oracle": 0.6906783540646956,
+        "raw_max_oracle": 0.7934675727025959,
+        "gap": -0.03163188090273553,
+        "gap_interval": [
+          -0.10587367302244903,
+          0.028419028733465638
+        ],
+        "raw_gap": 0.07115733773516474
+      }
+    }
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/results/p3/P3-FINAL-20261106-1.csv.gz",
+      "sha256": "4ef21b75991e607a67848a1298d8f88aec1f7ee9e44560ed1b0764b1852da828"
+    }
+  ],
+  "outputs": [
+    "data/results/p4/P4-FINAL-20261213-1_full_documents.csv",
+    "data/results/p4/P4-FINAL-20261213-1_full_setups.csv",
+    "data/results/p4/P4-FINAL-20261213-1_full_left_out.csv",
+    "data/results/p4/P4-FINAL-20261213-1_original_documents.csv",
+    "data/results/p4/P4-FINAL-20261213-1_original_setups.csv",
+    "data/results/p4/P4-FINAL-20261213-1_original_left_out.csv",
+    "data/results/p4/P4-FINAL-20261213-1_primary_documents.csv",
+    "data/results/p4/P4-FINAL-20261213-1_primary_setups.csv",
+    "data/results/p4/P4-FINAL-20261213-1_primary_left_out.csv"
+  ],
+  "output_sha256": {
+    "data/results/p4/P4-FINAL-20261213-1_full_documents.csv": "ef0af57b23ee5cc4fb3e60e652a6cd7d092efeeef5f98f472603200e69324d3a",
+    "data/results/p4/P4-FINAL-20261213-1_full_setups.csv": "986f69aa8883377dcd214e8cb835eabd6a3e2dc753ee81724418d63d6f0c3b76",
+    "data/results/p4/P4-FINAL-20261213-1_full_left_out.csv": "28f858c099c25e108861e00d5ebf54bc01e4872f22187b4ba5047604a159ec88",
+    "data/results/p4/P4-FINAL-20261213-1_original_documents.csv": "0dbf83890c1e97a158d76f85a2825a6f97050a292172b4e037c702e347e1636e",
+    "data/results/p4/P4-FINAL-20261213-1_original_setups.csv": "71ee6ed59c15ca90972509fdd59b080fd29d7425a9ddf5325f40cd27c05ebb45",
+    "data/results/p4/P4-FINAL-20261213-1_original_left_out.csv": "6b9ae0a0159cd0b4f38ec83b6f7d89007bb2d03f53d3befadf23e6bb4193341d",
+    "data/results/p4/P4-FINAL-20261213-1_primary_documents.csv": "fe6874a5599f312a34a88821d88d381ec1abb7b341dda2ed145278a1a78144b0",
+    "data/results/p4/P4-FINAL-20261213-1_primary_setups.csv": "c2a203643b838350bcdf2e02ee9bcc946f54a8a2418de34a041238670656d3be",
+    "data/results/p4/P4-FINAL-20261213-1_primary_left_out.csv": "6385bc7466f74dc0734b85643ef290a02c84638af277585102637b845eba29b0"
+  },
+  "costs": {
+    "stages": [
+      {
+        "stage": "analyse:full",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 3.809,
+        "peak_ram_mb": 904.2,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      },
+      {
+        "stage": "analyse:original",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 1.3,
+        "peak_ram_mb": 904.4,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      },
+      {
+        "stage": "analyse:primary",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 1.609,
+        "peak_ram_mb": 862.8,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      }
+    ],
+    "totals": {
+      "wall_seconds": 6.718,
+      "llm_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "paid_credits": 0.0,
+      "peak_ram_mb": 904.4,
+      "gpu_peak_mb": 0.0
+    }
+  }
+}

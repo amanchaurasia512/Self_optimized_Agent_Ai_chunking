@@ -1,0 +1,76 @@
+{
+  "run_id": "P4-H2-20261213-15",
+  "created_at": "2026-12-13T11:21:43+00:00",
+  "code": {
+    "commit": "af924397ef7e160cf6b1ab98bff2410fd479cafd",
+    "uncommitted_changes": false
+  },
+  "spec_version": "v1.2",
+  "config": null,
+  "stack": {
+    "analysis": "h2_pooled",
+    "held_out_1_scores": "P3-FINAL-20261106-1",
+    "held_out_2_scores": "P3-H2-20261124-1",
+    "documents": {
+      "held-out 1": 17,
+      "held-out 2": 52
+    },
+    "budget": 2000,
+    "tuning_winner": "pdfplumber/langchain_recursive_size256_overlap0_noprefix",
+    "resamples": 2000,
+    "level": 0.95,
+    "seed": 42,
+    "final": true,
+    "test": false
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [],
+  "outputs": [
+    "data/results/h2/P4-H2-20261213-15_pooled.csv",
+    "data/results/h2/P4-H2-20261213-15_pooled_documents.csv"
+  ],
+  "output_sha256": {
+    "data/results/h2/P4-H2-20261213-15_pooled.csv": "cfb12c4fdf776fcca9e692caefb2bfea31249dc0066b1d587e8a814028c58a4f",
+    "data/results/h2/P4-H2-20261213-15_pooled_documents.csv": "422aea2bd6633cc36446121bd5758441ee64d7df6920d4cfda07259cea89a20a"
+  },
+  "costs": {
+    "stages": [
+      {
+        "stage": "h2_analyse:pooled",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 4.253,
+        "peak_ram_mb": 1046.2,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      }
+    ],
+    "totals": {
+      "wall_seconds": 4.253,
+      "llm_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "paid_credits": 0.0,
+      "peak_ram_mb": 1046.2,
+      "gpu_peak_mb": 0.0
+    }
+  }
+}

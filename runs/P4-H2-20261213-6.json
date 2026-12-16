@@ -1,0 +1,244 @@
+{
+  "run_id": "P4-H2-20261213-6",
+  "created_at": "2026-12-13T10:42:54+00:00",
+  "code": {
+    "commit": "f05cd415c2f9fa5c811a461e6f405139adf636e7",
+    "uncommitted_changes": false
+  },
+  "spec_version": "v1.2",
+  "config": null,
+  "stack": {
+    "analysis": "p4_v2",
+    "scores_run": "P3-H2-20261124-3",
+    "original_run": "P3-LOCAL-20261105-2",
+    "retriever": "hybrid",
+    "budget": 750,
+    "metric": "recall",
+    "resamples": 2000,
+    "level": 0.95,
+    "seed": 42,
+    "splits": 200,
+    "cost": "index tokens (chunk + prefix) and chunk count per document; LLM tokens not included",
+    "summary": {
+      "full": {
+        "setups": 22,
+        "documents": 29,
+        "questions": 95,
+        "questions_left_out": 105,
+        "documents_left_out": [
+          "vidore_hr_a_demographic_perspective_on_the_future_of_european_kj0125152enn",
+          "vidore_hr_undeclared_care_work_in_the_eu_tj0125004enn",
+          "vidore_industrial_afd_091005_056",
+          "vidore_industrial_afd_091005_062",
+          "vidore_industrial_to_00_25_203",
+          "vidore_industrial_to_35_1_18",
+          "vidore_pharmaceuticals_biosimilar_and_interchangeable_products_the_us_fda_perspective",
+          "vidore_pharmaceuticals_cder_new_drugs_program_2019_update",
+          "vidore_pharmaceuticals_cder_office_of_surveillance_and_epidemiology_2018_update",
+          "vidore_pharmaceuticals_cder_update_presentation",
+          "vidore_pharmaceuticals_ddi_medication_errors_ce_march_2020_dmepa_and_ismp_combined_slides_final",
+          "vidore_pharmaceuticals_final_ce_dental_caries",
+          "vidore_pharmaceuticals_olugbengaokubadejoaam2021",
+          "vidore_pharmaceuticals_ongoingfdaworkrelatedtoopioidoverdoseprevention",
+          "vidore_pharmaceuticals_pcca_internationalseminaron102518_jad_100418_stats_update",
+          "vidore_pharmaceuticals_pda_fda_slides2021_cavazzoni",
+          "vidore_pharmaceuticals_presentation_bridging_justifications_supporting_the_safety_of_excipients_in_generic_drug_products",
+          "vidore_pharmaceuticals_presentation_cder_2016_update_for_rare_diseases",
+          "vidore_pharmaceuticals_presentation_douglas_throckmorton_fdas_role_in_confronting_the_opioid_epidemic",
+          "vidore_pharmaceuticals_presentation_fdas_role_in_confronting_the_opioid_epidemic",
+          "vidore_pharmaceuticals_searchforbalancefdasapproachtotheopioidscrisis_79",
+          "vidore_pharmaceuticals_the_role_of_social_science_in_prescription_drug_promotion_at_fda_and_preview_of_upcoming_studies",
+          "vidore_pharmaceuticals_useofbayesianhierarchicalmodelsinthepresentationofsubgroupanalyses"
+        ],
+        "best_single": "docling/fixed_token_size256_overlap0_noprefix",
+        "best_single_recall": 0.8043989970156227,
+        "tied_with_best": 11,
+        "oracle": 0.8213429212331721,
+        "raw_max_oracle": 0.9291137776849232,
+        "gap": 0.016943924217549255,
+        "gap_interval": [
+          -0.004234692127477772,
+          0.04179607058977711
+        ],
+        "raw_gap": 0.12471478066930043
+      },
+      "original": {
+        "setups": 10,
+        "documents": 29,
+        "questions": 95,
+        "questions_left_out": 105,
+        "documents_left_out": [
+          "vidore_hr_a_demographic_perspective_on_the_future_of_european_kj0125152enn",
+          "vidore_hr_undeclared_care_work_in_the_eu_tj0125004enn",
+          "vidore_industrial_afd_091005_056",
+          "vidore_industrial_afd_091005_062",
+          "vidore_industrial_to_00_25_203",
+          "vidore_industrial_to_35_1_18",
+          "vidore_pharmaceuticals_biosimilar_and_interchangeable_products_the_us_fda_perspective",
+          "vidore_pharmaceuticals_cder_new_drugs_program_2019_update",
+          "vidore_pharmaceuticals_cder_office_of_surveillance_and_epidemiology_2018_update",
+          "vidore_pharmaceuticals_cder_update_presentation",
+          "vidore_pharmaceuticals_ddi_medication_errors_ce_march_2020_dmepa_and_ismp_combined_slides_final",
+          "vidore_pharmaceuticals_final_ce_dental_caries",
+          "vidore_pharmaceuticals_olugbengaokubadejoaam2021",
+          "vidore_pharmaceuticals_ongoingfdaworkrelatedtoopioidoverdoseprevention",
+          "vidore_pharmaceuticals_pcca_internationalseminaron102518_jad_100418_stats_update",
+          "vidore_pharmaceuticals_pda_fda_slides2021_cavazzoni",
+          "vidore_pharmaceuticals_presentation_bridging_justifications_supporting_the_safety_of_excipients_in_generic_drug_products",
+          "vidore_pharmaceuticals_presentation_cder_2016_update_for_rare_diseases",
+          "vidore_pharmaceuticals_presentation_douglas_throckmorton_fdas_role_in_confronting_the_opioid_epidemic",
+          "vidore_pharmaceuticals_presentation_fdas_role_in_confronting_the_opioid_epidemic",
+          "vidore_pharmaceuticals_searchforbalancefdasapproachtotheopioidscrisis_79",
+          "vidore_pharmaceuticals_the_role_of_social_science_in_prescription_drug_promotion_at_fda_and_preview_of_upcoming_studies",
+          "vidore_pharmaceuticals_useofbayesianhierarchicalmodelsinthepresentationofsubgroupanalyses"
+        ],
+        "best_single": "docling/fixed_token_size256_overlap0_noprefix",
+        "best_single_recall": 0.8043989970156227,
+        "tied_with_best": 5,
+        "oracle": 0.8178856445290383,
+        "raw_max_oracle": 0.9168795460262541,
+        "gap": 0.013486647513415608,
+        "gap_interval": [
+          -0.01580377688971675,
+          0.047403176321035946
+        ],
+        "raw_gap": 0.11248054901063151
+      },
+      "primary": {
+        "setups": 22,
+        "documents": 29,
+        "questions": 95,
+        "questions_left_out": 105,
+        "documents_left_out": [
+          "vidore_hr_a_demographic_perspective_on_the_future_of_european_kj0125152enn",
+          "vidore_hr_undeclared_care_work_in_the_eu_tj0125004enn",
+          "vidore_industrial_afd_091005_056",
+          "vidore_industrial_afd_091005_062",
+          "vidore_industrial_to_00_25_203",
+          "vidore_industrial_to_35_1_18",
+          "vidore_pharmaceuticals_biosimilar_and_interchangeable_products_the_us_fda_perspective",
+          "vidore_pharmaceuticals_cder_new_drugs_program_2019_update",
+          "vidore_pharmaceuticals_cder_office_of_surveillance_and_epidemiology_2018_update",
+          "vidore_pharmaceuticals_cder_update_presentation",
+          "vidore_pharmaceuticals_ddi_medication_errors_ce_march_2020_dmepa_and_ismp_combined_slides_final",
+          "vidore_pharmaceuticals_final_ce_dental_caries",
+          "vidore_pharmaceuticals_olugbengaokubadejoaam2021",
+          "vidore_pharmaceuticals_ongoingfdaworkrelatedtoopioidoverdoseprevention",
+          "vidore_pharmaceuticals_pcca_internationalseminaron102518_jad_100418_stats_update",
+          "vidore_pharmaceuticals_pda_fda_slides2021_cavazzoni",
+          "vidore_pharmaceuticals_presentation_bridging_justifications_supporting_the_safety_of_excipients_in_generic_drug_products",
+          "vidore_pharmaceuticals_presentation_cder_2016_update_for_rare_diseases",
+          "vidore_pharmaceuticals_presentation_douglas_throckmorton_fdas_role_in_confronting_the_opioid_epidemic",
+          "vidore_pharmaceuticals_presentation_fdas_role_in_confronting_the_opioid_epidemic",
+          "vidore_pharmaceuticals_searchforbalancefdasapproachtotheopioidscrisis_79",
+          "vidore_pharmaceuticals_the_role_of_social_science_in_prescription_drug_promotion_at_fda_and_preview_of_upcoming_studies",
+          "vidore_pharmaceuticals_useofbayesianhierarchicalmodelsinthepresentationofsubgroupanalyses"
+        ],
+        "best_single": "docling/fixed_token_size256_overlap0_noprefix",
+        "best_single_recall": 0.8043989970156227,
+        "tied_with_best": 11,
+        "oracle": 0.8180716285641567,
+        "raw_max_oracle": 0.9291137776849232,
+        "gap": 0.01367263154853392,
+        "gap_interval": [
+          -0.0069913278932159885,
+          0.038217386608407074
+        ],
+        "raw_gap": 0.12471478066930043
+      }
+    }
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/results/p3/P3-H2-20261124-3.csv.gz",
+      "sha256": "393d01cd63aab5e812b543d33206e88f43ff0b92e11465de25a240e5c004802c"
+    }
+  ],
+  "outputs": [
+    "data/results/p4/P4-H2-20261213-6_full_documents.csv",
+    "data/results/p4/P4-H2-20261213-6_full_setups.csv",
+    "data/results/p4/P4-H2-20261213-6_full_left_out.csv",
+    "data/results/p4/P4-H2-20261213-6_original_documents.csv",
+    "data/results/p4/P4-H2-20261213-6_original_setups.csv",
+    "data/results/p4/P4-H2-20261213-6_original_left_out.csv",
+    "data/results/p4/P4-H2-20261213-6_primary_documents.csv",
+    "data/results/p4/P4-H2-20261213-6_primary_setups.csv",
+    "data/results/p4/P4-H2-20261213-6_primary_left_out.csv"
+  ],
+  "output_sha256": {
+    "data/results/p4/P4-H2-20261213-6_full_documents.csv": "52800d8d1e5907dce69626d47a5e33f4a545818fa15b0f29b78d2856b869519e",
+    "data/results/p4/P4-H2-20261213-6_full_setups.csv": "a3bad87259f24bb1fcb1f8b0a3336bacc300c12752c81cb25cce1595ce526b5b",
+    "data/results/p4/P4-H2-20261213-6_full_left_out.csv": "8607092b61e660fad47af249f444e9a0901d45c01027492a60e91cd734fc07a7",
+    "data/results/p4/P4-H2-20261213-6_original_documents.csv": "ac1fc5109c2bdfadfd18f1360714ada323ff886cedc71c281c2e68739747e047",
+    "data/results/p4/P4-H2-20261213-6_original_setups.csv": "2df72cfdefd5dd61d789c9bb7f4362a40a7c92eb169b1c201db1c03abeea5a88",
+    "data/results/p4/P4-H2-20261213-6_original_left_out.csv": "6217e2a91fbef043387d823ef1c673f16d7ee1fc619e27f6f863a9cc5c8ed303",
+    "data/results/p4/P4-H2-20261213-6_primary_documents.csv": "42826645b5848d69adb83cb2660968104e1206f6efdcea5a96eb528dd81500a8",
+    "data/results/p4/P4-H2-20261213-6_primary_setups.csv": "a3bad87259f24bb1fcb1f8b0a3336bacc300c12752c81cb25cce1595ce526b5b",
+    "data/results/p4/P4-H2-20261213-6_primary_left_out.csv": "8607092b61e660fad47af249f444e9a0901d45c01027492a60e91cd734fc07a7"
+  },
+  "costs": {
+    "stages": [
+      {
+        "stage": "analyse:full",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 1.607,
+        "peak_ram_mb": 762.3,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      },
+      {
+        "stage": "analyse:original",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 0.75,
+        "peak_ram_mb": 762.5,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      },
+      {
+        "stage": "analyse:primary",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 1.605,
+        "peak_ram_mb": 758.6,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      }
+    ],
+    "totals": {
+      "wall_seconds": 3.962,
+      "llm_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "paid_credits": 0.0,
+      "peak_ram_mb": 762.5,
+      "gpu_peak_mb": 0.0
+    }
+  }
+}
