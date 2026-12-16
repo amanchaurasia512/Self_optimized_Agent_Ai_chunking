@@ -2023,3 +2023,8 @@ Order: this note is committed first; code changes follow with tests, and the rep
 2. Reported results: item 1 P4-MC-20261213-1; item 2 P4-BOUND-20261213-1; item 3 at 750 P4-LOCAL-20261213-1, P4-FINAL-20261213-1 and H2-4 to H2-9; item 3 at 2,000 P4-LOCAL-20261213-3, P4-FINAL-20261213-2 and H2-10 to H2-15; item 4 A-2; item 5 A-3; item 7 A-4 (outputs identical to A-1); item 8 A-5 (sample), A-LOCAL-20261216-1 (answers, 100 of 100) and A-LOCAL-20261216-2 (analysis). Item 6 needed no run.
 3. Not reported: P4-LOCAL-20261213-2 (duplicate of -1, identical outputs); A-6 (closed-book attempt that did not finish) and A-7 (all 100 calls failed, note (hh)); A-8 (analysis of A-7). The empty-context table of A-8 is identical to that of A-LOCAL-20261216-2, which is the one reported.
 4. The 116 reported output files and all 32 run records are locked in docs/paper_checksums_v1.7.txt. The outputs of the gates, the duplicate and the failed attempt are not locked there; their records are.
+
+(jj) Note (16 Dec 2026), note (ii) item 1: the gates were re-run after commit af92439, at commit bc92314 (uncommitted_changes false; scripts/h2_analyse.py is the same at both commits). Result: REPRODUCED, all four, checked with scripts/audit/reproduce.py.
+1. Item 3, budget 1,250: P4-H2-20261216-1 (side), -2 (exclusion) and -3 (pooled) are byte-identical to P4-H2-20261124-4, -5 and -6.
+2. Item 7: A-LOCAL-20261216-3 reproduces A-LOCAL-20261209-5 apart from the added third group (35 questions).
+These are gate records, not reported results; the reported runs of note (ii) are unchanged. They are not in docs/paper_checksums_v1.7.txt.
