@@ -5,10 +5,15 @@ by its run id into data/rq6/posthoc/ (never overwritten) and a run record (A-LOC
     .venv/bin/python -m src.agent.rq6_posthoc closed-book-sample     (ff) 8: the 100-question stratified sample (no API)
     .venv/bin/python -m src.agent.rq6_posthoc closed-book-answers --sample <run id>   Gemini, empty context (API; resumes)
     .venv/bin/python -m src.agent.rq6_posthoc closed-book-analyse --sample <run id>   scores, next to tool and baseline
+    .venv/bin/python -m src.agent.rq6_posthoc key-check                (kk) 13: one Gemini call; prints OK or the error code
+    .venv/bin/python -m src.agent.rq6_posthoc memory-answers --sample <run id>   (kk) 13: Gemini, own knowledge (API; resumes)
+    .venv/bin/python -m src.agent.rq6_posthoc memory-analyse --sample <run id>   scores, next to tool, baseline, closed-book
 Inputs are the locked RQ6 files (measures A-LOCAL-20261209-4, analysis rows A-LOCAL-20261209-5, the contexts, Gemini
 and Haiku answers, the scan checks in data/rq6/cache); no document content is printed."""
 import argparse
 import json
+import re
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -54,15 +59,15 @@ def frozen_questions():
     return {row["qid"]: row for row in read_questions(rq6.questions_file())}
 
 
-def write(run_id, step, tables, inputs, stack, records_dir, machine, folder=POSTHOC):
+def write(run_id, step, tables, inputs, stack, records_dir, machine, folder=POSTHOC, spec=SPEC, mode=None):
     """Every table to <folder>/<run id>_<name>.csv (refused if one exists), then the run record."""
     outputs = {name: Path(folder) / f"{run_id}_{name}.csv" for name in tables}
     refuse_existing(outputs.values(), step)
     Path(folder).mkdir(parents=True, exist_ok=True)
     for name, table in tables.items():
         table.to_csv(outputs[name], index=False)
-    record = rq6.write_record(manifest.build_manifest(run_id, SPEC, {"agent_mode": f"rq6_ff_{step}", **stack}, inputs,
-                                                      list(outputs.values()), {}, machine), records_dir)
+    record = rq6.write_record(manifest.build_manifest(run_id, spec, {"agent_mode": mode or f"rq6_ff_{step}", **stack},
+                                                      inputs, list(outputs.values()), {}, machine), records_dir)
     print("\n".join(f"-> {project_path(path)}" for path in outputs.values()) + f"\nrun record: {project_path(record)}")
 
 
@@ -301,15 +306,141 @@ def closed_book_analyse(sample, records_dir, machine, folder=CLOSED_BOOK, root=r
     print(means.to_string(index=False), "\n", empty.to_string(index=False))
 
 
+# ---------- (kk) 13: memory check ----------
+
+SPEC_KK = "spec_v1.2-kk"
+MEMORY = rq6.OUTPUT / "memory"
+MEMORY_SETUP = "memory"
+# Word for word from note (kk) 13; {document_name} stands for the note's {document name}.
+MEMORY_PROMPT = ('The question is about the document named "{document_name}". Answer from your own knowledge. '
+                 "Give only the answer, as short as possible. If you do not know, reply exactly: not found. "
+                 "Question: {question}")
+HEX_NAME = re.compile(r"[0-9a-f]{32}")
+ALL, DESCRIPTIVE, HEX = "all", "descriptive_name", "hex_name"
+
+
+def document_name(pdf):
+    """(kk) 13: the file name in the pdf column, without folder and without the ".pdf" extension (both sets alike)."""
+    return Path(pdf).name.removesuffix(".pdf")
+
+
+def name_group(pdf):
+    """hex_name when the document name is a 32-character hex string (no hint to the model), else descriptive_name."""
+    return HEX if HEX_NAME.fullmatch(document_name(pdf)) else DESCRIPTIVE
+
+
+def memory_lines(questions_file):
+    """One line per sampled question for test4_llm.answers: empty context, the document name for the prompt."""
+    return [{"qid": row["qid"], "pdf": row["pdf"], "kind": row["kind"], "question": row["question"],
+             "document_name": document_name(row["pdf"]), "context": "", "tokens_read": 0, "memory": True}
+            for row in read_questions(questions_file)]
+
+
+def prepare_memory(sample, folder=MEMORY, closed=CLOSED_BOOK):
+    """data/rq6/memory/<sample>/: the sample's questions.csv and the memory context lines, written once. On a resume the
+    existing files must be byte-identical to what would be written; they are never rewritten."""
+    source, target = Path(closed) / sample, Path(folder) / sample
+    if not (source / "questions.csv").exists():
+        raise SystemExit(f"no closed-book sample {sample} in {project_path(closed)}")
+    files = {target / "questions.csv": (source / "questions.csv").read_bytes(),
+             target / CONTEXTS: "".join(json.dumps(line, ensure_ascii=False) + "\n"
+                                        for line in memory_lines(source / "questions.csv")).encode("utf-8")}
+    present = [path for path in files if path.exists()]
+    if present:
+        differ = [project_path(path) for path, content in files.items() if not path.exists() or path.read_bytes() != content]
+        if differ:
+            raise SystemExit(f"memory-answers refused, existing files differ from the sample (nothing written): {', '.join(differ)}")
+        return target
+    target.mkdir(parents=True, exist_ok=True)
+    for path, content in files.items():
+        path.write_bytes(content)
+    return target
+
+
+def memory_answers(sample, records_dir, machine, folder=MEMORY, closed=CLOSED_BOOK):
+    """Gemini with the closed-book settings (model, settings, pacing, keys GEMINI_KEY_1..n, per-minute waits) and
+    MEMORY_PROMPT, through test4_llm.answers: its own answers file in data/rq6/memory/<sample>/; a saved answer or failure
+    is never asked again, so the same command continues a stopped session; a 401/403 stops at the first call."""
+    from src.agent import providers, test4_llm
+    target = prepare_memory(sample, folder, closed)
+    keys = providers.gemini_key_entries(test4_llm.MODELS["gemini"]["model"])
+    test4_llm.answers("gemini", target / "questions.csv", target, records_dir, machine, mode="rq6_kk_memory_gemini",
+                      test_prefix="test_rq6_", gemini_entries=keys or None, minute_waits=rq6.MINUTE_WAITS,
+                      prompt_template=MEMORY_PROMPT)
+
+
+def set_means(frame):
+    """Per name group (all, descriptive_name, hex_name), set and setup: questions, documents and document means."""
+    groups = [(ALL, frame)] + [(group, frame[frame["name_group"] == group]) for group in (DESCRIPTIVE, HEX)]
+    return pd.DataFrame([{"name_group": group, "set": name, "setup": setup, "questions": int(part["qid"].nunique()),
+                          "documents": int(part["pdf"].nunique()),
+                          **{column: document_mean(part, column) for column in ANSWER_MEASURES if part[column].notna().any()}}
+                         for group, subset in groups for (name, setup), part in subset.groupby(["set", "setup"])])
+
+
+def memory_analyse(sample, records_dir, machine, folder=MEMORY, closed=CLOSED_BOOK, root=rq6.OUTPUT, out=POSTHOC):
+    """The memory answers scored with the RQ6 answer measures and the existing not-found rule (rq6.answer_rows), next to
+    the same questions' closed-book, Gemini tool and baseline answers; per set, for all questions and split by name group."""
+    questions = frozen_questions()
+    chosen = set(pd.read_csv(Path(closed) / sample / "sample.csv")["qid"])
+    lines = read_lines(Path(folder) / sample / GEMINI_FILE)
+    counts = Counter(line["qid"] for line in lines)
+    missing, twice = sorted(chosen - set(counts)), sorted(key for key, count in counts.items() if count > 1)
+    if missing or twice:
+        raise SystemExit(f"memory-analyse refused: {len(missing)} sampled questions have no answer line, "
+                         f"{len(twice)} have more than one")
+    rows = [rq6.answer_rows(Path(folder), questions, GEMINI_FILE, [sample]).replace({"setup": {sample: MEMORY_SETUP}}),
+            rq6.answer_rows(Path(closed), questions, GEMINI_FILE, [sample]).replace({"setup": {sample: CLOSED_SETUP}}),
+            rq6.answer_rows(root, questions, GEMINI_FILE, list(rq6.ANSWER_SETUPS))]
+    frame = pd.concat([part[part["qid"].isin(chosen)] for part in rows])
+    frame = frame.assign(pdf=frame["qid"].map(lambda key: questions[key]["pdf"]),
+                         set=frame["qid"].map(lambda key: question_set(questions[key])),
+                         name_group=frame["qid"].map(lambda key: name_group(questions[key]["pdf"])))
+    means = set_means(frame)
+    hex_part = frame[(frame["name_group"] == HEX) & (frame["setup"] == MEMORY_SETUP)]
+    run_id = session_id(records_dir, machine)
+    stack = {"sample": sample, "failures": sum("failure" in line for line in lines), "llm": MODELS["gemini"]["model"],
+             "prompt": MEMORY_PROMPT, "document_name": "file name of the pdf column, no folder, no .pdf",
+             "hex_name": HEX_NAME.pattern, "hex_documents": int(hex_part["pdf"].nunique()),
+             "hex_questions": int(hex_part["qid"].nunique())}
+    inputs = [Path(closed) / sample / "sample.csv", Path(folder) / sample / GEMINI_FILE, Path(closed) / sample / GEMINI_FILE,
+              *(Path(root) / name / GEMINI_FILE for name in rq6.ANSWER_SETUPS)]
+    write(run_id, "memory", {"memory_rows": frame, "memory": means}, inputs, stack, records_dir, machine, folder=out,
+          spec=SPEC_KK, mode="rq6_kk_memory_analyse")
+    print(means.to_string(index=False))
+
+
+def key_check():
+    """One short Gemini call with the first key GEMINI_KEY_1 and the closed-book settings; prints only OK or the error
+    code (never the key or the reply). Not a study step: no answer is saved and no run record is written."""
+    from src.agent import providers, test4_llm
+    keys = providers.gemini_key_entries(test4_llm.MODELS["gemini"]["model"])
+    if not keys:
+        raise SystemExit("no GEMINI_KEY_1")
+    settings = {"max_output_tokens": test4_llm.MAX_OUTPUT_TOKENS, "thinking_config": test4_llm.MODELS["gemini"]["thinking"][1]}
+    try:
+        providers.ask_entry(keys[0], "Reply with the word OK.", settings)
+    except providers.AuthError as error:
+        raise SystemExit(str(error.code)) from None
+    except providers.RateLimit:
+        raise SystemExit("429") from None
+    except providers.Overloaded:
+        raise SystemExit("503") from None
+    except providers.ProviderError as error:
+        code = re.search(r"\b[45]\d\d\b", str(error))
+        raise SystemExit(code.group(0) if code else "error") from None
+    print("OK")
+
+
 def main():
     arg_parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     arg_parser.add_argument("step", choices=("oracle", "doc-types", "closed-book-sample", "closed-book-answers",
-                                             "closed-book-analyse"))
-    arg_parser.add_argument("--sample", help="closed-book-answers, closed-book-analyse: the sample's run id")
+                                             "closed-book-analyse", "key-check", "memory-answers", "memory-analyse"))
+    arg_parser.add_argument("--sample", help="closed-book-answers/-analyse, memory-answers/-analyse: the sample's run id")
     arg_parser.add_argument("--records-dir", default=str(manifest.RUNS_DIR))
     arg_parser.add_argument("--machine", default="laptop")
     args = arg_parser.parse_args()
-    if args.step.startswith("closed-book-") and args.step != "closed-book-sample" and not args.sample:
+    if args.step in ("closed-book-answers", "closed-book-analyse", "memory-answers", "memory-analyse") and not args.sample:
         arg_parser.error(f"{args.step} needs --sample")
     if args.step == "oracle":
         oracle(args.records_dir, args.machine)
@@ -319,8 +450,14 @@ def main():
         closed_book_sample(args.records_dir, args.machine)
     elif args.step == "closed-book-answers":
         closed_book_answers(args.sample, args.records_dir, args.machine)
-    else:
+    elif args.step == "closed-book-analyse":
         closed_book_analyse(args.sample, args.records_dir, args.machine)
+    elif args.step == "key-check":
+        key_check()
+    elif args.step == "memory-answers":
+        memory_answers(args.sample, args.records_dir, args.machine)
+    else:
+        memory_analyse(args.sample, args.records_dir, args.machine)
 
 
 if __name__ == "__main__":

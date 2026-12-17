@@ -346,10 +346,12 @@ def answer_with_retries(caller, prompt, sleep):
 
 
 def answers(model_key, questions_file, output_dir, records_dir, machine, limit=None, sleep=time.sleep,
-            clock=time.monotonic, mode=None, test_prefix="test_at4llm_", gemini_entries=None, minute_waits=0):
+            clock=time.monotonic, mode=None, test_prefix="test_at4llm_", gemini_entries=None, minute_waits=0,
+            prompt_template=ANSWER_PROMPT):
     """mode names the step in the run records (default test4_answers_<model>; src.agent.rq6 passes its own);
     gemini_entries: the Gemini keys to use in turn (default: entry gemini-a only); minute_waits: per-minute limits
-    waited out in a row before the session stops (default 0: stop at once, as agent test 4 ran)."""
+    waited out in a row before the session stops (default 0: stop at once, as agent test 4 ran); prompt_template:
+    filled with the context line's context, question and document_name (default ANSWER_PROMPT, as every earlier run)."""
     spec, mode = MODELS[model_key], mode or f"test4_answers_{model_key}"
     questions = read_questions(questions_file)
     context_lines = {line["qid"]: line for line in read_lines(Path(output_dir) / CONTEXTS)}
@@ -374,7 +376,8 @@ def answers(model_key, questions_file, output_dir, records_dir, machine, limit=N
     done, failures, stopped = [], [], None
     with output.open("a", encoding="utf-8") as handle:
         for line in todo:
-            prompt = ANSWER_PROMPT.format(context=line["context"], question=line["question"])  # never the gold
+            prompt = prompt_template.format(context=line["context"], question=line["question"],  # never the gold
+                                            document_name=line.get("document_name", ""))
             try:
                 reply, tries, detail = answer_with_retries(caller, prompt, sleep)
             except providers.RateLimit as limit:  # quota or rate limit: nothing saved for this qid; stop the session
@@ -391,7 +394,7 @@ def answers(model_key, questions_file, output_dir, records_dir, machine, limit=N
             else:
                 done.append(line["qid"])
                 append_line(handle, {**base, **reply, "answer_seconds": detail})
-    stack = {**opening, "llm": caller.info(), "answer_prompt": ANSWER_PROMPT,
+    stack = {**opening, "llm": caller.info(), "answer_prompt": prompt_template,
              "contexts": project_path(Path(output_dir) / CONTEXTS), "questions": project_path(questions_file),
              "ended_at": now(),
              "skipped_already_saved": len(answerable) - len([line for line in answerable if line["qid"] not in saved]),
