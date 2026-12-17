@@ -1,0 +1,68 @@
+{
+  "run_id": "A-LOCAL-20261217-2",
+  "created_at": "2026-12-17T15:28:16+00:00",
+  "code": {
+    "commit": "fa34ef7d16b3cc840e61c7d6cb022dcb80445e23",
+    "uncommitted_changes": true
+  },
+  "spec_version": "spec_v1.2-kk",
+  "config": null,
+  "stack": {
+    "agent_mode": "rq6_kk_memory_analyse",
+    "sample": "A-LOCAL-20261213-5",
+    "failures": 0,
+    "llm": "gemini-3.5-flash-lite",
+    "prompt": "The question is about the document named \"{document_name}\". Answer from your own knowledge. Give only the answer, as short as possible. If you do not know, reply exactly: not found. Question: {question}",
+    "document_name": "file name of the pdf column, no folder, no .pdf",
+    "hex_name": "[0-9a-f]{32}",
+    "hex_documents": 11,
+    "hex_questions": 19
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "data/rq6/closed_book/A-LOCAL-20261213-5/sample.csv",
+      "sha256": "06a4e049901a8ffb75fea4ad6be7e33d567c46c53f3548078cd24653ae6e7764"
+    },
+    {
+      "path": "data/rq6/memory/A-LOCAL-20261213-5/answers_gemini-3.5-flash-lite.jsonl",
+      "sha256": "540ae3885ca11893f8c2ba5c555f39e0c17f8534f08f0d73c390c45727bf75a8"
+    },
+    {
+      "path": "data/rq6/closed_book/A-LOCAL-20261213-5/answers_gemini-3.5-flash-lite.jsonl",
+      "sha256": "38381c80cedf050df390584927d9609765e4b2a3bb3903268a988fc4fe317488"
+    },
+    {
+      "path": "data/rq6/tool/answers_gemini-3.5-flash-lite.jsonl",
+      "sha256": "544133fc83917d301efd4d1c209d5efa9a72a75907b9b5a14a87f3c793ffa19b"
+    },
+    {
+      "path": "data/rq6/baseline/answers_gemini-3.5-flash-lite.jsonl",
+      "sha256": "957afe95fe0afdaa29799a3a746d9af4bcf4ef2314edc0fa585068dc023507b3"
+    }
+  ],
+  "outputs": [
+    "data/rq6/posthoc/A-LOCAL-20261217-2_memory_rows.csv",
+    "data/rq6/posthoc/A-LOCAL-20261217-2_memory.csv"
+  ],
+  "output_sha256": {
+    "data/rq6/posthoc/A-LOCAL-20261217-2_memory_rows.csv": "29f04e060cef71c2d24eba67d984ea41a73eb0d10b49776e0338dcc814514ac8",
+    "data/rq6/posthoc/A-LOCAL-20261217-2_memory.csv": "f15aefdc1911a25912b414982f7f9337ff6bd8052b9f2e68edbd3c1e6781d6d6"
+  },
+  "costs": {}
+}
