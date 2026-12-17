@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from scripts.p4_analyse import analyse, split_half_oracle, tied_with_best
+from scripts.p4_analyse import analyse, resampled_means, split_half_oracle, tied_with_best
 from scripts.rq1_mc_sensitivity import verdict
 from scripts.rq5_parser_compare import holm
 from src.agent.rq6 import bootstrap_p, p_text
@@ -64,9 +64,11 @@ def test_prefix_tokens_count_against_the_budget(characters):
 
 
 def test_overlapping_text_is_counted_once(characters):
-    """Chunks [0,6) and [4,10) overlap on [4,6). Budget 10: the first chunk costs 6, the second only its unread part
-    [6,10), 4 tokens; total 10, all 10 gold characters read: recall 1.0, full. Counted twice, it would need 12."""
-    result = recall([chunk(0, 6), chunk(4, 10)], "abcdefghij", [(0, 10)], 10)
+    """Chunks [0,6) and [4,10) overlap on [4,6); gold is [6,10), 4 characters, only in the second chunk. Budget 10: the
+    first chunk costs 6, the second only its unread part [6,10), 4 tokens; total 10, all 4 gold characters read:
+    recall 1.0, full. Counted twice (fix list F29), the second chunk would cost 6 and be cut to [4,8) at the budget:
+    gold [6,8), 2 of 4, recall 0.5."""
+    result = recall([chunk(0, 6), chunk(4, 10)], "abcdefghij", [(6, 10)], 10)
     assert result["recall"] == pytest.approx(1.0) and result["full"] and result["tokens_read"] == 10
 
 
@@ -104,6 +106,19 @@ def test_tie_rule_drops_clearly_worse_setups_and_keeps_the_rest():
                         index=pd.Index([f"d{number:02}" for number in range(20)], name="doc_id"))
     tied = tied_with_best(docs, np.random.default_rng(0))
     assert tied.to_dict() == {"a": True, "b": False, "c": True}
+
+
+def test_tie_rule_uses_the_95_percent_interval_not_90():
+    """Fix list F31 (S10 tie level). 10 documents, best minus x per document: -0.235, -0.135, -0.035, 0.065, 0.115,
+    0.165, 0.215, 0.265, 0.315, 0.365 (mean 0.065). With seed 0 the 2.5% quantile of the resampled (best - x) is
+    below 0 and the 5% quantile above 0: tied at the 95% level (S10), not tied at 90%. x must be tied."""
+    differences = np.array([-0.235, -0.135, -0.035, 0.065, 0.115, 0.165, 0.215, 0.265, 0.315, 0.365])
+    docs = pd.DataFrame({"best": 0.5 + differences / 2, "x": 0.5 - differences / 2},
+                        index=pd.Index([f"d{number}" for number in range(10)], name="doc_id"))
+    means = resampled_means(docs.to_numpy(), np.random.default_rng(0))  # the draws tied_with_best makes with seed 0
+    lower_95, lower_90 = np.quantile(means[:, 0] - means[:, 1], [0.025, 0.05])
+    assert lower_95 < 0 < lower_90
+    assert tied_with_best(docs, np.random.default_rng(0)).to_dict() == {"best": True, "x": True}
 
 
 def test_cost_never_breaks_a_tie():
