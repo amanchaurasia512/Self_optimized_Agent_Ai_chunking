@@ -14,6 +14,8 @@ reference answers, gold spans, document excerpts, or answers a model wrote from 
 | MP-DocVQA | MIT at the source (rubentito/mp-docvqa); the copy we read (lmms-lab/MP-DocVQA) states none; document images: **unknown** | https://huggingface.co/datasets/rubentito/mp-docvqa | data/external/mpdocvqa/selected_questions.json (questions, answer lists); data/results/aq/sample.csv (questions, references); data/agent_test4/questions.csv, data/agent_test4/batch_questions.csv and run2_langchain_recursive_size256_overlap0_noprefix/batch_questions.csv (questions, gold answers) |
 | Indian regulatory documents (GOLDEN_200) | Apache-2.0 (repository, commit 654c512); PDFs: Government of India documents, licence **unknown** | https://github.com/shubham-61291/pre_generation_rag_retrieval_benchmark | data/results/aq/sample.csv (questions, references); data/results/aq/judge_check.csv (questions, references, model answers); runs/tests/test_p3_hand_check_20_cases.txt (questions, gold spans, document excerpts: PDF text, licence unknown) |
 | ViDoRe V3 (HR, Industrial, Pharmaceuticals; Loison et al., ACL 2026) | CC BY 4.0 (annotations, query-document relevance judgments, related metadata; dataset cards, checked 2026-11-25); source documents and parsed text: their publishers' licences, given per document in `documents_metadata["license"]`; not redistributed | https://huggingface.co/datasets/vidore/vidore_v3_hr, https://huggingface.co/datasets/vidore/vidore_v3_industrial, https://huggingface.co/datasets/vidore/vidore_v3_pharmaceuticals | none (the held-out set 2 result files hold document ids, query ids, scores and statistics only) |
+| MMLongBench-Doc (RQ6) | **CC BY-NC 4.0** (data; GitHub README badge, checked 2026-12-17; the dataset card states none); code Apache-2.0 by badge, but the README notice says "The data and code are intended and licensed for research use only" | https://github.com/mayubo2333/MMLongBench-Doc, https://huggingface.co/datasets/yubo2333/MMLongBench-Doc | none: used for research only; its PDFs, questions and answers are not redistributed (docs/rq6_manifest.json holds dataset ids and revisions only) |
+| CUAD v1, RQ6 mixed set (50 contracts with 30% of pages turned into images) | CC BY 4.0 (as CUAD v1) | https://huggingface.co/datasets/theatticusproject/cuad | none: questions, contexts and answers stay in git-ignored data/rq6/ |
 | PeerQA (Baumgärtner, Briscoe, Gurevych, NAACL 2025) | CC BY-NC-SA 4.0 (QA data, README of peerqa-data-v1.0); papers: their venues' licences, PDFs not redistributed | https://huggingface.co/datasets/UKPLab/PeerQA | none: not used (replaced by ViDoRe V3, see spec v1.2, "Held-out set 2: ViDoRe V3") |
 | Adaptive Chunking code (ekimetrics/adaptive-chunking, commit ea87ce8) | MIT (src/chunk/vendor/LICENSE_adaptive_chunking) | https://github.com/ekimetrics/adaptive-chunking | src/chunk/vendor/ (code); src/chunk/few_shot_examples/hccr_report_md_adi.json (a document excerpt shipped in that repository; licence of the underlying document **unknown**) |
 
@@ -23,6 +25,10 @@ for instance the CCS Conduct Rules sub-rule quoted in spec/spec_v1.1.md.
 Not distributed: data/results/aq/answers.jsonl (model answers written from document context for CUAD, OHR-Bench,
 Indian, MP-DocVQA and FinanceBench documents). It is listed with its SHA-256 in docs/paper_checksums.txt, so a copy
 can be checked; scripts/redraw_judge_check.py needs it.
+
+data/results/aq/judge_check.csv is distributed although it holds 40 model answers, some written from documents whose
+licence is unknown (OHR-Bench PDFs, Indian, MP-DocVQA): it holds the hand labels of the AQ judge check (spec v1.2, "AQ
+judge check") and cannot be redrawn without answers.jsonl, so it is the only way to recompute that check.
 
 Agent test 4 (runs 1 and 2, folder data/agent_test4/ and its subfolder
 run2_langchain_recursive_size256_overlap0_noprefix/). Distributed: questions.csv and batch_questions.csv (questions
@@ -38,6 +44,10 @@ Model-written text: the answers in data/results/aq/judge_check.csv were written 
 retrieved document text. data/results/aq/judgements.jsonl holds only the judge's scores (replies of at most three
 characters), and data/results/golden_check/ holds labels, identifiers, counts and one note by the author; neither
 contains source text.
+
+Personal data: CUAD contracts are public SEC filings and contain names of companies and of individual signatories;
+question and gold-answer files tracked in the repository include such names. 694 tracked run records (2026-12-20; 691 in audit S4) contain the
+author's local user name and host name (in paths and `environment.host`); run records are never edited.
 
 The project's own code is under the MIT License (LICENSE, added 2026-11-18). It does not cover the files listed
 above, which keep their sources' terms.

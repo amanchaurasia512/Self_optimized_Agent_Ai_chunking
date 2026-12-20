@@ -44,7 +44,10 @@ is assigned here that the spec does not give.
 | §11 held-out 2: RQ2 per corpus | descriptive | :1446, :1651 |
 | §12 agent test 4: LLM comparison | not in paper 1 | "reference only, not in paper 1" :1702, :1712; `spec/agent_v1.md:274` |
 | §13 agent test 4 runs 1 and 2 (Gemini) | descriptive | "A test of the tool, not a research claim" :1237-1238; runs "compared descriptively" :1823 |
-| RQ6 (agent run 3) | post hoc; not run yet | "post hoc in status, though fixed before running" :1827 |
+| RQ6 (agent run 3), Gemini tool vs baseline (§14) | post hoc | "post hoc in status, though fixed before running" :1827; run records and roles, note (bb) :1958 |
+| RQ6, Claude Haiku 5.5 comparisons (§14) | post hoc; outside the Holm family | :1827; Haiku settings, note (u) :1853 |
+| Phase 3 analyses: seeds, gain bounds, RQ1 at 750 and 2,000, RQ6 oracle, document types, note (l) third group, closed-book (§15) | post hoc, descriptive | "All are post hoc and descriptive, outside every Holm family" note (ff) :2002 |
+| Memory check (§15) | post hoc, descriptive | note (kk) item 13 :2049; result note (ll) :2051 |
 
 ## 1. Main question: per-document choice versus one fixed setup (held-out)
 
@@ -302,7 +305,7 @@ push, so the published history was never rewritten). Run times from the run reco
 
 ### 8.4 Datasets
 
-Licences checked on each dataset's official page (2026-11-14).
+Licences checked on each dataset's official page (2026-11-14; ViDoRe V3 and MMLongBench-Doc on 2026-12-17).
 
 | Dataset | Source | Licence | How the questions were made |
 |---|---|---|---|
@@ -313,13 +316,17 @@ Licences checked on each dataset's official page (2026-11-14).
 | FinanceBench | PatronusAI/financebench | **CC BY-NC 4.0** (annotations); PDFs are public SEC filings | Written by financial-analyst annotators (arXiv 2311.11944) |
 | MP-DocVQA | rubentito/mp-docvqa (read from lmms-lab/MP-DocVQA) | MIT at the source; the lmms-lab copy states none | Reused from SP-DocVQA |
 | Indian regulatory (GOLDEN_200) | github.com/shubham-61291/pre_generation_rag_retrieval_benchmark (commit 654c512); arXiv 2609.31660 | Apache-2.0 (repository); PDFs are Government of India documents, no licence stated | LLM-generated against verbatim evidence, 10% manual spot-check, deduplicated, no inter-annotator agreement |
+| ViDoRe V3 (held-out set 2: HR, Industrial, Pharmaceuticals) | HF vidore/vidore_v3_hr, vidore_v3_industrial, vidore_v3_pharmaceuticals | CC BY 4.0 (annotations, qrels, metadata; dataset cards); documents under their publishers' licences (public domain, CC BY 4.0 or Distribution Statement A; spec v1.2 :1323-1324), given per document in `documents_metadata["license"]` | Dataset card: queries are either written by humans or made by a synthetic-data (LLM) pipeline (field `query_generator`: "human" or "sdg"; `query_generation_pipeline` names the pipeline); each query has human-verified relevant pages and human bounding boxes; the `answer` field is "merged from human annotations using an LLM". The share of human vs synthetic queries in our 286 eligible queries is not counted here. Gold here: the boxes of each query's score-2 pages (spec v1.2, "Held-out set 2: ViDoRe V3") |
+| MMLongBench-Doc (RQ6) | HF yubo2333/MMLongBench-Doc; github.com/mayubo2333/MMLongBench-Doc | **CC BY-NC 4.0** (data; GitHub README badge; the dataset card states none); code Apache-2.0 by badge, but the README notice says "The data and code are intended and licensed for research use only" | GitHub README: questions "either curated from existing datasets or newly-annotated by expert-level annotators"; 22.5% are designed to be unanswerable. Used here: text and/or table questions and all unanswerable ones (spec v1.2 :1828) |
+| CUAD v1, RQ6 mixed set | as CUAD v1 | CC BY 4.0 | 50 contracts not used elsewhere, 30% of pages replaced by images with no text layer, 3 questions per contract by the agent test 4 sampling rule (spec v1.2 :1828) |
 
 - The two CC BY-NC sources allow research use; files derived from them keep the attribution and non-commercial
   terms. One such file is tracked: data/results/aq/sample.csv holds one FinanceBench question and its reference.
   Several tracked files hold question, reference, answer or document text from other sources; NOTICE.md lists them by
   source, with the licence of each and "unknown" where none is stated (the OHR-Bench, Indian and MP-DocVQA documents
-  themselves). data/results/aq/answers.jsonl (model answers) is checksummed but not distributed. The repository has
-  no licence of its own. (Corrects the earlier "not in the repository"; spec Errata 2026-11-15, distributed data.)
+  themselves). data/results/aq/answers.jsonl (model answers) is checksummed but not distributed. The project's own
+  code is under the MIT License (LICENSE, added 2026-11-18); it does not cover the third-party data and text, which
+  keep their sources' terms (NOTICE.md). (This corrects the earlier "The repository has no licence of its own".)
 - **GOLDEN_200 provenance gaps:** the generating LLM, prompt and date; who spot-checked which questions and with what
   result; the corpus manifest (source URLs, retrieval dates, PDF hashes) the README describes; any licence for the four
   PDFs; any release tag or DOI. The Indian questions are LLM-generated, lightly checked gold.
@@ -345,6 +352,29 @@ From 650 run records. Hours are wall-clock time of recorded stages, not core-hou
   budget, setups and context building are identical across both code versions.
 - The 500-call daily limit applies per API key. On 11-10 the author switched to further free-tier keys after keys hit
   the limit.
+
+**All run records to 17 Dec 2026** (fix list F14). Same stage rules as above (GPU hours: stages on a GPU; CPU hours:
+the others; rules of `data/results/supplementary-20261114/tools/tables.py`, split by `created_at`), applied to every
+record in `runs/` (406) and `runs/tests/` (510); recomputed 2026-12-20 from the run records, not a locked file. The 14 Nov column has 271 records, 3
+more than the table above (P4 records written later that day); its hours are the same.
+
+| | Study, to 14 Nov | Study, 15 Nov-17 Dec | Test runs, all |
+|---|---|---|---|
+| Run records | 271 | 135 | 510 |
+| GPU hours (Kaggle T4) | 19.5 | **9.0** (agent: RQ6 and agent test 4 index and contexts 4.4; P3 embedding: held-out 2, extension, second embedder 3.6; P1 0.6; P2 0.3) | 0.35 |
+| CPU hours | 10.8 | **5.3** (laptop) | 2.7 |
+| Gemini calls, LLM chunkers | 360 | 0 | 0 |
+| Gemini calls, AQ answers in run records | 640 | 0 | 0 |
+| Gemini answer calls in agent sessions (agent test 4, RQ6, closed-book, memory check) | (86, counted as above) | 1,894 in run records (1,793 answers + 101 failed calls, 100 of them the 401 run A-LOCAL-20261213-7); plus 342 tool answers of A-LOCAL-20261208-19, whose record was never closed | 61 (59 answers + 2 failed) |
+| qwen2.5:3b answer calls (agent test 4) | 0 | 100 | 4 |
+| Claude Haiku 5.5 batches: input / output tokens, cost | 0 | 11.39 M / 0.63 M, USD 0.73 | 0.11 M / 0.01 M, USD 0.01 |
+| LlamaParse credits | 1,711 | 0 | 0 |
+
+- ⚠️ Not in any run record: the 342 RQ6 tool answers of A-LOCAL-20261208-19 (status "running"; 668 − 27 − 299, from
+  data/rq6/tool/answers_gemini-3.5-flash-lite.jsonl) and the calls of the unfinished A-LOCAL-20261213-6; the Qwen3-8B judge's GPU time; 200 of the 300 qwen2.5:3b answers (§12); the 1,661 AQ
+  answers above. Gemini answer tokens are in the answer files, not in the run records.
+- Hours are wall-clock time of recorded stages; an agent answer session records no stages, so its pacing waits are
+  not in the hours.
 
 ### 8.6 Robustness: tuning results without the Indian documents
 
@@ -596,6 +626,122 @@ of paper 1.
   10-day gap is disclosed because a hosted model can change behind the same name.
 - Answer seconds include the pacing wait. By token count, no run 1 answer reached the 256-token cap (longest 252).
   Run 1 stored no finish reasons.
+
+## 14. RQ6: the tool versus library defaults on unseen PDFs (agent run 3, post hoc)
+
+Source: spec v1.2 "RQ6 test, agent run 3" (:1827) and notes (u) to (ee); reported runs A-LOCAL-20261209-4
+(measures), -5 (analyse) and -6 (Haiku summary) at commit eef352a, byte-identical to A-LOCAL-20261208-24 to -26;
+locked in `docs/paper_checksums_v1.5.txt`. ✅ checked against `data/rq6/A-LOCAL-20261209-5_analysis_comparisons.csv`,
+`..._analysis.json` and `data/haiku/A-LOCAL-20261209-6_haiku_summary.json`. Budget 1,250 tokens, hybrid retrieval.
+Tool: the agent's choice (LangChain recursive 256 on pdfplumber, Docling for pages without a text layer); baseline:
+LangChain defaults. MMLongBench-Doc (126 documents) and 50 CUAD contracts with 30% of pages turned into images
+("mixed"). Document bootstrap, 2,000 resamples; Gemini comparisons Holm-corrected, Haiku outside the Holm family.
+
+Retrieval, document means of all setups:
+
+| Setup | Evidence page hit (MMLongBench, 94 docs / 282 q) | Word for word (MMLongBench) | Gold contained (mixed, 50 / 150) |
+|---|---|---|---|
+| tool | 0.826 | 0.756 | 0.553 |
+| baseline | 0.589 | 0.756 | 0.233 |
+| top_method1_tree | 0.844 | 0.857 | 0.533 |
+| top_recursive | 0.881 | 0.817 | 0.507 |
+| top_fixed_token | 0.811 | 0.822 | 0.480 |
+
+Tool minus baseline [95%], Holm p:
+
+| Set, measure | Docs / questions | Gemini 3.5 Flash-Lite | Claude Haiku 5.5 (outside Holm, p) |
+|---|---|---|---|
+| MMLongBench, evidence page hit | 94 / 282 | +0.237 [0.155, 0.333], < 0.01 | — |
+| MMLongBench, word for word | 56 / 112 | −0.001 [−0.084, 0.073], 1.000 | — |
+| mixed, gold contained | 50 / 150 | +0.320 [0.240, 0.407], < 0.01 | — |
+| MMLongBench answerable, F1 | 95 / 286 (Haiku 287) | +0.064 [0.022, 0.111], < 0.01 | +0.060 [0.021, 0.104], 0.003 |
+| MMLongBench answerable, answer contained | 95 / 286 (287) | +0.065 [0.003, 0.131], 0.108 | +0.098 [0.017, 0.178], 0.022 |
+| MMLongBench answerable, not found | 95 / 286 (287) | −0.096 [−0.175, −0.019], 0.060 | −0.180 [−0.263, −0.096], < 0.001 |
+| MMLongBench unanswerable, not found | 107 / 231 | −0.003 [−0.036, 0.031], 1.000 | −0.001 [−0.064, 0.058], 0.955 |
+| mixed, F1 | 50 / 150 | +0.148 [0.108, 0.190], < 0.01 | +0.057 [0.035, 0.079], < 0.001 |
+| mixed, answer contained | 50 / 150 | +0.120 [0.067, 0.173], < 0.01 | +0.080 [0.020, 0.153], 0.010 |
+| mixed, not found | 50 / 150 | −0.333 [−0.407, −0.260], < 0.01 | −0.220 [−0.300, −0.147], < 0.001 |
+
+- Failures: none in the tool's contexts and answers; the baseline has 1 Gemini answer failure and 107 contexts
+  replaced by a re-run (clarification (y)). Gemini answers stopped at the 256-token cap: 4 of 668 (tool), 4 of 667
+  (baseline).
+- Haiku p values are shown as the summary gives them (0.0 shown as < 0.001).
+
+## 15. Phase 3: post hoc analyses (notes (ff), (gg), (hh); memory check (kk) 13 and (ll))
+
+Source: spec notes (ff) to (ll); reported runs listed in note (ii) item 2; outputs locked in
+`docs/paper_checksums_v1.7.txt` (the memory check is not locked yet). ✅ checked against the output files named.
+All post hoc and descriptive, outside every Holm family.
+
+**1. RQ1 with 20 seeds** (P4-MC-20261213-1): seed 42 reproduces 27 of 27 locked analyses. No seed gives GO in any of
+the 29 scopes (27 locked, 2 added). Gaps across scopes and seeds: −0.057 to +0.040. Tuning, all documents, primary
+choice set: locked −0.001, with random ties +0.003 to +0.011. Added scopes, oracle minus the tuning winner: held-out 1
++0.035 to +0.040, held-out 2 −0.029 to −0.020.
+
+**2. Size of gain ruled out** (P4-BOUND-20261213-1), primary choice set, upper end of the 95% interval / minimum
+detectable effect: held-out 1 0.023 / 0.049; held-out 2 drop rule 0.002 / 0.070, sensitivity −0.001 / 0.071,
+certain-only 0.018 / 0.055; tuning 0.030 / 0.045.
+
+**3. RQ1 at 750 and 2,000 tokens** (side tables P4-H2-20261213-7 and -13; tuning winner re-chosen at each budget:
+D/LangChain recursive 256 at 750, P/LangChain recursive 256 at 2,000):
+
+| Budget, set | Docs / questions | Best single, recall | Oracle | Gap [95%] | Rule | Tuning winner recall (rank) |
+|---|---|---|---|---|---|---|
+| 750, held-out 1 | 17 / 530 | P/method1_tree T384, 0.722 | 0.691 | −0.032 [−0.106, 0.028] | NO-GO | 0.664 (8) |
+| 750, H2 drop rule | 52 / 229 | D/method1_tree T256, 0.743 | 0.707 | −0.035 [−0.082, 0.017] | NO-GO | does not fit at 750 |
+| 750, H2 sensitivity | 52 / 240 | D/method1_tree T256, 0.750 | 0.728 | −0.022 [−0.073, 0.036] | NO-GO | does not fit at 750 |
+| 750, H2 certain-only | 29 / 95 | D/fixed_token 256, 0.804 | 0.818 | +0.014 [−0.007, 0.038] | NO-GO | does not fit at 750 |
+| 2,000, held-out 1 | 17 / 530 | P/method1_tree T256, 0.867 | 0.874 | +0.007 [−0.028, 0.038] | NO-GO | 0.824 (2) |
+| 2,000, H2 drop rule | 52 / 229 | D/method1_tree T512, 0.895 | 0.869 | −0.026 [−0.065, 0.005] | NO-GO | 0.877 (12) |
+| 2,000, H2 sensitivity | 52 / 240 | D/method1_tree T512, 0.887 | 0.853 | −0.034 [−0.078, 0.000] | NO-GO | 0.869 (12) |
+| 2,000, H2 certain-only | 29 / 95 | D/LangChain recursive 256, 0.949 | 0.927 | −0.022 [−0.037, −0.008] | NO-GO | 0.870 (20) |
+
+- Pooled (secondary): not computable at 750 (the tuning winner does not fit in held-out 2, note (gg) 1); at 2,000
+  −0.008 [−0.035, 0.015], NO-GO (P4-H2-20261213-15).
+- HR-page exclusion: 750 −0.032 [−0.079, 0.023] with, −0.001 [−0.049, 0.047] without (P4-H2-20261213-8); 2,000
+  −0.028 [−0.068, 0.006] with, −0.028 [−0.068, 0.005] without (-14); NO-GO in all four.
+- Ranks are those of the side tables (`rank` then `int()`; fix list F32).
+
+**4. RQ1's oracle on the RQ6 PDFs** (A-LOCAL-20261213-2; 4 setups with the same parsed text):
+
+| Measure, gap | Docs / questions | Gap [95%], seed 42 | Gain detected: seed 42 / of 20 seeds |
+|---|---|---|---|
+| Evidence page hit, oracle − tool | 94 / 282 | +0.013 [−0.001, 0.028] | no / 9 |
+| Evidence page hit, oracle − best single (top_recursive) | 94 / 282 | −0.021 [−0.036, −0.007] | no / 0 |
+| Gold contained, oracle − tool (= best single) | 50 / 150 | −0.029 [−0.051, −0.006] | no / 0 |
+
+**5. RQ6 by document type** (A-LOCAL-20261213-3): documents with no text layer (MMLongBench 26, mixed 3), routed to
+Docling with some text (13, 47), kept on pdfplumber (87, 0). Gemini, tool minus baseline: evidence page hit +0.917
+[0.771, 1.000] (no text layer, 16 documents), −0.025 [−0.300, 0.275] (Docling, some text, 10), +0.116 [0.049, 0.186]
+(pdfplumber, 68); gold contained on mixed +0.889 [0.667, 1.000] (no text layer, 3) and +0.284 [0.213, 0.362]
+(Docling, 47). On pdfplumber documents tool and baseline share the parser; Gemini F1 there +0.004 [−0.023, 0.034].
+
+**7. Note (l), third group** (A-LOCAL-20261213-4, reproducing A-LOCAL-20261209-5 for the two earlier groups): 35
+mixed questions whose gold location could not be determined: gold contained tool 0.394, baseline 0.000, difference
++0.394 [0.212, 0.568] (22 documents).
+
+**6. Duplicate document** (note (ff) 6): the two guidebook files never enter the same comparison; nothing recomputed.
+
+**8. Closed-book check** (A-LOCAL-20261216-2; sample A-LOCAL-20261213-5, 100 questions; Gemini, empty context):
+every answer was "not found" (F1 0.000 MMLongBench answerable, 0.005 mixed). The same questions with the tool's
+context: F1 0.156 and 0.240; baseline 0.191 and 0.117. The 107 existing empty-context answers: Gemini 107 "not
+found"; Haiku 101 "not found" and 6 declining in other words. The prompt tells the model to answer only from the
+context, so this shows instruction-following, not the absence of memorised knowledge.
+
+**Memory check** (note (kk) 13; answers A-LOCAL-20261217-1, analysis A-LOCAL-20261217-2, re-run at a clean commit
+A-LOCAL-20261217-3 with byte-identical outputs, note (ll); ✅ checked against
+`data/rq6/posthoc/A-LOCAL-20261217-3_memory.csv` and `_memory_rows.csv`; not locked yet, F08): same 100 questions, own knowledge allowed, the document's
+file name given. Document means:
+
+| Set | Docs / questions | F1 | Answer contained | Not found | Tool F1 / baseline F1 |
+|---|---|---|---|---|---|
+| MMLongBench answerable | 32 / 46 | 0.000 | 0.000 | 0.909 | 0.156 / 0.191 |
+| mixed | 23 / 25 | 0.080 | 0.000 | 0.652 | 0.240 / 0.117 |
+| MMLongBench unanswerable | 27 / 29 | — | — | 0.889 ("not found" rate) | — |
+
+- On the 29 unanswerable questions Gemini answered 3 instead of "not found" (document mean 11.1%).
+- Hex-named MMLongBench documents (11 documents, 19 questions): not found 0.875 (answerable, 8 documents / 15
+  questions) and 0.750 (unanswerable, 4 / 4); descriptive names: 0.921 and 0.913.
 
 ## Spec corrections
 

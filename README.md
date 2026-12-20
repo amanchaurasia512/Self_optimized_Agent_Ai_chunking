@@ -23,7 +23,7 @@ already done (see the spec note "Question numbering"); the "planned" column says
 | RQ4 | Do setups that retrieve better also give better answers? | after held-out, design note first | Partly. Answers confirm the large-chunk penalty (fixed_token 1024 is 0.123 token-F1 below the best on held-out, Holm p < 0.01) but do not separate the small-chunk setups (Spearman with recall 0.75 tuning, 0.43 held-out). | RESULTS.md §5 |
 | RQ5 | Does tuning improve retrieval: (a) the parser's settings and (b) the chunker's settings, compared with their defaults? | added 2026-11-05 after the tuning scores; RQ5(b) rule written after the held-out scores existed (disclosed in spec v1.2) | (a) No: no parser variant beats its default on digital or scanned PDFs; detecting scans is the decisive choice. (b) Against LangChain's default size, tuning gains +0.10 to +0.12 recall (Holm p < 0.01); among our own chunkers, nothing beyond the tuned size. | RESULTS.md §3, §2 |
 | Held-out 2 | Replication of RQ1 and RQ2 on 53 new documents (ViDoRe V3, box-level gold) | 2026-11-20, before any held-out 2 document was opened | RQ1 NO-GO in every variant: primary gap −0.045 [−0.096, 0.002] (52 documents); tuning winner ranks 1-3 and is tied with the best. RQ2 holds: all 18 Spearmans negative (at 2,000 tokens, 5 of 6 intervals include 0). | RESULTS.md §11 |
-| RQ6 | Does the tool built from RQ1-RQ5 retrieve and answer better than a library-defaults setup on unseen PDFs (MMLongBench-Doc, CUAD contracts with pages turned into images)? | specified 2026-12-07, before any code or run; post hoc in status | Specified, running: no result yet. | spec v1.2, "RQ6 test, agent run 3" |
+| RQ6 | Does the tool built from RQ1-RQ5 retrieve and answer better than a library-defaults setup on unseen PDFs (MMLongBench-Doc, CUAD contracts with pages turned into images)? | specified 2026-12-07, before any code or run; post hoc in status | Yes on these PDFs, mainly where pages have no text layer: evidence-page hit +0.237 [0.155, 0.333] (MMLongBench), gold contained +0.320 [0.240, 0.407] (mixed), Holm p < 0.01; word for word −0.001 [−0.084, 0.073]. On pdfplumber-only documents Gemini F1 differs by +0.004 [−0.023, 0.034]. | RESULTS.md §14, §15 item 5 |
 
 RQ1 is measured as the oracle gap: per-document best setup (split-half cross-fitted) minus the best single setup, on
 Recall@1,250 tokens with a 95% document bootstrap interval (spec v1.1, amended in spec v1.2 "P4 analysis rules"); the
@@ -55,6 +55,11 @@ python -m src.agent chunk <pdf> -o <chunks.json> --fast     # fast
 python -m src.agent chunk <pdf> -o <chunks.json> --from-extraction data/extracted/<parser>/<doc>.json   # tests
 python -m pytest tests/agent -v
 ```
+
+Tests: `python -m pytest` from the repo root collects 220 tests (2026-12-20). Audit S2 found that 29 of the then 201
+tests (the agent's chunk, ask, chat and CLI tests) need git-ignored data (PDFs, extractions, chunks, embeddings) and
+fail on a fresh clone without it; with the data present all pass. The 19 tests added since (fix list F29-F31 and
+later) were not checked on a fresh clone.
 
 The output follows `spec/chunk.schema.json`, the same format as the study's chunk files. Each run writes a run record
 `A-LOCAL-…` with the parser used and why, pages without a text layer, time and peak memory per step, and package
@@ -124,7 +129,7 @@ a laptop CPU reproduces the study's Kaggle GPU extraction exactly; `--fast` on a
 | `notebooks/kaggle/` | Kaggle notebooks (Docling extraction, GPU chunking, GPU embedding) |
 | `pdfs/` | `split.csv`, `catalog.csv` (paths and SHA-256 of every PDF), held-out, RQ5 and scanned picks |
 | `configs/` | Gold drop rule and other locked inputs |
-| `runs/` | One JSON run record per run (code commit, stack, environment, input hashes, outputs, costs); `runs/tests/` holds test and dev runs, including `runs/tests/agent/` |
+| `runs/` | One JSON run record per run (code commit, stack, environment, input hashes, outputs, costs; paths and `environment.host` hold the local user and host name, see NOTICE.md); `runs/tests/` holds test and dev runs, including `runs/tests/agent/` |
 | `docs/` | `kaggle_map.csv` (Kaggle notebook → run id), `environment.md` (package versions per stage and for the agent) |
 | `data/` | Git-ignored working data: `raw/`, `extracted/`, `gold/`, `chunks/`, `embeddings/`, `external/`, `results/` (a few result files are force-added), `agent_cache/` |
 
