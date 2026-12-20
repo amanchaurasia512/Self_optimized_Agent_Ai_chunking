@@ -670,7 +670,7 @@ Tool minus baseline [95%], Holm p:
 ## 15. Phase 3: post hoc analyses (notes (ff), (gg), (hh); memory check (kk) 13 and (ll))
 
 Source: spec notes (ff) to (ll); reported runs listed in note (ii) item 2; outputs locked in
-`docs/paper_checksums_v1.7.txt` (the memory check is not locked yet). ✅ checked against the output files named.
+`docs/paper_checksums_v1.7.txt` (the memory check in `docs/paper_checksums_v1.8.txt`). ✅ checked against the output files named.
 All post hoc and descriptive, outside every Holm family.
 
 **1. RQ1 with 20 seeds** (P4-MC-20261213-1): seed 42 reproduces 27 of 27 locked analyses. No seed gives GO in any of
@@ -730,7 +730,7 @@ context, so this shows instruction-following, not the absence of memorised knowl
 
 **Memory check** (note (kk) 13; answers A-LOCAL-20261217-1, analysis A-LOCAL-20261217-2, re-run at a clean commit
 A-LOCAL-20261217-3 with byte-identical outputs, note (ll); ✅ checked against
-`data/rq6/posthoc/A-LOCAL-20261217-3_memory.csv` and `_memory_rows.csv`; not locked yet, F08): same 100 questions, own knowledge allowed, the document's
+`data/rq6/posthoc/A-LOCAL-20261217-3_memory.csv` and `_memory_rows.csv`; locked in `docs/paper_checksums_v1.8.txt`, F08): same 100 questions, own knowledge allowed, the document's
 file name given. Document means:
 
 | Set | Docs / questions | F1 | Answer contained | Not found | Tool F1 / baseline F1 |

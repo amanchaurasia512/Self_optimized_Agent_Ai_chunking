@@ -1,0 +1,78 @@
+{
+  "run_id": "P3-SIZESRC-20261220-1",
+  "created_at": "2026-12-20T05:03:28+00:00",
+  "code": {
+    "commit": "62db1d69f4b8883c5f93e3760aa3b312c7e3f9e6",
+    "uncommitted_changes": false
+  },
+  "spec_version": "v1.2",
+  "config": null,
+  "stack": {
+    "analysis": "size_by_source",
+    "scores_run": "P3-LOCAL-20261105-4",
+    "retriever": "hybrid",
+    "excluded_sources": [
+      "QASPER"
+    ],
+    "final": false
+  },
+  "environment": {
+    "machine": "laptop",
+    "host": "chaurasia008-Nitro-AN515-52",
+    "python": "3.14.4",
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "packages": {
+      "docling": null,
+      "pdfplumber": "0.11.10",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "langchain-text-splitters": "1.1.3",
+      "pandas": "3.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "inputs": [
+    {
+      "path": "pdfs/split.csv",
+      "sha256": "82d73145e70b568082c234dce5c0cdf83d10d434e8cf65dbc8b627a3cb72aa9e"
+    },
+    {
+      "path": "data/results/p3/P3-LOCAL-20261105-4.csv.gz",
+      "sha256": "10f2c1e6c436392d00992cc8bc2bade11bfda8b0ef33cd164a92da2aa1fa9889"
+    }
+  ],
+  "outputs": [
+    "data/results/p3/size_by_source_P3-LOCAL-20261105-4.csv",
+    "data/results/p3/size_by_source_summary_P3-LOCAL-20261105-4.csv"
+  ],
+  "output_sha256": {
+    "data/results/p3/size_by_source_P3-LOCAL-20261105-4.csv": "285bf5b50070c1c8a0998e1ea284b8e675244feb1fb5c1cb57405322f474c86a",
+    "data/results/p3/size_by_source_summary_P3-LOCAL-20261105-4.csv": "58adfe6667005b17457e19ceaf2c5317540f599b7047e6518047a1939a4fbc25"
+  },
+  "costs": {
+    "stages": [
+      {
+        "stage": "size_by_source",
+        "status": "ok",
+        "llm_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "paid_credits": 0.0,
+        "wall_seconds": 5.359,
+        "peak_ram_mb": 1026.2,
+        "gpu_name": "none",
+        "gpu_peak_mb": 0.0
+      }
+    ],
+    "totals": {
+      "wall_seconds": 5.359,
+      "llm_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "paid_credits": 0.0,
+      "peak_ram_mb": 1026.2,
+      "gpu_peak_mb": 0.0
+    }
+  }
+}
