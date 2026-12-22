@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-25 and T-26 are finished and wait for review and commit.
+None. T-27, T-28 and T-29 are finished and wait for review and commit.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -21,15 +21,16 @@ None. T-25 and T-26 are finished and wait for review and commit.
 | D-11 | 2026-12-22 | Ledger D2: the sign rule holds on held-out set 2; under the primary gold the intervals exclude zero at 750 tokens for both parsers, at 1,250 for Docling only, at 2,000 for neither. |
 
 ## Open questions
-1. Abstract and conclusion must get the D-11 wording (ledger D2) when they are rewritten; they are not edited yet (T-14).
-2. Ledger C7 covers only the NO-GO of the four checks. The text under it also compares the extension chunkers with the best
+1. Ledger C7 covers only the NO-GO of the four checks. The text under it also compares the extension chunkers with the best
    single setup and gives the RQ2 and RQ3 readings with nomic (T-20).
-3. Fix list F15 says the RQ6 Gemini answers span 8-9 December 2026. The five run records place all of them on 8 December
+2. Fix list F15 says the RQ6 Gemini answers span 8-9 December 2026. The five run records place all of them on 8 December
    (17:03 to 23:37 IST). Method uses the records (T-22).
-4. Ledger I1 calls the ViDoRe V3 questions "human-written or verified". RESULTS.md 8.4 says some are synthetic and people
+3. Ledger I1 calls the ViDoRe V3 questions "human-written or verified". RESULTS.md 8.4 says some are synthetic and people
    verified the relevant pages. The data table follows RESULTS.md (T-21).
-5. The Acknowledgment says Claude was used "between October and November 2026"; the work went on in December. Not edited (T-26).
-6. Writing rule 2.13 puts future work in Limitations; T-25 puts it in Discussion, as asked. The rule needs the new place.
+4. Before submission: the author creates tag paper-v2.0, which the availability statement names (T-29).
+5. Before submission: the Acknowledgment says the author checked every number, sentence and reference. This must be true when the
+   paper is submitted (T-29; writing rules, section 8).
+6. paper_conf still has the old abstract, conclusion, acknowledgment and tag; it is cut from the full version later (D-9).
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -46,6 +47,9 @@ Closed on 2026-12-22:
 12. Method gives the licence of MMLongBench-Doc and its research-only use (T-21, data table and text).
 13. Limitations has the ledger C6 wording and points to the RQ1 section (T-24).
 14. The Claude Haiku answers to RQ4 and to agent test 4 are reported, in an appendix table (T-23).
+15. Abstract and conclusion have the D-11 wording (T-28).
+16. The Acknowledgment covers October to December 2026 (T-29).
+17. Writing rule 2.13: future work goes in Discussion, never in the Conclusion (T-27).
 
 ## Done tasks
 | ID | What | Commit |
@@ -69,5 +73,8 @@ Closed on 2026-12-22:
 | T-22 | Method, second half in strict mode: RQ5, RQ4, answer models, tool and RQ6, compute | 165535f |
 | T-23 | All Claude Haiku results: macros, RQ4 paragraph, appendix table, ledger row F6 | 1f1c1e5 |
 | T-24 | Limitations in strict mode; measured time and memory per parser and chunker (table, lock v1.12) | 1f1c1e5, b7cfb18 |
-| T-25 | Discussion in strict mode, with ledger comments | not committed yet |
-| T-26 | Introduction and Related Work in strict mode; gap table; every cited abstract checked | not committed yet |
+| T-25 | Discussion in strict mode, with ledger comments | a452950 |
+| T-26 | Introduction and Related Work in strict mode; gap table; every cited abstract checked | a452950 |
+| T-27 | Discussion: C9 paragraph, wording of the control; writing rule 2.13 | not committed yet |
+| T-28 | Abstract and Conclusion in strict mode; Index Terms | not committed yet |
+| T-29 | Acknowledgment and availability statement | not committed yet |

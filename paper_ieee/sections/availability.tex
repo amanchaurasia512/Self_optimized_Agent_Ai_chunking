@@ -1,20 +1,28 @@
 \section*{Data and Code Availability}
-Code, specifications, run records and result tables are at
-\url{https://github.com/amanchaurasia512/Self_optimized_Agent_Ai_chunking}, tag
-\texttt{paper-v1.4}. It includes the chunkers, the scorer, the analysis
-scripts, the tuning and held-out set~1 score files, and
-checksum files for the paper's inputs. The score files and result tables of
-held-out set~2, which hold identifiers, scores and statistics only, are included
-at this tag. The project's own code is under the MIT licence; that licence does not
-cover material derived from the datasets, which \texttt{NOTICE.md} lists with its
-source and terms. CUAD and QASPER are under CC~BY~4.0, as are the questions of
-OHR-Bench and the annotations of ViDoRe~V3. UniDoc-Bench and the annotations of
-FinanceBench are under CC~BY-NC~4.0 (non-commercial). MP-DocVQA is under MIT at
-its source, though the copy we read states no licence. The repository of the
-Indian benchmark is under Apache-2.0. The licences of the OHR-Bench, Indian
-and MP-DocVQA documents themselves are unknown to us or not recorded.
-ViDoRe~V3 documents keep the licences of their publishers.
+\textbf{What is published.} The repository is at
+\url{https://github.com/amanchaurasia512/Self_optimized_Agent_Ai_chunking}; this paper
+% the author creates this tag before submission
+corresponds to tag \texttt{paper-v2.0}. It holds the code (parsers, chunkers, scorer, analysis
+scripts, the tool and the generator of this paper's numbers), the dated specifications, the run
+records and the result files behind the paper, with their checksums. The numbers, tables and
+figures can be rebuilt from these files without the datasets. The files for held-out set~2 and
+RQ6 hold identifiers, file names, scores and counts only. A few files for the other sets contain
+questions, reference answers or short excerpts; \texttt{NOTICE.md} lists each of them with its
+source and terms.
 
-Not redistributed are the PDFs, the extracted text, chunks and embeddings, and
-the model answers (\texttt{answers.jsonl}). The PDFs can be
-obtained from the dataset sources.
+\textbf{Licences.} The project's own code is under the MIT licence, which does not cover material
+from the datasets. CUAD and QASPER are under CC~BY~4.0, as are the questions of OHR-Bench and the
+annotations of ViDoRe~V3. UniDoc-Bench and the annotations of FinanceBench are under
+CC~BY-NC~4.0 (non-commercial). MMLongBench-Doc is also under CC~BY-NC~4.0, and its authors
+restrict it to research use. MP-DocVQA is under MIT at its source, though the copy we read states
+no licence. The repository of the Indian benchmark is under Apache-2.0. The code we reuse from
+Adaptive Chunking is under MIT. The documents have terms of their own: those of ViDoRe~V3 keep the
+licences of their publishers, and those of the OHR-Bench, Indian and MP-DocVQA documents are
+unknown to us or not recorded.
+
+\textbf{What is not redistributed.} We do not publish the PDFs, the extracted text, the chunks,
+the embeddings or the retrieved contexts, because they contain or derive from documents whose
+licences are unknown to us or belong to others. For the same reason we leave out the model
+answers, except a small sample that is needed to recompute the check of the judge. Of
+MMLongBench-Doc we publish no PDFs, questions or answers, as its terms allow non-commercial
+research use only. The PDFs and questions can be obtained from the sources of the datasets.

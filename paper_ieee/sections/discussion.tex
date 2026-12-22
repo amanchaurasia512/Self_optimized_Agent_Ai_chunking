@@ -20,17 +20,19 @@ set~1 alone, the upper ends of the oracle's gap to the tuning winner are
 GO.
 % ledger: C4
 
-\textbf{Fixed chunker or choice per document.} On the MMLongBench-Doc PDFs, what an oracle could
-improve on is the tool's fixed chunker, not the lack of a choice per document (post hoc,
-specified before running). The oracle found slightly more evidence pages than the tool
+\textbf{Fixed chunker or choice per document.} On MMLongBench-Doc, the room for improvement lies in
+the tool's fixed chunker rather than in per-document choice (post hoc, specified before running).
+The oracle found slightly more evidence pages than the tool
 (\RobRQsixEvidencePageHitOracleMinusToolGap{}
 \RobRQsixEvidencePageHitOracleMinusToolGapCI{}), so a small gain over the tool cannot be
-excluded. It scored lower, however, than the best single setup there,
-\RobRQsixEvidencePageHitOracleMinusBestSingleBaseline{}
+excluded. It scored lower, however, than
+\RobRQsixEvidencePageHitOracleMinusBestSingleBaseline{}, the best single setup there
 (\RobRQsixEvidencePageHitOracleMinusBestSingleGap{}
-\RobRQsixEvidencePageHitOracleMinusBestSingleGapCI{}). On the mixed PDFs it also scored lower
-than the tool.
-% ledger: C9
+\RobRQsixEvidencePageHitOracleMinusBestSingleGapCI{}). That setup also had the highest
+evidence-page hits of all setups in RQ6, \RQsixTopRecursiveMMLongBenchEvidencePageHitMean{} against
+\RQsixToolMMLongBenchEvidencePageHitMean{} for the tool (descriptive). On the mixed PDFs the oracle
+also scored lower than the tool.
+% ledger: C9, H6
 
 \textbf{The measure decides the best size.} Which chunk size looks best depends on whether the
 number of tokens or the number of chunks is fixed. At a fixed token budget, recall falls as
@@ -45,8 +47,8 @@ and on the CUAD contracts of held-out set~1 it weakens as the budget grows.
 % ledger: D1, D2, D3, D4
 
 \textbf{Report the token budget.} With a fixed number of chunks, the ranking reverses on tuning
-data, and Recall@5 and Recall@10 are highest for large chunks (post hoc). The control explains
-why: large chunks win when they put more text in front of the reader, and lose once the amount
+data, and Recall@5 and Recall@10 are highest for large chunks (post hoc). The control supports
+a reason: large chunks win when they put more text in front of the reader, and lose once the amount
 of text is equal or the recall of a random order is subtracted. A comparison of chunk sizes at
 a fixed number of chunks therefore mixes the quality of the chunks with the amount of text
 read. We recommend that such comparisons report the token budget, or both measures.

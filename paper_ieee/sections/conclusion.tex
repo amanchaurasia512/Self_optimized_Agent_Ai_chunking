@@ -1,12 +1,41 @@
+% rules: strict
 \section{Conclusion}\label{sec:conclusion}
 
-We asked whether choosing a parse-and-chunk setup per PDF improves retrieval
-over one fixed setup. On two sealed held-out sets, at 1,250 tokens and
-under a decision rule written in advance, a one-direction split-half oracle (choose on one half, score on the other)
-did not beat the best single setup, and we find no evidence of a gain from
-per-document choice. This is not a bound on every chooser. Small chunks tend to
-retrieve best at a budget of 750 or 1,250 tokens, which is not established at
-2,000; on tuning data the ranking reverses when the number of chunks is fixed
-instead; and in a post-hoc comparison, tuning helps against LangChain's default
-chunk size. We release the code, the checksummed results and a tool with fixed defaults, so that these findings can be
-checked and extended.
+We asked what is lost when one fixed parse-and-chunk setup is used for every PDF. We compared
+setups by the gold text they retrieve within an equal token budget, over six research questions.
+% ledger: A1
+
+\textbf{RQ1} (pre-registered). We tested a per-document choice of setup with a one-direction
+split-half oracle on two sealed held-out sets. The oracle did not beat the best single setup on
+either set at \BudgetMain{} tokens, and the decision rule gives NO-GO on both.
+% ledger: C1, C2
+
+\textbf{RQ2} (descriptive on tuning data, pre-registered on held-out set~2). We related chunk size
+to recall at a fixed token budget. Small chunks retrieved more: all correlations on tuning data are
+negative, and the sign rule holds on held-out set~2. There, with the primary gold, the intervals
+exclude zero at \BudgetLow{} tokens for both parsers, at \BudgetMain{} for Docling only and at
+\BudgetHigh{} for neither.
+% ledger: D1, D2
+
+\textbf{RQ3} (post hoc). We scored the same settings on tuning data with a fixed number of chunks.
+The ranking reversed, and large chunks reached the highest Recall@5 and Recall@10.
+% ledger: E1, E2
+
+\textbf{RQ4} (post hoc). We had two language models answer from the retrieved text. Across setups,
+answer F1 rose with recall for both models, and the setup with the largest chunks had the lowest F1
+on held-out set~1.
+% ledger: F1, F3, F6
+
+\textbf{RQ5} (post hoc). We compared tuned settings with defaults. LangChain's default chunk size
+lost recall against a tuned size on both parsers, while tuning the other chunkers and the parser
+settings showed no detectable gain.
+% ledger: G1, G3
+
+\textbf{RQ6} (post hoc, specified before running). We tested the released tool in its fast mode on
+unseen PDFs. It found more evidence and reached a higher answer F1 than library defaults on
+MMLongBench-Doc and on mixed PDFs, and the gains in F1 came mainly from PDFs with pages that have no
+text layer.
+% ledger: H1, H2, H3, H5
+
+We release the tool, the code, the specifications, the run records and the checksummed results.
+% ledger: I3

@@ -31,7 +31,7 @@
 11. Closed-book result shows only instruction-following; the memory check is the evidence on memorisation.
 12. MDE: "about 0.04 to 0.08" in text (\RobBoundMDERange), 3 decimals in tables. Seed ranges differ from locked values
     because of the tie-break (name vs random); say so once.
-13. Conclusion: only what we did and found, RQ1-RQ6. No future work there (goes to Limitations).
+13. Conclusion: only what we did and found, RQ1-RQ6. Future work goes in Discussion, never in the Conclusion.
 
 ## 3. Originality (plagiarism, incl. paraphrase and mosaic)
 1. Never copy or closely paraphrase sentences from any paper, dataset card, README or library doc.
