@@ -1,0 +1,37 @@
+\subsection{RQ5: tuning versus defaults}\label{sec:rq5}
+
+\input{generated/figures/rq5_fig}
+
+\textbf{(a) Parser settings.} On digital PDFs
+(\RQfiveADigitalDocuments{} tuning documents, \RQfiveADigitalQuestions{} shared
+questions), no parser variant differs from its default by more than
+\RQfiveADigitalMaxAbsDiff{} in recall, and no difference is significant (smallest Holm $p$ = \RQfiveADigitalMinHolm{};
+Fig.~\ref{fig:rq5}a). The defaults reach \RQfiveADigitalDoclingRecall{} for
+Docling and \RQfiveADigitalPdfplumberRecall{} for pdfplumber, the range
+because each variant is compared on its own shared questions. On scanned PDFs
+(\RQfiveAScannedDocuments{} documents, \RQfiveAScannedQuestions{} shared
+questions), we detect no difference between Tesseract OCR and Docling's default OCR:
+\RQfiveAScannedDiff{} \RQfiveAScannedCI{} (Holm $p$ =
+\RQfiveAScannedHolm{}). The parser choice that matters for scans is
+detecting them at all: pdfplumber reads no text from scanned pages.
+
+\textbf{(b) Chunk size.} This comparison was specified after the held-out scores existed (second use of
+held-out set~1). Over \RQfiveBComparisons{} comparisons on held-out
+set~1, the tuned size beats the default only where the default is far off
+(Fig.~\ref{fig:rq5}b). LangChain's default chunk size loses
+\RQfiveBLangchainRecursiveDoclingDiff{}
+\RQfiveBLangchainRecursiveDoclingCI{} on Docling
+(\RQfiveBLangchainRecursiveDoclingDefault{} against
+\RQfiveBLangchainRecursiveDoclingTuned{}) and
+\RQfiveBLangchainRecursivePdfplumberDiff{}
+\RQfiveBLangchainRecursivePdfplumberCI{} on pdfplumber
+(\RQfiveBLangchainRecursivePdfplumberDefault{} against
+\RQfiveBLangchainRecursivePdfplumberTuned{}), both with Holm $p$
+\RQfiveBLangchainRecursiveDoclingHolm{}. For fixed-token, recursive and M1, whose default is our own 512-token starting
+size, the tuned size differs from the default by
+\RQfiveBRecursiveDoclingDiff{} to \RQfiveBMethodOneTreePdfplumberDiff{}, and
+no difference is significant (Holm $p$ from
+\RQfiveBFixedTokenPdfplumberHolm{} to \RQfiveBMethodOneTreeDoclingHolm{}).
+For LangChain, whose default is far from the best size, tuning pays off; where
+the starting size is already close, we detect no gain.
+

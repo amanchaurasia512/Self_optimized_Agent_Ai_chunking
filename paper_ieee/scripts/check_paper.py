@@ -133,7 +133,7 @@ def caption_problems(files):
 # --- strict mode ----------------------------------------------------------------------------------------------------
 
 STRICT = "% rules: strict"
-LEDGERED = {"abstract.tex", "results.tex", "conclusion.tex", "main.tex"}  # every paragraph needs ledger IDs; main.tex: its abstract
+LEDGERED = r"(?:abstract|results(?:_\w+)?|conclusion|main)\.tex"  # every paragraph needs ledger IDs; main.tex: its abstract
 PLACEHOLDERS = r"\bTODO\b|\bXXX+\b|\bNEW\d+\b|<\.\.\.>|<[A-Za-z][^<>$\n]*>"
 REFERENCES = r"\\(?:[A-Za-z]*ref|label|input|[A-Za-z]*cite[a-z]*)\*?(?:\[[^\]]*\])*\{[^}]*\}"
 COMMENT = r"(?<!\\)%[^\n]*"
@@ -205,7 +205,7 @@ def paragraphs(text):
 def ledger_problems(files, ids):
     problems = []
     for path, text in files.items():
-        for line, paragraph in paragraphs(text) if path.name in LEDGERED else ():
+        for line, paragraph in paragraphs(text) if re.fullmatch(LEDGERED, path.name) else ():
             named = {name for group in re.findall(r"(?m)%[ \t]*ledger:[ \t]*([^\n]*)", paragraph) for name in re.split(r"[,\s]+", group) if name}
             if not named:
                 problems.append(f"{path.name}:{line}  paragraph without '% ledger: <IDs>'")

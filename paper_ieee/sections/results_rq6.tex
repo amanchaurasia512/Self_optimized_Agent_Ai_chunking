@@ -1,0 +1,9 @@
+\subsection{The released tool}\label{sec:tool}
+
+Following the NO-GO verdict, the tool does not choose a setup per document. Its
+default mode applies the setup chosen on tuning data, \RQoneTuningWinner{}, to
+every PDF; scan detection selects nothing there, because Docling is always used.
+Its fast mode keeps the chunker but parses with pdfplumber, unless a page has no
+text layer; then the whole document goes to Docling. Fast mode on digital PDFs
+is therefore not the tuned setup.
+

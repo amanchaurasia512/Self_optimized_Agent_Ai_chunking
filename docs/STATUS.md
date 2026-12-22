@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-11 is finished and waits for review and commit.
+None. T-12 is finished and waits for review and commit.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -20,7 +20,9 @@ None. T-11 is finished and waits for review and commit.
 | D-10 | 2026-12-22 | The benchmark table opens Results. |
 
 ## Open questions
-None.
+1. Place of the RQ1 robustness table (generated/rq1_robust.tex): it is in no section. In RQ1 it makes 18 pages and two
+   overfull appendix pages (T-12).
+2. Method does not define the minimum detectable effect (test level and power) that RQ1 now uses (T-12).
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -37,4 +39,5 @@ Closed on 2026-12-22:
 | T-08 | 17 paper inputs published, F27 macros, answers 1-7 | d059496 |
 | T-09 | Status file, rule 2.7, strict mode of check_paper | d99e904 |
 | T-10 | RQ6 token and document macros, benchmark table, audit rows | d99e904 |
-| T-11 | Ledger check, fresh-clone rebuild, allowed names, compute table | not committed yet |
+| T-11 | Ledger check, fresh-clone rebuild, allowed names, compute table | c5891d9, 9a54cc6 |
+| T-12 | Results split into files; Benchmark and RQ1 written in strict mode | not committed yet |

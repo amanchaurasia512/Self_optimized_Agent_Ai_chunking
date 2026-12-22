@@ -14,6 +14,7 @@
 \newcommand{\AnswerTemperature}{0}  % src/chunk/llm.py at paper-v1.2
 \newcommand{\BMKone}{1.5}  % runs/P3-LOCAL-20261105-4.json
 \newcommand{\BMb}{0.75}  % runs/P3-LOCAL-20261105-4.json
+\newcommand{\BenchmarkTuningTied}{20}  % data/results/p4/P4-NOINDIAN-20261114-1_primary_setups.csv
 \newcommand{\BudgetHigh}{2{,}000}  % runs/P3-LOCAL-20261105-4.json
 \newcommand{\BudgetLow}{750}  % runs/P3-LOCAL-20261105-4.json
 \newcommand{\BudgetMain}{1{,}250}  % runs/P3-LOCAL-20261105-4.json
@@ -988,6 +989,7 @@
 \newcommand{\RobBoundTuningWithoutIndianOriginalUpper}{$-$0.025}  % data/results/rq1_mc/P4-BOUND-20261213-1_gain_bounds.csv
 \newcommand{\RobBoundTuningWithoutIndianPrimaryMDE}{0.042}  % data/results/rq1_mc/P4-BOUND-20261213-1_gain_bounds.csv
 \newcommand{\RobBoundTuningWithoutIndianPrimaryUpper}{0.014}  % data/results/rq1_mc/P4-BOUND-20261213-1_gain_bounds.csv
+\newcommand{\RobBoundUpperMax}{0.030}  % data/results/rq1_mc/P4-BOUND-20261213-1_gain_bounds.csv
 \newcommand{\RobBudgetSevenFiveZeroHRCheckWithDecision}{NO-GO}  % data/results/h2/P4-H2-20261213-8_exclusion.csv
 \newcommand{\RobBudgetSevenFiveZeroHRCheckWithGap}{$-$0.032}  % data/results/h2/P4-H2-20261213-8_exclusion.csv
 \newcommand{\RobBudgetSevenFiveZeroHRCheckWithGapCI}{[$-$0.079, 0.023]}  % data/results/h2/P4-H2-20261213-8_exclusion.csv
@@ -1163,7 +1165,9 @@
 \newcommand{\RobSeedsHeldOutOneAllHeldOutPrimaryLowRange}{$-$0.065 to $-$0.053}  % data/results/rq1_mc/P4-MC-20261213-1_summary.csv
 \newcommand{\RobSeedsHeldOutOneFullGo}{0}  % data/results/rq1_mc/P4-MC-20261213-1_summary.csv
 \newcommand{\RobSeedsHeldOutOneFullLowRange}{$-$0.094 to $-$0.079}  % data/results/rq1_mc/P4-MC-20261213-1_summary.csv
+\newcommand{\RobSeedsHeldOutOneOracleMinusTuningWinnerGapRange}{+0.035 to +0.040}  % data/results/rq1_mc/P4-MC-20261213-1_summary.csv
 \newcommand{\RobSeedsHeldOutOneOracleMinusTuningWinnerGo}{0}  % data/results/rq1_mc/P4-MC-20261213-1_summary.csv
+\newcommand{\RobSeedsHeldOutOneOracleMinusTuningWinnerHighRange}{0.107 to 0.115}  % data/results/rq1_mc/P4-MC-20261213-1_summary.csv
 \newcommand{\RobSeedsHeldOutOneOracleMinusTuningWinnerLowRange}{$-$0.022 to $-$0.013}  % data/results/rq1_mc/P4-MC-20261213-1_summary.csv
 \newcommand{\RobSeedsHeldOutOneOriginalGo}{0}  % data/results/rq1_mc/P4-MC-20261213-1_summary.csv
 \newcommand{\RobSeedsHeldOutOneOriginalLowRange}{$-$0.070 to $-$0.060}  % data/results/rq1_mc/P4-MC-20261213-1_summary.csv
@@ -1221,6 +1225,7 @@
 \newcommand{\RobSeedsTuningWithoutIndianOriginalLowRange}{$-$0.093 to $-$0.081}  % data/results/rq1_mc/P4-MC-20261213-1_summary.csv
 \newcommand{\RobSeedsTuningWithoutIndianPrimaryGo}{0}  % data/results/rq1_mc/P4-MC-20261213-1_summary.csv
 \newcommand{\RobSeedsTuningWithoutIndianPrimaryLowRange}{$-$0.036 to $-$0.027}  % data/results/rq1_mc/P4-MC-20261213-1_summary.csv
+\newcommand{\RobSeedsUpperMax}{0.040}  % data/results/rq1_mc/P4-MC-20261213-1_summary.csv
 \newcommand{\RobWithoutIndianHeldOutOneGap}{$-$0.007}  % data/results/p4/P4-FINAL-NOINDIAN-20261114-1_p4.csv
 \newcommand{\RobWithoutIndianHeldOutOneGapCI}{[$-$0.047, 0.028]}  % data/results/p4/P4-FINAL-NOINDIAN-20261114-1_p4.csv
 \newcommand{\SanityDamageCases}{3}  % runs/tests/test_p3_sanity_floor_damage.txt

@@ -718,7 +718,8 @@ def benchmark(read):
     head = [r" & ".join(["", *(rf"\multicolumn{{2}}{{c}}{{{name}}}" for name in sets)]) + r" \\",
             r" & ".join(["", *(rf"\multicolumn{{2}}{{c}}{{\{documents}{{}} / \{questions}{{}}}}" for table, (documents, questions) in sets.values())]) + r" \\"]
     body = tabular("l" + "lr" * len(sets), ["Setup", *["Recall", "Rank"] * len(sets)], rows)
-    return {"tables/benchmark.tex": body.replace("\\toprule\n", "\\toprule\n" + "\n".join(head) + "\n", 1)}, {}
+    return {"tables/benchmark.tex": body.replace("\\toprule\n", "\\toprule\n" + "\n".join(head) + "\n", 1)}, {
+        "BenchmarkTuningTied": (int(tuning["tied_with_best"].sum()), INPUTS["tuning_primary"])}
 
 
 def hr_check(read):
@@ -1703,6 +1704,10 @@ def seeds_and_bounds(read):
     numbers |= {"RobSeedsScopes": (len(seeds), source), "RobSeedsPerScope": (one_value(seeds["seeds"]), source),
                "RobSeedsReproduced": (int(seeds["reproduced"].eq(True).sum()), source), "RobSeedsGoTotal": (int(seeds["go_seeds"].sum()), source),
                "RobSeedsGapRange": (f"{signed(seeds['gap_min'].min())} to {signed(seeds['gap_max'].max())}", source)}
+    winner = seeds.set_index("analysis").loc["held-out 1 / oracle minus tuning winner (added, (ff) 1)"]  # its upper end is far above the bound of the locked gaps
+    numbers |= {"RobSeedsUpperMax": (fixed(locked["high_max"].max()), source),
+                "RobSeedsHeldOutOneOracleMinusTuningWinnerGapRange": (f"{signed(winner['gap_min'])} to {signed(winner['gap_max'])}", source),
+                "RobSeedsHeldOutOneOracleMinusTuningWinnerHighRange": (f"{fixed(winner['high_min'])} to {fixed(winner['high_max'])}", source)}
     for row in seeds.to_dict("records"):
         numbers |= {f"RobSeeds{scope_name(row['analysis'])}LowRange": (low_range(row), source),
                     f"RobSeeds{scope_name(row['analysis'])}Go": (int(row["go_seeds"]), source)}
@@ -1710,7 +1715,7 @@ def seeds_and_bounds(read):
         numbers |= {f"RobBound{scope_name(row['analysis'])}Upper": (fixed(row["high"]), bound_source),
                     f"RobBound{scope_name(row['analysis'])}MDE": (fixed(row["mde"]), bound_source)}
     smallest, largest = bounds["mde"].min(), bounds["mde"].max()
-    return {}, numbers | {"RobBoundScopes": (len(bounds), bound_source), "RobBoundMDEMin": (fixed(smallest), bound_source), "RobBoundMDEMax": (fixed(largest), bound_source),
+    return {}, numbers | {"RobBoundScopes": (len(bounds), bound_source), "RobBoundUpperMax": (fixed(bounds["high"].max()), bound_source), "RobBoundMDEMin": (fixed(smallest), bound_source), "RobBoundMDEMax": (fixed(largest), bound_source),
                           "RobBoundMDERange": (f"{fixed(smallest, 2)} to {fixed(largest, 2)}", bound_source)}  # two decimals: for the text
 
 

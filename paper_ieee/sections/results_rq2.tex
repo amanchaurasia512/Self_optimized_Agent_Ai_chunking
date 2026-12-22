@@ -1,0 +1,38 @@
+\subsection{RQ2: chunk size at a fixed token budget}\label{sec:rq2}
+
+\input{generated/rq2_h2}
+\input{generated/figures/rq2_fig}
+
+At a fixed budget of 750 or 1,250 tokens, smaller chunks tend to retrieve more
+of the gold text; at 2,000 tokens this is not established on held-out set~2. On
+tuning data, the descriptive analysis finds Spearman's $\rho$ between measured
+chunk size and recall negative for every parser, budget and source
+(Fig.~\ref{fig:rq2} shows 1,250), ranging from \RQtwoRhoRange{}; the best setups have
+measured chunk sizes of \RQtwoBestSizes{} tokens. The OHR-Bench documents of
+held-out set~1 show the same pattern ($\rho$ from \RQtwoHeldOutOHRRhoRange{},
+best sizes \RQtwoHeldOutOHRBestSizes{} tokens). On its
+\RQtwoHeldOutCUADDocuments{} CUAD contracts the correlation weakens as the budget
+grows (at 750, 1,250 and 2,000: \RQtwoHeldOutCUADPdfplumberRhos{} on pdfplumber
+and \RQtwoHeldOutCUADDoclingRhos{} on Docling), and the best pdfplumber size at
+2,000 is \RQtwoHeldOutCUADPdfplumberLargestBestSize{} tokens. The one
+FinanceBench document, with \FinanceBenchKept{} question, cannot be interpreted.
+The pre-registered test is on held-out set~2.
+
+There the pre-registered sign rule holds (Table~\ref{tab:rq2h2}). All
+\RQtwoHTwoNegative{} of the \RQtwoHTwoValues{} values of $\rho$ (three gold
+variants, two parsers and three budgets, each over
+\RQtwoHTwoSetupsPerParser{} setups per parser) are negative. The effect is weakest at the largest budget: of
+\RQtwoHTwoLargestBudgetValues{} intervals at each budget,
+\RQtwoHTwoIncludeZeroSevenFiveZero{} includes zero at 750 tokens,
+\RQtwoHTwoIncludeZeroOneTwoFiveZero{} at 1,250 and
+\RQtwoHTwoLargestBudgetIncludeZero{} at 2,000, where the primary intervals are
+\RQtwoHTwoDropRuleDoclingTwoZeroZeroZeroCI{} on Docling and
+\RQtwoHTwoDropRulePdfplumberTwoZeroZeroZeroCI{} on pdfplumber. By corpus
+(pre-stated as descriptive; primary gold), $\rho$ is positive at 2,000 tokens for
+HR (\RQtwoHTwoHrDoclingTwoZeroZeroZero{} on Docling,
+\RQtwoHTwoHrPdfplumberTwoZeroZeroZero{} on pdfplumber) and Industrial
+(\RQtwoHTwoIndustrialDoclingTwoZeroZeroZero{} and
+\RQtwoHTwoIndustrialPdfplumberTwoZeroZeroZero{}), and already at 1,250 for
+Industrial on pdfplumber (\RQtwoHTwoIndustrialPdfplumberOneTwoFiveZero{}).
+Pharmaceuticals is negative at every budget on both parsers.
+

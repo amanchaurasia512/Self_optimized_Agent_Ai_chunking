@@ -101,7 +101,7 @@ abstract only). Files without the marker are checked as before.
    that depend on context, such as "significant" only where a test ran, stay a reading check.
 3. No placeholders, also not in comments: TODO, XXX, NEW1 (any number), <...>.
 4. Every \cite key is in references.bib.
-5. In abstract, results and conclusion, every paragraph has a comment `% ledger: <IDs>` (separated by commas), and every
+5. In abstract, results (also results_*.tex) and conclusion, every paragraph has a comment `% ledger: <IDs>` (separated by commas), and every
    ID is in the id column of docs/ledger.csv.
 
 ```names

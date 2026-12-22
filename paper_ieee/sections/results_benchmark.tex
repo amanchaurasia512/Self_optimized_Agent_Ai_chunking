@@ -1,0 +1,20 @@
+% rules: strict
+\subsection{Benchmark of the primary setups}\label{sec:benchmark}
+
+Table~\ref{tab:benchmark} ranks the \RQoneSetups{} primary setups by hybrid
+Recall@\BudgetMain{} on each set; it is descriptive, with one run per setup and
+no test across sets. The best setup is \RQoneTuningWinner{} on tuning
+(\TuningTopRecall{}), \RQoneBest{} on held-out set~1 (\RQoneBestRecall{}) and
+\RQoneHTwoDropRuleBest{} on held-out set~2 (\RQoneHTwoDropRuleBestRecall{}), and
+\BenchmarkTuningTied{}, \RQoneTied{} and \RQoneHTwoDropRuleTied{} setups, the
+best included, are statistically tied at the top. The order shifts between the
+sets: \RQoneTuningWinner{}, LangChain's recursive splitter at our setting and not
+its default, is first on tuning, only number \RQoneTuningWinnerRank{} on held-out
+set~1, though still tied with the best, and number
+\RQoneHTwoDropRuleTuningWinnerRank{} on held-out set~2. If the best setup differs
+from set to set, it may also differ from document to document, which is the
+question of RQ1.
+% ledger: B1
+
+\input{generated/benchmark}
+

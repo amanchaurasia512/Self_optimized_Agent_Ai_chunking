@@ -1,0 +1,35 @@
+\subsection{Extension and robustness}\label{sec:extension}
+
+\input{generated/ext_rob}
+
+The NO-GO verdict of RQ1 is unchanged in every check of
+Table~\ref{tab:robust}: retriever and corpus mix on held-out set~1, chunker pool
+and embedder on tuning data only. These analyses are descriptive. On held-out
+set~1, the gap is \RobBMTwoFiveOnlyHeldOutOneGap{}
+\RobBMTwoFiveOnlyHeldOutOneGapCI{} with BM25 alone and
+\RobDenseOnlyHeldOutOneGap{} \RobDenseOnlyHeldOutOneGapCI{} with dense
+retrieval alone, and \RobWithoutIndianHeldOutOneGap{}
+\RobWithoutIndianHeldOutOneGapCI{} without the Indian documents.
+
+The four extension chunkers planned in spec~v1.1 (paragraph groups, dynamic
+token size, section- and table-aware chunking, and Docling's HybridChunker)
+were run on tuning data only. Adding their \ExtSetups{} setups to the choice set
+leaves the gap at \RobExtensionTuningGap{}
+\RobExtensionTuningGapCI{}. None beats the tuning best single
+setup, and \ExtLower{} are lower after Holm correction: HybridChunker
+(\ExtHybridDiff{} \ExtHybridCI{}) and section- and table-aware chunking on
+Docling (\ExtSectionDoclingDiff{} \ExtSectionDoclingCI{}) and pdfplumber
+(\ExtSectionPdfplumberDiff{} \ExtSectionPdfplumberCI{}). The HybridChunker result
+includes our span mapping: \ExtHybridUnlocated{} of its \ExtHybridChunks{} chunks
+could not be located in the frozen extraction and their text was joined to
+neighbouring chunks, so it is not a test of HybridChunker as used directly. With nomic-embed-text-v1.5 as the
+dense embedder, also on tuning data, the gap is
+\RobNomicHybridTuningGap{} \RobNomicHybridTuningGapCI{} with hybrid
+retrieval, \RobNomicDenseTuningGap{} \RobNomicDenseTuningGapCI{} with dense
+retrieval alone, and \RobNomicHybridWOIndianTuningGap{}
+\RobNomicHybridWOIndianTuningGapCI{} without the Indian documents. Every
+interval contains zero, so every variant gives NO-GO. The pre-stated verdicts on
+RQ2 and RQ3, which are about signs only, also hold with this embedder; without
+the Indian documents \RobNomicAboveHolm{} of its \RobNomicTests{} RQ3
+comparisons are not significant after Holm correction.
+

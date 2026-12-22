@@ -149,14 +149,21 @@ def test_rq5_size_choice_repeats_the_two_question_sets_of_f27():
     assert [numbers[f"{rq1}{size}"] for size in ("TwoFiveSix", "FiveTwelve")] == ["0.802", "0.801"]
 
 
+def test_upper_ends_of_the_rq1_gaps():
+    numbers = {name: value for name, (value, source) in artifacts.seeds_and_bounds(artifacts.Inputs(artifacts.PROJECT))[1].items()}
+    assert (numbers["RobBoundUpperMax"], numbers["RobSeedsUpperMax"]) == ("0.030", "0.040")
+    assert numbers["RobSeedsHeldOutOneOracleMinusTuningWinnerHighRange"] == "0.107 to 0.115"
+
+
 def test_benchmark_ranks_the_primary_setups_as_the_locked_records_do():
     read = artifacts.Inputs(artifacts.PROJECT)
     artifacts.verify(artifacts.PROJECT, artifacts.BUILDERS[artifacts.benchmark])
     tables, numbers = artifacts.benchmark(read)
     rows = [line.removesuffix(r" \\").split(" & ") for line in tables["tables/benchmark.tex"].splitlines() if line.startswith(("D/", "P/"))]
-    assert len(rows) == 26 and not numbers
+    assert len(rows) == 26
     tied = [sum("*" in row[column] for row in rows) for column in (1, 3, 5)]
     assert tied == [20, 15, 16]  # tuning: P4-NOINDIAN-20261114-1_p4.csv; held-out sets: the RQ1 table
+    assert {name: value for name, (value, source) in numbers.items()} == {"BenchmarkTuningTied": tied[0]}
     best = [next(row[0] for row in rows if row[column] == "1") for column in (2, 4, 6)]
     assert best == ["D/LC-256", "P/M1-384", "D/M1-256"] and rows[0][:5] == ["D/LC-256", "0.802$^{*}$", "1", "0.715$^{*}$", "20"]
 

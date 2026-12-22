@@ -1,0 +1,36 @@
+\subsection{RQ3: the measure changes the best size}\label{sec:rq3}
+
+\input{generated/figures/rq3_fig}
+\input{generated/rq3_erratum}
+
+The result of RQ2 depends on fixing the number of tokens read. When the number of chunks is fixed instead, the ranking reverses: on both
+parsers, Recall@10 rises with chunk size while Recall@1,250 falls
+(Fig.~\ref{fig:rq3}). On
+tuning data, over the \RQthreeSettingsKept{} settings that remain after
+\RQthreeSupersededSettings{} superseded and \RQthreeSanitySettings{} sanity
+settings are left out (Table~\ref{tab:rq3err}), Recall@5 is highest for
+\RQthreeDoclingRecallFiveBest{} on both parsers (measured size
+\RQthreeDoclingRecallFiveSize{} and \RQthreePdfplumberRecallFiveSize{}
+tokens), and Recall@10 for \RQthreeDoclingRecallOneZeroBest{}
+(\RQthreeDoclingRecallOneZeroSize{} and \RQthreePdfplumberRecallOneZeroSize{}
+tokens). MRR and Hit@1 barely separate sizes; these are nominal winners without
+intervals or tests. MRR is nominally highest for \RQthreeDoclingMrrBest{}
+(\RQthreeDoclingMrrSize{} tokens) on Docling and \RQthreePdfplumberMrrBest{}
+(\RQthreePdfplumberMrrSize{} tokens) on pdfplumber. Hit@1 is nominally highest for a large setting on pdfplumber (\RQthreePdfplumberHitOneBest{},
+\RQthreePdfplumberHitOneSize{} tokens) but a small one on Docling
+(\RQthreeDoclingHitOneBest{}, \RQthreeDoclingHitOneSize{} tokens).
+Under a token budget, small chunks score higher instead, subject to the limits
+stated for RQ2.
+
+The control on tuning data (\RQthreeSweepDocuments{} documents) supports a reason.
+Over four chunker families and two parsers, size 256 minus size 1,024 is
+\RQthreeSweepBudget{} in Recall@1,250 but \RQthreeSweepRecall{} in Recall@5; in
+Lift@5, where the recall of a random chunk order is subtracted, it is
+\RQthreeSweepLift{}. All \RQthreeSweepSignificant{} of the \RQthreeSweepTests{}
+tested differences are significant (largest Holm $p$ =
+\RQthreeSweepMaxHolm{}), and no family reaches a crossover up to
+\FixedKBudget{} tokens. Under a fixed number of chunks, a large chunk puts more
+text in front of the reader, so Recall@$k$ rewards size itself. A fixed token
+budget removes that advantage, and any comparison of chunk sizes has to say
+which of the two it uses.
+

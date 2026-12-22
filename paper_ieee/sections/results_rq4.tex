@@ -1,0 +1,46 @@
+\subsection{RQ4: retrieval quality versus answer quality}\label{sec:rq4}
+
+\input{generated/rq4}
+
+On held-out set~1 (\AQHeldOutQuestions{} sampled questions), mean token F1 is
+highest with \RQfourBest{} (\RQfourBestFOne{}). Table~\ref{tab:rq4} compares
+it with the other \RQfourComparisons{} digital setups. Answers are consistent with a large-chunk penalty, but this rests on one
+1,024-token setup that also differs in chunker: the best setup beats
+\RQfourDoclingFixedTokenSizeOneZeroTwoFourSetup{} by
+\RQfourDoclingFixedTokenSizeOneZeroTwoFourDiff{}
+\RQfourDoclingFixedTokenSizeOneZeroTwoFourCI{} (Holm $p$
+\RQfourDoclingFixedTokenSizeOneZeroTwoFourHolm{}). It also beats
+\RQfourDoclingMethodOneTreeTThreeEightFourSetup{} by
+\RQfourDoclingMethodOneTreeTThreeEightFourDiff{}
+\RQfourDoclingMethodOneTreeTThreeEightFourCI{} (Holm $p$ =
+\RQfourDoclingMethodOneTreeTThreeEightFourHolm{}), although the two are tied on recall; because it contradicts recall, unlike the
+first difference, we report it as open and do not claim it. Against
+\RQfourDoclingLangchainDefaultSetup{} the gain is
+\RQfourDoclingLangchainDefaultDiff{} \RQfourDoclingLangchainDefaultCI{}, not
+significant after correction (Holm $p$ =
+\RQfourDoclingLangchainDefaultHolm{}), although recall separates this default
+clearly (Section~\ref{sec:rq5}). The remaining setups differ by
+\RQfourDoclingLangchainRecursiveSizeFiveOneTwoDiff{} to
+\RQfourDoclingLangchainRecursiveSizeTwoFiveSixDiff{}, with Holm $p$ =
+\RQfourDoclingLangchainRecursiveSizeFiveOneTwoHolm{}. On tuning data (\AQTuningQuestions{} questions), no difference is
+significant. Containment, which has no tests, is also highest with
+\RQfourContainedHeldOutBest{} on held-out set~1
+(\RQfourContainedHeldOutBestValue{}; lowest \RQfourContainedHeldOutLowest{},
+\RQfourContainedHeldOutLowestValue{}) and with \RQfourContainedTuningBest{} on
+tuning (\RQfourContainedTuningBestValue{}; lowest
+\RQfourContainedTuningLowest{}, \RQfourContainedTuningLowestValue{}).
+Across setups, Spearman's $\rho$ between F1 and
+Recall@1,250 is \RQfourSpearmanTuningFOne{} on tuning and
+\RQfourSpearmanHeldOutFOne{} on held-out set~1 (judge scores, secondary:
+\RQfourSpearmanTuningJudge{} and \RQfourSpearmanHeldOutJudge{}). With only \RQfourSetups{} setups and no test this is weak evidence. Answers do
+not separate the small-chunk setups.
+
+On scanned PDFs (\AQScannedQuestions{} questions), the best setup is
+\RQfourScannedBest{} (F1 \RQfourScannedBestFOne{}), with Docling's default OCR; it also has the highest containment
+(\RQfourContainedScannedBestValue{}). It scores above all \RQfourScannedComparisons{} other setups, including every
+Tesseract setting, but only one difference survives Holm correction:
+\RQfourScannedTopDiff{} \RQfourScannedTopCI{} against
+\RQfourScannedTopSetup{} (Holm $p$ = \RQfourScannedTopHolm{}). That pair differs
+in chunker as well as OCR, and recall detects no difference between the two OCR
+settings (Section~\ref{sec:rq5}), so this is weak evidence on OCR.
+

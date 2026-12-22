@@ -72,6 +72,7 @@ def test_ledger_ids_per_paragraph(paper):
     body = "First.\n% ledger: C1\n\nSecond.\n\n\\subsection{Heading only}\nThird.\n% ledger: C1, C9\n\\subsection{Next}\nFourth.\n"
     assert problems(paper, body)["S5"] == ["results.tex:5  paragraph without '% ledger: <IDs>'", "results.tex:7  not in docs/ledger.csv: C9",
                                            "results.tex:10  paragraph without '% ledger: <IDs>'"]
+    assert [line[:17] for line in problems(paper, body, name="results_rq1.tex")["S5"] if "rq1" in line] == ["results_rq1.tex:5", "results_rq1.tex:7", "results_rq1.tex:1"]
     assert not [line for line in problems(paper, body, name="method.tex")["S5"] if line.startswith("method.tex")]
 
 
