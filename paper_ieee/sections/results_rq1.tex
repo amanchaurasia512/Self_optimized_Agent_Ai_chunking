@@ -69,8 +69,8 @@ with upper ends of \RobSeedsHeldOutOneOracleMinusTuningWinnerHighRange{}; there,
 too, no seed gives GO.
 % ledger: C4
 
-The verdict does not depend on the random seed (post hoc, specified before
-running). With the oracle's ties broken at random, \RobSeedsGoTotal{} of
+The verdict does not depend on how the oracle breaks ties (post hoc, specified
+before running). With the oracle's ties broken at random, \RobSeedsGoTotal{} of
 \RobSeedsPerScope{} seeds give GO in any of \RobSeedsScopes{} analyses at
 \BudgetMain{} tokens. The gaps themselves do move, because the locked analysis
 breaks ties by setup name: in \RobSeedsLockedOutside{} of \RobSeedsLockedScopes{}
@@ -90,11 +90,14 @@ we analysed only after the \BudgetMain{}-token results were known (post hoc). At
 at \BudgetHigh{} tokens it is \RobBudgetTwoZeroZeroZeroHeldOutOneGap{}
 \RobBudgetTwoZeroZeroZeroHeldOutOneGapCI{} and
 \RobBudgetTwoZeroZeroZeroHTwoDropRuleGap{}
-\RobBudgetTwoZeroZeroZeroHTwoDropRuleGapCI{}. Every computable gap, including those
-of the other gold variants, is \RobBudgetSevenFiveZeroHeldOutOneDecision{}. At
-\BudgetLow{} tokens the pooled gap is \RobBudgetSevenFiveZeroPooledDecision{}: the
-tuning winner \RobBudgetSevenFiveZeroTuningWinner{} does not fit on held-out set~2,
-where its largest chunk has \ChunkSizeHeldOutTwoDoclingLargest{} tokens. We wrote
+\RobBudgetTwoZeroZeroZeroHTwoDropRuleGapCI{}. Counting every gold variant, both runs of
+the HR check and the pooled gap, \RobBudgetSevenFiveZeroNoGo{} of
+\RobBudgetSevenFiveZeroComputable{} computable gaps are NO-GO at \BudgetLow{} tokens
+and \RobBudgetTwoZeroZeroZeroNoGo{} of \RobBudgetTwoZeroZeroZeroComputable{} at
+\BudgetHigh{}. At \BudgetLow{} tokens the pooled gap is
+\RobBudgetSevenFiveZeroPooledDecision{}: the tuning winner
+\RobBudgetSevenFiveZeroTuningWinner{} does not fit within \BudgetLow{} tokens on
+held-out set~2, where its largest chunk has \ChunkSizeHeldOutTwoDoclingLargest{} tokens. We wrote
 the rule for this case after seeing the \BudgetLow{}-token outputs.
 % ledger: C6
 
@@ -104,12 +107,14 @@ same parsed text, and the measures are not Recall@\BudgetMain{}. On
 MMLongBench-Doc (\RobRQsixEvidencePageHitOracleMinusToolDocuments{} documents), its
 rate of evidence pages found differs from the tool's by
 \RobRQsixEvidencePageHitOracleMinusToolGap{}
-\RobRQsixEvidencePageHitOracleMinusToolGapCI{}, and
+\RobRQsixEvidencePageHitOracleMinusToolGapCI{}, and in
 \RobRQsixEvidencePageHitOracleMinusToolSeedsDetected{} of
-\RobRQsixEvidencePageHitOracleMinusToolSeeds{} seeds put the lower end above zero.
-Against the best single setup there,
-\RobRQsixEvidencePageHitOracleMinusBestSingleBaseline{}, the oracle scored lower:
-\RobRQsixEvidencePageHitOracleMinusBestSingleGap{}
+\RobRQsixEvidencePageHitOracleMinusToolSeeds{} seeds the lower end is
+above zero, which under the RQ1 rule would read as GO against the tool. Choosing per
+document may therefore slightly beat the tool's fixed chunker on these evidence pages,
+but not the best single setup there,
+\RobRQsixEvidencePageHitOracleMinusBestSingleBaseline{}, against which the oracle
+scored lower: \RobRQsixEvidencePageHitOracleMinusBestSingleGap{}
 \RobRQsixEvidencePageHitOracleMinusBestSingleGapCI{}. On the mixed PDFs
 (\RobRQsixGoldContainedOracleMinusToolDocuments{} documents), where the tool is the
 best single setup, the oracle also scored lower on gold contained:
@@ -117,8 +122,8 @@ best single setup, the oracle also scored lower on gold contained:
 \RobRQsixGoldContainedOracleMinusToolGapCI{}.
 % ledger: C9
 
-In sum, we find no detectable gain from choosing a setup per document over one
-small-chunk setup. Only the per-set and pooled gaps at \BudgetMain{} tokens are
+In sum, on the two held-out sets we find no detectable gain from choosing a setup
+per document over one small-chunk setup. Only the per-set and pooled gaps at \BudgetMain{} tokens are
 pre-registered, and held-out set~1 has only \RQoneDocuments{} documents. The gap
 describes an oracle that chooses from few questions and is no bound on every
 possible chooser (Section~\ref{sec:discussion}).

@@ -1,38 +1,64 @@
+% rules: strict
 \subsection{RQ2: chunk size at a fixed token budget}\label{sec:rq2}
+
+RQ2 asks how chunk size affects retrieval when every setup may show the reader the
+same number of tokens. \textbf{Smaller chunks tend to retrieve more of the gold
+text. On held-out set~2, under the primary gold, the intervals of the correlation
+between size and recall exclude zero for both parsers at \BudgetLow{} tokens, for
+Docling only at \BudgetMain{}, and for neither at \BudgetHigh{}.} All results are for hybrid Recall@$B$ and use the
+measured chunk size, not the target. Fig.~\ref{fig:rq2} shows the tuning data and
+Table~\ref{tab:rq2h2} the pre-registered test.
+% ledger: D1, D2
 
 \input{generated/rq2_h2}
 \input{generated/figures/rq2_fig}
 
-At a fixed budget of 750 or 1,250 tokens, smaller chunks tend to retrieve more
-of the gold text; at 2,000 tokens this is not established on held-out set~2. On
-tuning data, the descriptive analysis finds Spearman's $\rho$ between measured
-chunk size and recall negative for every parser, budget and source
-(Fig.~\ref{fig:rq2} shows 1,250), ranging from \RQtwoRhoRange{}; the best setups have
-measured chunk sizes of \RQtwoBestSizes{} tokens. The OHR-Bench documents of
-held-out set~1 show the same pattern ($\rho$ from \RQtwoHeldOutOHRRhoRange{},
-best sizes \RQtwoHeldOutOHRBestSizes{} tokens). On its
-\RQtwoHeldOutCUADDocuments{} CUAD contracts the correlation weakens as the budget
-grows (at 750, 1,250 and 2,000: \RQtwoHeldOutCUADPdfplumberRhos{} on pdfplumber
-and \RQtwoHeldOutCUADDoclingRhos{} on Docling), and the best pdfplumber size at
-2,000 is \RQtwoHeldOutCUADPdfplumberLargestBestSize{} tokens. The one
-FinanceBench document, with \FinanceBenchKept{} question, cannot be interpreted.
-The pre-registered test is on held-out set~2.
+On tuning data, smaller chunks go with higher recall everywhere we looked
+(descriptive; defined after the tuning scores were known, no test). Spearman's
+$\rho$ between chunk size and recall is negative for every parser, budget and
+source, from \RQtwoRhoRange{}, and the best setups have chunks of
+\RQtwoBestSizes{} tokens on average.
+% ledger: D1
 
-There the pre-registered sign rule holds (Table~\ref{tab:rq2h2}). All
-\RQtwoHTwoNegative{} of the \RQtwoHTwoValues{} values of $\rho$ (three gold
-variants, two parsers and three budgets, each over
-\RQtwoHTwoSetupsPerParser{} setups per parser) are negative. The effect is weakest at the largest budget: of
-\RQtwoHTwoLargestBudgetValues{} intervals at each budget,
-\RQtwoHTwoIncludeZeroSevenFiveZero{} includes zero at 750 tokens,
-\RQtwoHTwoIncludeZeroOneTwoFiveZero{} at 1,250 and
-\RQtwoHTwoLargestBudgetIncludeZero{} at 2,000, where the primary intervals are
+Held-out set~1 shows the same direction, less clearly on contracts (also
+descriptive). On its OHR-Bench documents $\rho$ runs from
+\RQtwoHeldOutOHRRhoRange{}, with best sizes of \RQtwoHeldOutOHRBestSizes{} tokens.
+On its \RQtwoHeldOutCUADDocuments{} CUAD contracts $\rho$ weakens as the budget
+grows: at \BudgetLow{}, \BudgetMain{} and \BudgetHigh{} tokens it is
+\RQtwoHeldOutCUADDoclingRhos{} on Docling and \RQtwoHeldOutCUADPdfplumberRhos{} on
+pdfplumber, where the best size at \BudgetHigh{} tokens is
+\RQtwoHeldOutCUADPdfplumberLargestBestSize{}. The single FinanceBench document has
+\FinanceBenchKept{} usable question and cannot be interpreted.
+% ledger: D1
+
+On held-out set~2 the pre-registered sign rule holds, but the effect fades as the
+budget grows. The rule asks for a negative $\rho$ for each parser and budget under
+the primary gold, over the \RQtwoHTwoSetupsPerParser{} primary setups of that parser.
+With the two other gold variants as sensitivity checks, \RQtwoHTwoNegative{} of
+\RQtwoHTwoValues{} values are negative. The intervals are less uniform. Under the primary gold they
+exclude zero for \RQtwoHTwoPrimaryExcludeZeroSevenFiveZero{} of
+\RQtwoHTwoParsers{} parsers at \BudgetLow{} tokens, for
+\RQtwoHTwoPrimaryExcludeZeroOneTwoFiveZero{} at \BudgetMain{} (Docling), and for
+\RQtwoHTwoPrimaryExcludeZeroTwoZeroZeroZero{} at \BudgetHigh{}. Over all gold
+variants, of \RQtwoHTwoLargestBudgetValues{} intervals per budget,
+\RQtwoHTwoIncludeZeroSevenFiveZero{} includes zero at \BudgetLow{} tokens,
+\RQtwoHTwoIncludeZeroOneTwoFiveZero{} at \BudgetMain{}, all on pdfplumber, and
+\RQtwoHTwoLargestBudgetIncludeZero{} at \BudgetHigh{}. With the primary gold at
+\BudgetHigh{} tokens,
+$\rho$ is \RQtwoHTwoDropRuleDoclingTwoZeroZeroZero{}
 \RQtwoHTwoDropRuleDoclingTwoZeroZeroZeroCI{} on Docling and
-\RQtwoHTwoDropRulePdfplumberTwoZeroZeroZeroCI{} on pdfplumber. By corpus
-(pre-stated as descriptive; primary gold), $\rho$ is positive at 2,000 tokens for
-HR (\RQtwoHTwoHrDoclingTwoZeroZeroZero{} on Docling,
-\RQtwoHTwoHrPdfplumberTwoZeroZeroZero{} on pdfplumber) and Industrial
+\RQtwoHTwoDropRulePdfplumberTwoZeroZeroZero{}
+\RQtwoHTwoDropRulePdfplumberTwoZeroZeroZeroCI{} on pdfplumber.
+% ledger: D2
+
+The direction is not the same in every corpus of held-out set~2 (pre-stated as
+descriptive; primary gold, no intervals). At \BudgetHigh{} tokens $\rho$ is positive
+for HR (\RQtwoHTwoHrDoclingTwoZeroZeroZero{} on Docling,
+\RQtwoHTwoHrPdfplumberTwoZeroZeroZero{} on pdfplumber) and for Industrial
 (\RQtwoHTwoIndustrialDoclingTwoZeroZeroZero{} and
-\RQtwoHTwoIndustrialPdfplumberTwoZeroZeroZero{}), and already at 1,250 for
-Industrial on pdfplumber (\RQtwoHTwoIndustrialPdfplumberOneTwoFiveZero{}).
-Pharmaceuticals is negative at every budget on both parsers.
+\RQtwoHTwoIndustrialPdfplumberTwoZeroZeroZero{}); for Industrial on pdfplumber it is
+already positive at \BudgetMain{} tokens
+(\RQtwoHTwoIndustrialPdfplumberOneTwoFiveZero{}). Pharmaceuticals is negative at
+every budget on both parsers.
+% ledger: D3
 

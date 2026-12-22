@@ -1495,10 +1495,14 @@ def rq2_caveats(read):
     every = frame[frame["corpus"] == "all"]
     zero = every[(every["low"] <= 0) & (every["high"] >= 0)].groupby("budget").size()
     numbers = {f"RQtwoHTwoIncludeZero{letters(budget)}": (int(zero.get(budget, 0)), source) for budget in (750, 1250)}
+    primary = every[every["scores_run"] == run]
+    clear = primary[(primary["low"] > 0) | (primary["high"] < 0)].groupby("budget").size()
+    numbers |= {f"RQtwoHTwoPrimaryExcludeZero{letters(budget)}": (int(clear.get(budget, 0)), source) for budget in (750, 1250, 2000)}
+    numbers["RQtwoHTwoParsers"] = (primary["parser"].nunique(), source)
     numbers |= {f"RQtwoHTwo{letters(row.corpus)}{letters(row.parser)}{letters(row.budget)}": (signed(row.spearman), source)
                 for row in frame[(frame["scores_run"] == run) & frame["corpus"].isin(["hr", "industrial"])].itertuples(index=False)}
     numbers |= {f"RQtwoHTwoDropRule{letters(row.parser)}{letters(row.budget)}CI": (interval(row.low, row.high), source)
-                for row in every[(every["scores_run"] == run) & (every["budget"] == 2000)].itertuples(index=False)}
+                for row in primary[primary["budget"] == 2000].itertuples(index=False)}
     final, source = read.csv("size_final_summary"), INPUTS["size_final_summary"]
     cuad = final[final["source"] == "CUAD"].sort_values("budget")
     for parser, part in cuad.groupby("parser"):
@@ -1517,6 +1521,8 @@ def rq3_controls(read):
         raise ValueError("a crossover exists: the text says none")
     numbers = {"RQthreeSweepTests": (len(tests), source), "RQthreeSweepSignificant": (int((tests["holm_p"] < 0.05).sum()), source),
                "RQthreeSweepMaxHolm": (fixed(tests["holm_p"].max()), source), "RQthreeSweepDocuments": (tests["documents"].iloc[0], source)}
+    sizes = [int(re.search(r"(?:size|_T)(\d+)", setting)[1]) for setting in read.json("run_sweep")["stack"]["settings"]]
+    numbers |= {"RQthreeSweepSmallSize": (min(sizes), INPUTS["run_sweep"]), "RQthreeSweepLargeSize": (f"{max(sizes):,}".replace(",", "{,}"), INPUTS["run_sweep"])}
     for name, cut, kind in (("Budget", "budget", "recall"), ("Recall", "k", "recall"), ("Lift", "k", "lift")):
         numbers[f"RQthreeSweep{name}"] = (spread(tests[(tests["measure"] == cut) & (tests["value"] == kind)]["difference"]), source)
     return {}, numbers
@@ -1777,6 +1783,9 @@ def rq1_budgets(read):
             parts |= {"Oracle": fixed(pooled["oracle"]), "Gap": signed(pooled["gap_oracle_minus_tuning_winner"]),
                       "GapCI": interval(pooled["gap_low"], pooled["gap_high"])}
         numbers |= {f"{name}Pooled{part}": (value, INPUTS[f"pooled_{key}"]) for part, value in parts.items()}
+        decisions = [*read.csv(f"side_{key}")["decision"], *checks["decision"], pooled["decision_secondary"]]
+        source = ", ".join(INPUTS[f"{part}_{key}"] for part in ("side", "exclusion", "pooled"))
+        numbers |= {f"{name}Computable": (len(decisions) - decisions.count("not computable"), source), f"{name}NoGo": (decisions.count("NO-GO"), source)}
     return {}, numbers
 
 
@@ -1907,7 +1916,7 @@ BUILDERS = {
     sanity: {"sanity_log"},
     question_counts: {"p4_final", "p4_primary", "h2_drop", "scores_h2", "p4_primary_documents"},
     rq2_caveats: {"h2_rq2", "h2_drop", "size_final_summary", "gold_drop_final"},
-    rq3_controls: {"sweep_tests", "sweep_crossover"},
+    rq3_controls: {"sweep_tests", "sweep_crossover", "run_sweep"},
     disclosures: {"aq_held_out", "aq_tuning", "aq_scanned", "rq5_digital", "rq5_chunker", "extension_versus", "extension_rules",
                   "robustness_rq3", "tuning_p4", "held_out_no_indian"},
     rq6: {"rq6_comparisons", "rq6_analysis", "rq6_haiku"},

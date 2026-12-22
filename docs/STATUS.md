@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-12 is finished and waits for review and commit.
+None. T-13 and T-14 are finished and wait for review and commit.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -18,11 +18,16 @@ None. T-12 is finished and waits for review and commit.
 | D-8 | 2026-12-22 | The benchmark table ranks the 26 primary setups on all three sets; it is not in a section yet (T-10). |
 | D-9 | 2026-12-22 | The length of paper_conf is settled when the conference version is cut from the final full version. |
 | D-10 | 2026-12-22 | The benchmark table opens Results. |
+| D-11 | 2026-12-22 | Ledger D2: the sign rule holds on held-out set 2; under the primary gold the intervals exclude zero at 750 tokens for both parsers, at 1,250 for Docling only, at 2,000 for neither. |
 
 ## Open questions
 1. Place of the RQ1 robustness table (generated/rq1_robust.tex): it is in no section. In RQ1 it makes 18 pages and two
    overfull appendix pages (T-12).
-2. Method does not define the minimum detectable effect (test level and power) that RQ1 now uses (T-12).
+2. Method must define the minimum detectable effect that RQ1 uses: 2.8 bootstrap standard errors of the mean gap (two-sided
+   5% level, 80% power), with macros. The factor is in the locked record runs/P4-BOUND-20261213-1.json (T-12, T-13).
+3. Method must define when a setup fits a budget: its largest chunk in that scoring run, prefix included, has at most as many
+   tokens as the budget (scripts/p3_score.py; spec note (gg) item 1). RQ1 at 750 tokens uses it (T-13).
+4. Abstract and conclusion must get the D-11 wording (ledger D2) when they are rewritten; they are not edited yet (T-14).
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -40,4 +45,6 @@ Closed on 2026-12-22:
 | T-09 | Status file, rule 2.7, strict mode of check_paper | d99e904 |
 | T-10 | RQ6 token and document macros, benchmark table, audit rows | d99e904 |
 | T-11 | Ledger check, fresh-clone rebuild, allowed names, compute table | c5891d9, 9a54cc6 |
-| T-12 | Results split into files; Benchmark and RQ1 written in strict mode | not committed yet |
+| T-12 | Results split into files; Benchmark and RQ1 written in strict mode | 722b648 |
+| T-13 | RQ1 corrections (C4, C5, C6, C9, closing) | not committed yet |
+| T-14 | RQ2 and RQ3 written in strict mode | not committed yet |

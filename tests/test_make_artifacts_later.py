@@ -149,6 +149,22 @@ def test_rq5_size_choice_repeats_the_two_question_sets_of_f27():
     assert [numbers[f"{rq1}{size}"] for size in ("TwoFiveSix", "FiveTwelve")] == ["0.802", "0.801"]
 
 
+def test_counts_and_sizes_named_in_the_text():
+    read = artifacts.Inputs(artifacts.PROJECT)
+    numbers = {name: value for builder in (artifacts.rq1_budgets, artifacts.rq3_controls) for name, (value, source) in builder(read)[1].items()}
+    assert [numbers[f"RobBudget{budget}{part}"] for budget in ("SevenFiveZero", "TwoZeroZeroZero") for part in ("NoGo", "Computable")] == [6, 6, 7, 7]
+    assert (numbers["RQthreeSweepSmallSize"], numbers["RQthreeSweepLargeSize"]) == (256, "1{,}024")
+
+
+def test_primary_gold_intervals_that_exclude_zero_on_held_out_2():
+    read = artifacts.Inputs(artifacts.PROJECT)
+    numbers = {name: value for name, (value, source) in artifacts.rq2_caveats(read)[1].items()}
+    assert [numbers[f"RQtwoHTwoPrimaryExcludeZero{budget}"] for budget in ("SevenFiveZero", "OneTwoFiveZero", "TwoZeroZeroZero")] == [2, 1, 0]
+    assert numbers["RQtwoHTwoParsers"] == 2
+    frame = read.csv("h2_rq2").query("corpus == 'all' and budget == 1250 and high < 0")
+    assert set(frame["parser"]) == {"docling"}  # the text names Docling
+
+
 def test_upper_ends_of_the_rq1_gaps():
     numbers = {name: value for name, (value, source) in artifacts.seeds_and_bounds(artifacts.Inputs(artifacts.PROJECT))[1].items()}
     assert (numbers["RobBoundUpperMax"], numbers["RobSeedsUpperMax"]) == ("0.030", "0.040")
