@@ -1,0 +1,19 @@
+group,stage,machine,records,gpu_hours,cpu_hours,gemini_chunker_calls,gemini_quality_answers,gemini_answers,gemini_failed,gemini_unclosed_answers,haiku_requests
+study,agent and RQ6,kaggle gpu,17,4.4278,0.0,0,0,198,0,0,5884
+study,agent and RQ6,laptop,64,0.0,2.3765,0,0,1681,101,342,107
+study,analysis,laptop,50,0.0,0.6593,0,0,0,0,0,0
+study,answer quality,laptop,3,0.0,1.0438,0,640,0,0,0,0
+study,chunking,kaggle gpu,164,3.3375,0.0,336,0,0,0,0,0
+study,chunking,laptop,48,0.0,1.6187,24,0,0,0,0,0
+study,embedding and scoring,kaggle gpu,11,17.0506,0.0,0,0,0,0,0,0
+study,embedding and scoring,laptop,26,0.0,4.7582,0,0,0,0,0,0
+study,extraction,kaggle cpu,2,0.0,5.2863,0,0,0,0,0,0
+study,extraction,kaggle gpu,13,3.684,0.0,0,0,0,0,0,0
+study,extraction,laptop,15,0.0,0.4633,0,0,0,0,0,0
+tests,agent and RQ6,laptop,401,0.0,1.0909,0,0,59,2,0,56
+tests,analysis,laptop,20,0.0,0.0821,0,0,0,0,0,0
+tests,chunking,kaggle gpu,28,0.3457,0.0,0,0,0,0,0,0
+tests,chunking,laptop,37,0.0,0.0468,0,0,0,0,0,0
+tests,embedding and scoring,laptop,19,0.0,1.431,0,0,0,0,0,0
+tests,extraction,kaggle gpu,1,0.0069,0.0,0,0,0,0,0,0
+tests,other,laptop,4,0.0,0.0188,0,0,0,0,0,0

@@ -94,14 +94,50 @@ form matches the Acknowledgments; anonymise if the venue is double-blind (author
 ## 9. Strict mode of check_paper
 A section file whose first line is `% rules: strict` is also checked for the points below (main.tex with that line: its
 abstract only). Files without the marker are checked as before.
-1. No digit outside macros, \ref, \label, \cite, \input and comments, unless the line ends with `% num-ok`. This includes
-   names such as RQ1, F1 and held-out set 1.
+1. No digit outside macros, \ref, \label, \cite, \input and comments, unless it belongs to one of the allowed names
+   below or the line ends with `% num-ok`. A name must stand alone (Recall@50 is not Recall@5); case does not matter, and
+   a space equals ~. Result numbers, budgets and chunk sizes always need macros.
 2. None of the banned phrases listed here (from sections 2 and 6; any case; a final * matches any word ending). Rules
    that depend on context, such as "significant" only where a test ran, stay a reading check.
 3. No placeholders, also not in comments: TODO, XXX, NEW1 (any number), <...>.
 4. Every \cite key is in references.bib.
 5. In abstract, results and conclusion, every paragraph has a comment `% ledger: <IDs>` (separated by commas), and every
    ID is in the id column of docs/ledger.csv.
+
+```names
+RQ1
+RQ2
+RQ3
+RQ4
+RQ5
+RQ6
+F1
+M1
+Hit@1
+Lift@5
+Recall@5
+Recall@10
+MRR
+held-out set~1
+held-out set~2
+BM25
+bge-m3
+nomic-embed-text-v1.5
+Qwen3-8B
+Qwen3-Embedding-0.6B
+Gemini~3.5
+gemini-3.5-flash-lite
+Claude Haiku~5.5
+claude-haiku-5-5
+ViDoRe~V3
+CUAD
+QASPER
+FinanceBench
+OHR-Bench
+UniDoc-Bench
+MP-DocVQA
+MMLongBench-Doc
+```
 
 ```banned
 is worse

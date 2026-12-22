@@ -3,7 +3,7 @@ generated from locked result files only (data/results/, runs/, and the manual fa
 Based on the paper-v1.2 generator (paper/scripts/make_artifacts.py). Inputs frozen at paper-v1.2 are checked against
 docs/paper_checksums.txt as tagged; inputs made after the tag (held-out 2, extension, second embedder) are checked
 against docs/paper_checksums_v1.3.txt (paper-v1.3 lock), and those of RQ6, Phase 3 and the chunk-size shares against
-docs/paper_checksums_v1.5.txt to v1.9.txt; an input that no list covers is refused. Outputs go to paper_ieee/generated/ only and are byte-identical
+docs/paper_checksums_v1.5.txt to v1.10.txt; an input that no list covers is refused. Outputs go to paper_ieee/generated/ only and are byte-identical
 between runs. --no-tag-check skips the tag checks (tests on fake data only)."""
 import argparse
 import hashlib
@@ -32,7 +32,7 @@ from src.eval.stats import LEVEL, RESAMPLES
 PROJECT = Path(__file__).resolve().parents[2]
 TAG, CHECKSUMS, OUTPUT = "paper-v1.2", "docs/paper_checksums.txt", "paper_ieee/generated"
 CHECKSUMS_LOCK = "docs/paper_checksums_v1.3.txt"  # paper-v1.3 lock (spec v1.2, 2026-11-24): the inputs made after TAG
-LATER_LISTS = [f"docs/paper_checksums_v1.{number}.txt" for number in range(5, 10)]  # RQ6, Phase 3, memory check, chunk-size shares
+LATER_LISTS = [f"docs/paper_checksums_v1.{number}.txt" for number in range(5, 11)]  # RQ6, Phase 3, memory check, chunk-size shares, document counts and compute
 KEYS = ["parser", "setting", "doc_id", "question_id"]
 DIGITS = dict(zip("0123456789", ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]))
 MARKS = ["*", "square*", "triangle*", "diamond*", "o", "square", "triangle"]
@@ -116,7 +116,8 @@ LATER_INPUTS = {  # each must be listed in LATER_LISTS (spec v1.2 notes (bb), (i
     "rq6_comparisons": "data/rq6/A-LOCAL-20261209-5_analysis_comparisons.csv",
     "rq6_analysis": "data/rq6/A-LOCAL-20261209-5_analysis.json",
     "rq6_measures": "data/rq6/A-LOCAL-20261209-4_measures.csv",
-    "rq6_dataset": "data/external/mmlongbench_doc/data/train-00000-of-00001.parquet",  # MMLongBench-Doc at the pinned revision; counts only
+    "rq6_document_counts": "data/rq6/mmlb_document_counts.json",
+    "compute_all": "data/results/compute/compute_20261222.csv",
     "rq6_haiku": "data/haiku/A-LOCAL-20261209-6_haiku_summary.json",
     "rq6_type_comparisons": "data/rq6/posthoc/A-LOCAL-20261213-3_doc_types_comparisons.csv",
     "rq6_type_groups": "data/rq6/posthoc/A-LOCAL-20261213-3_doc_types_groups.csv",
@@ -138,7 +139,9 @@ LATER_INPUTS = {  # each must be listed in LATER_LISTS (spec v1.2 notes (bb), (i
     "run_rq6_kaggle": "runs/A-LOCAL-20261208-1.json",  # RQ6 index of the tool, on Kaggle
     "run_rq6_laptop": "runs/A-LOCAL-20261208-18.json",  # RQ6 baseline contexts, on the laptop
 }
-INPUTS |= LATER_INPUTS
+OPTIONAL_INPUTS = {  # not distributed (question text): checked only where the file is present, so a fresh clone builds without it
+    "rq6_dataset": "data/external/mmlongbench_doc/data/train-00000-of-00001.parquet"}
+INPUTS |= LATER_INPUTS | OPTIONAL_INPUTS
 LOCK_EXTENDED = {"scores_h2", "sweep_tests", "sweep_crossover", "extension_versus", "extension_rules", "robustness_rq3", "run_sweep",
                  "run_h2_pdfplumber", "run_h2_docling", "run_h2_gold", "run_h2_droprule", "run_h2_scores", "run_docling_headings"}
 TAGGED_INPUTS = {"manual", "split"}  # removed or extended (held-out 2 rows) since the tag: read with git show <TAG>:<path>, checked against the tagged checksum file
@@ -405,7 +408,7 @@ def checksum_lists(root, key, tag_check=True):
     def listing(path):
         text = Inputs(root).git("show", f"{TAG}:{path}") if tag_check and path == CHECKSUMS else (Path(root) / path).read_text(encoding="utf-8")
         return listed_checksums(text)
-    paths = LATER_LISTS if key in LATER_INPUTS else [CHECKSUMS_LOCK if key in AFTER_TAG else CHECKSUMS]
+    paths = LATER_LISTS if key in LATER_INPUTS | OPTIONAL_INPUTS else [CHECKSUMS_LOCK if key in AFTER_TAG else CHECKSUMS]
     return {path: listed for path in paths if INPUTS[key] in (listed := listing(path))}
 
 
@@ -1101,17 +1104,39 @@ def a2_retrievers(read):
 
 
 def a5_compute(read):
-    compute = read.csv("compute").groupby("group")[["gpu_hours", "cpu_hours", "chunker_llm_calls", "aq_answer_calls"]].sum()
-    answers = len(read.csv("aq_f1"))
-    labels = {"gpu_hours": "GPU hours", "cpu_hours": "CPU hours", "chunker_llm_calls": "LLM calls: chunkers",
-              "aq_answer_calls": "LLM calls: answer quality"}
-    groups = sorted(compute.index)
-    rows = [[label] + [fixed(compute.loc[group, column], 1) if "hours" in column else f"{compute.loc[group, column]:,.0f}" for group in groups]
-            for column, label in labels.items()]
-    return {"tables/a5_compute.tex": tabular("l" + "r" * len(groups), [""] + [display(group) for group in groups], rows)}, {
-        "AQAnswers": (f"{answers:,}", INPUTS["aq_f1"]),
-        "AQUnrecordedAnswers": (f"{answers - int(compute['aq_answer_calls'].sum()):,}", f"{INPUTS['aq_f1']}, {INPUTS['compute']}"),
-        "AQRecordedAnswers": (int(compute["aq_answer_calls"].sum()), INPUTS["compute"])}
+    """Hours of the recorded stages per study stage and machine, and the hosted-model calls, of every run record
+    (scripts/compute_summary.py). The answer-quality counts of the paper-v1.2 file must repeat."""
+    table, source = read.csv("compute_all"), INPUTS["compute_all"]
+    answers, recorded = len(read.csv("aq_f1")), int(read.csv("compute")["aq_answer_calls"].sum())
+    table["hours"], table["agent"] = table["gpu_hours"] + table["cpu_hours"], table["gemini_answers"] + table["gemini_unclosed_answers"]
+    study, tests = (table[table["group"] == group] for group in ("study", "tests"))
+    if int(study["gemini_quality_answers"].sum()) != recorded or table[table["machine"] == "kaggle gpu"]["cpu_hours"].any():
+        raise ValueError("a5_compute: the answer-quality calls differ from the locked summary, or CPU hours on a GPU machine")
+    machines = {"kaggle gpu": "KaggleGPU", "kaggle cpu": "KaggleCPU", "laptop": "Laptop"}
+    stages = ["extraction", "chunking", "embedding and scoring", "answer quality", "agent and RQ6", "analysis"]
+    hours = study.pivot_table(index="stage", columns="machine", values="hours", aggfunc="sum").reindex(index=stages, columns=list(machines))
+    if set(study["stage"]) != set(stages):
+        raise ValueError(f"a5_compute: stages {sorted(set(study['stage']))}")
+    totals = {"All study runs": study.groupby("machine")["hours"].sum(), "Test runs": tests.groupby("machine")["hours"].sum()}
+
+    def cells(row):
+        return ["--" if pd.isna(row.get(name)) else fixed(row[name], 1) for name in machines]
+    calls = {"Gemini, LLM chunkers": ("GeminiChunkerCalls", "gemini_chunker_calls"), "Gemini, answer quality": ("GeminiQualityAnswers", "gemini_quality_answers"),
+             "Gemini, agent and RQ6": ("GeminiAgentAnswers", "agent"), "Gemini, failed": ("GeminiFailedCalls", "gemini_failed"),
+             "Claude Haiku, batch requests": ("HaikuRequests", "haiku_requests")}
+    numbers = {f"Compute{letters(stage.replace(' ', '_'))}{name}Hours": (fixed(hours.loc[stage, key], 1), source)
+               for stage in stages for key, name in machines.items() if pd.notna(hours.loc[stage, key])}
+    numbers |= {f"Compute{name}Hours": (fixed(totals["All study runs"][key], 1), source) for key, name in machines.items()}
+    numbers |= {f"ComputeTest{name}Hours": (fixed(totals["Test runs"][key], 1), source) for key, name in machines.items() if key in totals["Test runs"]}
+    numbers |= {f"Compute{name}": (f"{study[column].sum():,}", source) for name, column in calls.values()}
+    numbers |= {"ComputeGeminiUnclosedAnswers": (int(study["gemini_unclosed_answers"].sum()), source),
+                "ComputeStudyRecords": (int(study["records"].sum()), source), "ComputeTestRecords": (int(tests["records"].sum()), source),
+                "AQAnswers": (f"{answers:,}", INPUTS["aq_f1"]), "AQRecordedAnswers": (recorded, INPUTS["compute"]),
+                "AQUnrecordedAnswers": (f"{answers - recorded:,}", f"{INPUTS['aq_f1']}, {INPUTS['compute']}")}
+    body = tabular("lrrr", ["Wall-clock hours", "Kaggle GPU", "Kaggle CPU", "Laptop"],
+                   [[stage[0].upper() + stage[1:], *cells(hours.loc[stage])] for stage in stages] + [[label, *cells(row)] for label, row in totals.items()])
+    counted = tabular("lrr", ["Calls", "Study runs", "Test runs"], [[label, *(f"{part[column].sum():,}" for part in (study, tests))] for label, (name, column) in calls.items()])
+    return {"tables/a5_compute.tex": f"{body}\n\\vspace{{6pt}}\n\n{counted}"}, numbers
 
 
 def a6_no_indian(read):
@@ -1628,22 +1653,15 @@ def rq6_tokens(read):
 
 
 def rq6_documents(read):
-    """MMLongBench-Doc from the dataset to the scored documents, with the freeze's own keep rule (src/agent/rq6.py), checked
-    against the documents that were scored. Only counts leave this function."""
-    from src.agent.rq6 import FAILED_DOWNLOADS, OVERLAP, keep_mmlb, mmlb_table  # here: the import loads the agent's models code
-    frame, measures = mmlb_table(read.path("rq6_dataset")), read.csv("rq6_measures")
-    kept = keep_mmlb(frame)
-    every, dropped = set(frame["doc_id"]), set(OVERLAP) | set(FAILED_DOWNLOADS)
-    frozen, answerable, page = (set(part["doc_id"]) for part in (kept, kept[kept["answerable"]], kept[kept["page_hit"]]))
-    scored = measures[(measures["kind"] == "mmlb") & (measures["setup"] == "tool")]
-    if not dropped <= every or frozen != set(scored["doc_id"]) or page != set(scored[scored["evidence_page_hit"].notna()]["doc_id"]):
-        raise ValueError("rq6_documents: the keep rule does not repeat the scored documents")
-    source, both = INPUTS["rq6_dataset"], f"{INPUTS['rq6_dataset']}, {INPUTS['rq6_measures']}"
-    counts = {"Dataset": len(every), "Dropped": len(dropped), "Overlap": len(OVERLAP), "FailedDownload": len(FAILED_DOWNLOADS),
-              "NoKeepableQuestion": len(every - dropped - frozen)}
-    checked = {"Frozen": len(frozen), "UnanswerableOnly": len(frozen - answerable), "Answerable": len(answerable),
-               "NoEvidencePage": len(answerable - page), "EvidencePage": len(page)}
-    return {}, {f"RQsixMMLongBenchDocs{name}": (count, origin) for group, origin in ((counts, source), (checked, both)) for name, count in group.items()}
+    """MMLongBench-Doc from the dataset to the scored documents, from the committed counts (scripts/rq6_document_counts.py).
+    Where the dataset itself is present, its checksum is verified and the counts are made again and compared."""
+    saved, source = read.json("rq6_document_counts"), INPUTS["rq6_document_counts"]
+    if read.path("rq6_dataset").exists():
+        from scripts.rq6_document_counts import document_counts  # here: the import loads the agent's model code
+        verify(read.root, {"rq6_dataset"})
+        if document_counts(read.path("rq6_dataset"), read.csv("rq6_measures")) != saved["documents"]:
+            raise ValueError(f"{source} differs from the counts of the dataset")
+    return {}, {f"RQsixMMLongBenchDocs{name}": (count, source) for name, count in saved["documents"].items()}
 
 
 def rq6_types(read):
@@ -1871,7 +1889,7 @@ BUILDERS = {
     coverage: {"gold_drop_tuning", "gold_drop_final", "split", "p4_primary_documents"},
     a1_index_cost: {"p4_tuning_full", "p4_full"},
     a2_retrievers: {"retrievers"},
-    a5_compute: {"compute", "aq_f1"},
+    a5_compute: {"compute_all", "compute", "aq_f1"},
     a6_no_indian: {"tuning_p4", "held_out_no_indian"},
     a7_golden: {"golden_labels", "golden_sample"},
     manual: {"manual"},
@@ -1889,7 +1907,7 @@ BUILDERS = {
                   "robustness_rq3", "tuning_p4", "held_out_no_indian"},
     rq6: {"rq6_comparisons", "rq6_analysis", "rq6_haiku"},
     rq6_tokens: {"rq6_measures"},
-    rq6_documents: {"rq6_dataset", "rq6_measures"},
+    rq6_documents: {"rq6_document_counts", "rq6_measures"},
     rq6_types: {"rq6_type_comparisons", "rq6_type_groups"},
     seeds_and_bounds: {"mc_summary", "gain_bounds"},
     rq1_budgets: {f"{part}_{key}{end}" for key in BUDGET_KEYS.values() for part, end in (("side", ""), ("side", "_record"), ("exclusion", ""), ("pooled", ""))} | set(H2_SETS),
@@ -1918,8 +1936,9 @@ FLOATS = {  # table body -> (label, caption, wide)
     "a1_index_cost": ("tab:cost", "Index cost at 384 tokens (mean per document).", True),
     "a2_retrievers": ("tab:retrievers", "RQ1 by retriever (primary choice set). Descriptive, run after the held-out result except the hybrid rows of held-out set~1. Tied counts include the best.", True),
     "a3_timeline": ("tab:timeline", "Pre-registration timeline (IST). --: no first-push time recorded (runs, and commits after 14 November).", True),
-    "a5_compute": ("tab:compute", r"Compute in run records up to 14 November (before held-out set~2, the extension and the second embedder). Only "
-                   r"\AQRecordedAnswers{} of \AQAnswers{} answer-quality answers are in run records; the judge is in none.", False),
+    "a5_compute": ("tab:compute", r"Compute in all run records up to 22 December 2026 (\ComputeStudyRecords{} study and \ComputeTestRecords{} test records). Kaggle GPUs are T4. The judge "
+                   r"(Qwen3-8B, on Kaggle) is in no run record, so its GPU time is unknown and not included. Only \AQRecordedAnswers{} of \AQAnswers{} answer-quality answers "
+                   r"are in run records. The agent row includes \ComputeGeminiUnclosedAnswers{} answers of a session whose record was never closed.", False),
     "a6_no_indian": ("tab:noindian", "RQ1 with and without the Indian documents. Descriptive; the rows without them were run after the held-out result. Tied counts include the best.", True),
     "a7_golden": ("tab:golden", "Indian-question validity check (first batch).", True),
     "docling_settings": ("tab:docling", r"Docling settings; \texttt{table\_mode} as recorded in a variant run that leaves it at its default.", False),
@@ -2016,6 +2035,7 @@ SHEET = [  # (heading, macro filter); a heading without a filter has no generate
     ("Closed-book check", lambda name: name.startswith("ClosedBook")),
     ("Memory check", lambda name: name.startswith("Memory")),
     ("Chunk-size shares (LangChain recursive 256 unless named)", lambda name: name.startswith("ChunkSize")),
+    ("Compute", lambda name: name.startswith("Compute")),
     ("Released tool", None),
 ]
 

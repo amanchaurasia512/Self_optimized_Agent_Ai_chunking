@@ -3,7 +3,7 @@ import pytest
 
 from paper_ieee.scripts import check_paper
 
-RULES = "```banned\ndelve*\nno gain\nrobust\ncross-fit*\n```\n"
+RULES = "```names\nRQ1\nF1\nRecall@5\nheld-out set~1\nQwen3-8B\n```\n```banned\ndelve*\nno gain\nrobust\ncross-fit*\n```\n"
 BIB = "@inproceedings{docling,\n title={x}}\n@misc{gemini,\n}\n"
 
 
@@ -39,7 +39,8 @@ def test_files_without_the_marker_on_line_one_are_left_alone(paper):
 
 
 @pytest.mark.parametrize("line, found", [
-    ("Recall was 0.80 here.", ["0.80"]), ("RQ1 on held-out set~2.", ["1", "2"]), ("A $k=60$ value of 1,250.", ["60", "1,250"]),
+    ("Recall was 0.80 here.", ["0.80"]), ("RQ1 on held-out\n set~1, F1-based, Qwen3-8B. Held-out set 1", []), ("RQ10, Recall@50 and Recall@5,000 on held-out set~2.", ["10", "50", "5,000", "2"]),
+    ("RQ1 gives 0.8 and M1-256.", ["0.8", "1", "256"]), ("A $k=60$ value of 1,250.", ["60", "1,250"]),
     ("Recall was 0.80 here. % num-ok", []), ("Text % 0.80 in a comment", []), ("Text 95\\% of it", ["95"]), ("5 of them % num-ok, as agreed", ["5"])])
 def test_digits(paper, line, found):
     result = problems(paper, line + "\n", name="method.tex")
@@ -93,3 +94,9 @@ def test_only_the_abstract_of_a_marked_main_file(paper):
 def test_the_rules_file_of_the_repository_has_its_banned_list():
     phrases = check_paper.banned_phrases((check_paper.PAPER.parent / "docs/writing_rules.md").read_text(encoding="utf-8"))
     assert {"delve*", "cross-fit*", "is worse"} <= set(phrases)
+
+
+def test_the_allowed_names_of_the_repository():
+    names = check_paper.allowed_names((check_paper.PAPER.parent / "docs/writing_rules.md").read_text(encoding="utf-8"))
+    text = "RQ6, Hit@1, Lift@5, Recall@10, bge-m3, ViDoRe~V3 and held-out set~2; Recall@1,250, 256 tokens"
+    assert check_paper.re.findall(r"\d(?:[\d,]*\d)?", check_paper.re.sub(names, "", text)) == ["1,250", "256"]

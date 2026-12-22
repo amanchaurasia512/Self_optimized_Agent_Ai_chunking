@@ -55,7 +55,7 @@
 !/data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/batch_questions.csv
 !/data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/llm_summary.json
 !/data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/llm_pairs.csv
-# the 17 paper inputs of RQ6, Phase 3 and the memory check (2026-12-22): numbers, ids, file and setup names only, no
+# the 18 paper inputs of RQ6, Phase 3 and the memory check (2026-12-22): numbers, ids, file and setup names only, no
 # text (checked by their columns and values, NOTICE.md); file by file, the other files of these folders stay ignored
 !/data/haiku/
 !/data/results/rq1_mc/
@@ -70,6 +70,7 @@
 !/data/results/h2/P4-H2-20261213-9_pooled.csv
 !/data/results/rq1_mc/P4-BOUND-20261213-1_gain_bounds.csv
 !/data/results/rq1_mc/P4-MC-20261213-1_summary.csv
+!/data/rq6/A-LOCAL-20261209-4_measures.csv
 !/data/rq6/A-LOCAL-20261209-5_analysis.json
 !/data/rq6/A-LOCAL-20261209-5_analysis_comparisons.csv
 !/data/rq6/posthoc/A-LOCAL-20261213-2_oracle.csv
@@ -78,6 +79,10 @@
 !/data/rq6/posthoc/A-LOCAL-20261216-2_closed_book.csv
 !/data/rq6/posthoc/A-LOCAL-20261217-3_memory.csv
 !/data/rq6/posthoc/A-LOCAL-20261217-3_memory_rows.csv
+# T-11 (2026-12-22): MMLongBench-Doc document counts and compute totals of all run records: counts and hours only
+!/data/rq6/mmlb_document_counts.json
+!/data/results/compute/
+!/data/results/compute/compute_20261222.csv
 .venv/
 .env
 __pycache__/

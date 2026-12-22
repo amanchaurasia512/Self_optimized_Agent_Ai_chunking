@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-09 and T-10 are finished and wait for review and commit.
+None. T-11 is finished and waits for review and commit.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -16,16 +16,18 @@ None. T-09 and T-10 are finished and wait for review and commit.
 | D-6 | 2026-12-22 | The tool has two modes (default: Docling for every PDF; fast: parser choice); RQ6 tested fast mode only (rule 2.7, T-09). |
 | D-7 | 2026-12-22 | check_paper has a strict mode for section files that start with "% rules: strict" (T-09). |
 | D-8 | 2026-12-22 | The benchmark table ranks the 26 primary setups on all three sets; it is not in a section yet (T-10). |
+| D-9 | 2026-12-22 | The length of paper_conf is settled when the conference version is cut from the final full version. |
+| D-10 | 2026-12-22 | The benchmark table opens Results. |
 
 ## Open questions
-1. docs/ledger.csv is not in the repository. Strict check S5 fails for every results, conclusion or abstract paragraph
-   until it is added (one column named id).
-2. paper_conf has 7 pages since T-07; is the limit 6, and if so, what is cut?
-3. Two inputs added in T-10 are not in git: data/rq6/A-LOCAL-20261209-4_measures.csv (scores, ids, file names; no text)
-   and the MMLongBench parquet (question text, must stay out). Until this is settled a fresh clone cannot rebuild the
-   generated files.
-4. Which section uses the benchmark table?
-5. F14: may the compute hours to 17 December be locked, so that the paper can state them?
+None.
+
+Closed on 2026-12-22:
+1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
+2. Length of paper_conf: D-9.
+3. Rebuild from a fresh clone: works without the dataset (T-11).
+4. Place of the benchmark table: D-10.
+5. Compute hours (F14): locked and in the compute table, to 22 December 2026 (T-11).
 
 ## Done tasks
 | ID | What | Commit |
@@ -33,5 +35,6 @@ None. T-09 and T-10 are finished and wait for review and commit.
 | T-06 | References, F23/F26 macros, F27 check, deviations table | f1e1f38 |
 | T-07 | RQ1 at 750 and 2,000 tokens in Limitations | f1e1f38 |
 | T-08 | 17 paper inputs published, F27 macros, answers 1-7 | d059496 |
-| T-09 | Status file, rule 2.7, strict mode of check_paper | not committed yet |
-| T-10 | RQ6 token and document macros, benchmark table, audit rows | not committed yet |
+| T-09 | Status file, rule 2.7, strict mode of check_paper | d99e904 |
+| T-10 | RQ6 token and document macros, benchmark table, audit rows | d99e904 |
+| T-11 | Ledger check, fresh-clone rebuild, allowed names, compute table | not committed yet |

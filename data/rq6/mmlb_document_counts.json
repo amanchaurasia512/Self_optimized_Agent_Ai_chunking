@@ -1,0 +1,18 @@
+{
+  "dataset": "yubo2333/MMLongBench-Doc",
+  "revision": "2ff6aa9237fc777b6627dc57a486e9225ac5fb86",
+  "parquet_sha256": "bcdac3c96669634c34184814cede4fe57cf7ac0f98dde0e85936394f6a56a02d",
+  "measures_sha256": "47fa9190a90d904b29de990c09c84203dccd72a2e6340df53bd88519b7042cae",
+  "documents": {
+    "Dataset": 135,
+    "Dropped": 6,
+    "Overlap": 5,
+    "FailedDownload": 2,
+    "NoKeepableQuestion": 3,
+    "Frozen": 126,
+    "UnanswerableOnly": 31,
+    "Answerable": 95,
+    "NoEvidencePage": 1,
+    "EvidencePage": 94
+  }
+}

@@ -1,4 +1,4 @@
-"""paper_ieee/scripts/make_artifacts.py, step 2b: checksum lists v1.5 to v1.9 (temporary files) and the RQ6, Phase 3,
+"""paper_ieee/scripts/make_artifacts.py, step 2b: checksum lists v1.5 to v1.10 (temporary files) and the RQ6, Phase 3,
 closed-book, memory and chunk-share builders on the locked result files (numbers only), against the values recorded in
 spec note (mm) and RESULTS.md 14 and 15."""
 import hashlib
@@ -74,7 +74,8 @@ def test_scope_names_and_missing_winner():
 
 
 BUILDERS = (artifacts.rq6, artifacts.rq6_types, artifacts.seeds_and_bounds, artifacts.rq1_budgets, artifacts.rq6_oracle, artifacts.rq1_robust,
-            artifacts.closed_memory, artifacts.chunk_shares, artifacts.torch_versions, artifacts.rq6_tokens, artifacts.rq6_documents)
+            artifacts.closed_memory, artifacts.chunk_shares, artifacts.torch_versions, artifacts.rq6_tokens, artifacts.rq6_documents,
+            artifacts.a5_compute)
 
 
 @pytest.fixture(scope="module")
@@ -106,6 +107,9 @@ def built():
     "RQsixBaselineMixedTokensReadNonEmptyMean": "1,140", "RQsixToolMixedTokensReadNonEmptyMean": "1,213",
     "RQsixMMLongBenchDocsDataset": "135", "RQsixMMLongBenchDocsDropped": "6", "RQsixMMLongBenchDocsNoKeepableQuestion": "3", "RQsixMMLongBenchDocsFrozen": "126",
     "RQsixMMLongBenchDocsUnanswerableOnly": "31", "RQsixMMLongBenchDocsAnswerable": "95", "RQsixMMLongBenchDocsNoEvidencePage": "1", "RQsixMMLongBenchDocsEvidencePage": "94",
+    "ComputeKaggleGPUHours": "28.5", "ComputeLaptopHours": "10.9", "ComputeKaggleCPUHours": "5.3", "ComputeEmbeddingAndScoringKaggleGPUHours": "17.1",
+    "ComputeGeminiChunkerCalls": "360", "ComputeGeminiQualityAnswers": "640", "ComputeGeminiAgentAnswers": "2,221", "ComputeGeminiFailedCalls": "101",
+    "ComputeGeminiUnclosedAnswers": "342", "ComputeHaikuRequests": "5,991", "ComputeStudyRecords": "413", "AQRecordedAnswers": "640", "AQUnrecordedAnswers": "1,661",
     "ClosedBookMixedFOne": "0.005", "ClosedBookMixedToolFOne": "0.240", "MemoryMixedFOne": "0.080", "MemoryMMLongBenchUnanswerableAnswered": "3",
     "MemoryHexNameMMLongBenchAnswerableNotFound": "0.875", "ChunkSizeTuningDoclingShare": r"13.8\%", "ChunkSizeHeldOutTwoDoclingLargest": "943",
     "ChunkSizeShareRangeWithRQsix": r"8.4\% to 16.4\%", "ChunkSizeOthersLargest": "458", "ChunkSizeOthersLargestWithPrefix": "478"}.items())
@@ -155,3 +159,18 @@ def test_benchmark_ranks_the_primary_setups_as_the_locked_records_do():
     assert tied == [20, 15, 16]  # tuning: P4-NOINDIAN-20261114-1_p4.csv; held-out sets: the RQ1 table
     best = [next(row[0] for row in rows if row[column] == "1") for column in (2, 4, 6)]
     assert best == ["D/LC-256", "P/M1-384", "D/M1-256"] and rows[0][:5] == ["D/LC-256", "0.802$^{*}$", "1", "0.715$^{*}$", "20"]
+
+
+def test_document_counts_are_read_without_the_dataset_and_checked_where_it_is_present(tmp_path, monkeypatch):
+    path = tmp_path / artifacts.INPUTS["rq6_document_counts"]
+    path.parent.mkdir(parents=True)
+    path.write_text('{"documents": {"Dataset": 135}}', encoding="utf-8")
+    assert artifacts.rq6_documents(artifacts.Inputs(tmp_path))[1]["RQsixMMLongBenchDocsDataset"][0] == 135
+    dataset = tmp_path / artifacts.INPUTS["rq6_dataset"]
+    dataset.parent.mkdir(parents=True)
+    dataset.write_text("another file", encoding="utf-8")
+    (tmp_path / "docs").mkdir()
+    for name in artifacts.LATER_LISTS:
+        (tmp_path / name).write_text(f"{'0' * 64}  {artifacts.INPUTS['rq6_dataset']}\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="checksum mismatch"):
+        artifacts.rq6_documents(artifacts.Inputs(tmp_path))

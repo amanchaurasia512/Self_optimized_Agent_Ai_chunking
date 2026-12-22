@@ -14,7 +14,7 @@ reference answers, gold spans, document excerpts, or answers a model wrote from 
 | MP-DocVQA | MIT at the source (rubentito/mp-docvqa); the copy we read (lmms-lab/MP-DocVQA) states none; document images: **unknown** | https://huggingface.co/datasets/rubentito/mp-docvqa | data/external/mpdocvqa/selected_questions.json (questions, answer lists); data/results/aq/sample.csv (questions, references); data/agent_test4/questions.csv, data/agent_test4/batch_questions.csv and run2_langchain_recursive_size256_overlap0_noprefix/batch_questions.csv (questions, gold answers) |
 | Indian regulatory documents (GOLDEN_200) | Apache-2.0 (repository, commit 654c512); PDFs: Government of India documents, licence **unknown** | https://github.com/shubham-61291/pre_generation_rag_retrieval_benchmark | data/results/aq/sample.csv (questions, references); data/results/aq/judge_check.csv (questions, references, model answers); runs/tests/test_p3_hand_check_20_cases.txt (questions, gold spans, document excerpts: PDF text, licence unknown) |
 | ViDoRe V3 (HR, Industrial, Pharmaceuticals; Loison et al., ACL 2026) | CC BY 4.0 (annotations, query-document relevance judgments, related metadata; dataset cards, checked 2026-11-25); source documents and parsed text: their publishers' licences, given per document in `documents_metadata["license"]`; not redistributed | https://huggingface.co/datasets/vidore/vidore_v3_hr, https://huggingface.co/datasets/vidore/vidore_v3_industrial, https://huggingface.co/datasets/vidore/vidore_v3_pharmaceuticals | none (the held-out set 2 result files hold document ids, query ids, scores and statistics only) |
-| MMLongBench-Doc (RQ6) | **CC BY-NC 4.0** (data; GitHub README badge, checked 2026-12-17; the dataset card states none); code Apache-2.0 by badge, but the README notice says "The data and code are intended and licensed for research use only" | https://github.com/mayubo2333/MMLongBench-Doc, https://huggingface.co/datasets/yubo2333/MMLongBench-Doc | none: used for research only; its PDFs, questions and answers are not redistributed (docs/rq6_manifest.json holds dataset ids and revisions only; data/rq6/posthoc/A-LOCAL-20261217-3_memory_rows.csv holds PDF file names and question ids) |
+| MMLongBench-Doc (RQ6) | **CC BY-NC 4.0** (data; GitHub README badge, checked 2026-12-17; the dataset card states none); code Apache-2.0 by badge, but the README notice says "The data and code are intended and licensed for research use only" | https://github.com/mayubo2333/MMLongBench-Doc, https://huggingface.co/datasets/yubo2333/MMLongBench-Doc | none: used for research only; its PDFs, questions and answers are not redistributed (docs/rq6_manifest.json holds dataset ids and revisions only; data/rq6/A-LOCAL-20261209-4_measures.csv and data/rq6/posthoc/A-LOCAL-20261217-3_memory_rows.csv hold PDF file names and question ids, the first also the dataset's document types) |
 | CUAD v1, RQ6 mixed set (50 contracts with 30% of pages turned into images) | CC BY 4.0 (as CUAD v1) | https://huggingface.co/datasets/theatticusproject/cuad | none: questions, contexts and answers stay in git-ignored data/rq6/ |
 | PeerQA (Baumgärtner, Briscoe, Gurevych, NAACL 2025) | CC BY-NC-SA 4.0 (QA data, README of peerqa-data-v1.0); papers: their venues' licences, PDFs not redistributed | https://huggingface.co/datasets/UKPLab/PeerQA | none: not used (replaced by ViDoRe V3, see spec v1.2, "Held-out set 2: ViDoRe V3") |
 | Adaptive Chunking code (ekimetrics/adaptive-chunking, commit ea87ce8) | MIT (src/chunk/vendor/LICENSE_adaptive_chunking) | https://github.com/ekimetrics/adaptive-chunking | src/chunk/vendor/ (code); src/chunk/few_shot_examples/hccr_report_md_adi.json (a document excerpt shipped in that repository; licence of the underlying document **unknown**) |
@@ -53,6 +53,7 @@ question text or model answer:
 - data/results/h2/P4-H2-20261213-9_pooled.csv
 - data/results/rq1_mc/P4-BOUND-20261213-1_gain_bounds.csv
 - data/results/rq1_mc/P4-MC-20261213-1_summary.csv
+- data/rq6/A-LOCAL-20261209-4_measures.csv
 - data/rq6/A-LOCAL-20261209-5_analysis.json
 - data/rq6/A-LOCAL-20261209-5_analysis_comparisons.csv
 - data/rq6/posthoc/A-LOCAL-20261213-2_oracle.csv
@@ -61,8 +62,11 @@ question text or model answer:
 - data/rq6/posthoc/A-LOCAL-20261216-2_closed_book.csv
 - data/rq6/posthoc/A-LOCAL-20261217-3_memory.csv
 - data/rq6/posthoc/A-LOCAL-20261217-3_memory_rows.csv
+- data/rq6/mmlb_document_counts.json (document counts, dataset revision and two SHA-256 values)
+- data/results/compute/compute_20261222.csv (hours and call counts of all run records)
 
-The last file has one row per question and setup: question id, PDF file name, set, and scores. The haiku summary names
+The memory rows and the measures file have one row per question and setup: question id, PDF file name, set, and scores;
+the measures file also has the parser, tokens read, and the document type as MMLongBench-Doc names it. The haiku summary names
 the answer files (paths) with counts, not their content.
 
 Excluded:
@@ -70,6 +74,9 @@ Excluded:
 - paper/data/manual_facts.csv: not text (ten numbers with their sources and the author's notes), but it was removed from
   the tree on 2026-11-20; the generator reads it from the tag paper-v1.2, so there is no file to un-ignore. Its SHA-256
   is in docs/paper_checksums.txt.
+- data/external/mmlongbench_doc/data/train-00000-of-00001.parquet: the questions and answers of MMLongBench-Doc. The paper
+  uses only document counts from it (data/rq6/mmlb_document_counts.json); the generator checks them against the dataset
+  where it is present. It can be downloaded at the revision named in that file.
 - Everything else in data/haiku/, data/rq6/, data/rq6/posthoc/ and data/results/rq1_mc/, and the other files of
   data/results/h2/ made on 2026-12-13: not inputs of the paper. Among them, questions*.csv, contexts*.jsonl,
   answers_*.jsonl, requests_*.jsonl and the index caches hold questions, document text or model answers and must not be

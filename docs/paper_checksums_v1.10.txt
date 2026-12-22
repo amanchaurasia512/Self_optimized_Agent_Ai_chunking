@@ -1,0 +1,4 @@
+# Paper lock (2026-12-22, T-11): the MMLongBench-Doc document counts (scripts/rq6_document_counts.py) and the compute totals of all run
+# records to 22 December 2026 (scripts/compute_summary.py). Earlier locks stay unchanged.
+0e3a8a4e2ba596e86d4752dd93cf35567e5a77c3e551697a7983ce493d722a80  data/rq6/mmlb_document_counts.json
+4e74becc29093d9ddb437bb5a5bd4d09e01b64e37c364f5c7215c377c71c1b36  data/results/compute/compute_20261222.csv

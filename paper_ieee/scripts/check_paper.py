@@ -158,6 +158,17 @@ def banned_phrases(rules):
     return [line.strip() for line in block[1].splitlines() if line.strip()]
 
 
+def allowed_names(rules):
+    """A pattern for the names of the ```names block of docs/writing_rules.md, whose digits may be typed. A name must stand
+    alone: neither RQ1 in RQ10 nor Recall@5 in Recall@50 or Recall@5,000 passes. A space, ~ and a line break are the same."""
+    block = re.search(r"```names\n(.*?)```", rules, flags=re.S)
+    if not block:
+        raise SystemExit("docs/writing_rules.md has no ```names block: the strict check cannot run")
+    names = sorted((line.strip() for line in block[1].splitlines() if line.strip()), key=len, reverse=True)
+    spelled = "|".join(r"[\s~]+".join(re.escape(word) for word in re.split(r"[\s~]+", name)) for name in names)
+    return rf"(?i)(?<![\w.])(?:{spelled})(?![\w]|[.,]\d)"
+
+
 def phrase_pattern(phrase):
     words = [re.escape(word.rstrip("*")) + (r"\w*" if word.endswith("*") else "") for word in phrase.split()]
     return r"(?i)(?<![\w-])" + r"[\s~]+".join(words) + r"(?!\w)"
@@ -211,13 +222,14 @@ def strict_checks(files, docs, references):
         return [f"{path.name}:{text.count(chr(10), 0, match.start()) + 1}  {note}[{' '.join(match[0].split())}]"
                 for path, text in texts.items() for match in re.finditer(pattern, text)]
     counted = {path: "\n".join("" if re.search(r"(?<!\\)%\s*num-ok\s*$", line) else line for line in text.split("\n")) for path, text in files.items()}
-    counted = {path: blank(REFERENCES, blank(COMMENT, text)) for path, text in counted.items()}
+    rules = (docs / "writing_rules.md").read_text(encoding="utf-8")
+    counted = {path: blank(allowed_names(rules), blank(REFERENCES, blank(COMMENT, text))) for path, text in counted.items()}
     prose = {path: blank(REFERENCES, blank(COMMENT, text)) for path, text in files.items()}
     keys = set(re.findall(r"(?m)^\s*@\w+\{\s*([^,\s]+)\s*,", references))
     cited = [(path, key.strip()) for path, text in files.items() for group in re.findall(r"\\[A-Za-z]*cite[a-z]*\*?(?:\[[^\]]*\])*\{([^}]*)\}", blank(COMMENT, text))
              for key in group.split(",")]
     return {"S1 strict: digits": found(counted, r"\d(?:[\d.,]*\d)?"),
-            "S2 strict: banned phrases": [line for phrase in banned_phrases((docs / "writing_rules.md").read_text(encoding="utf-8"))
+            "S2 strict: banned phrases": [line for phrase in banned_phrases(rules)
                                           for line in found(prose, phrase_pattern(phrase))],
             "S3 strict: placeholders": found(files, PLACEHOLDERS),
             "S4 strict: cite keys": [f"{path.name}  not in references.bib: {key}" for path, key in dict.fromkeys(cited) if key not in keys],
