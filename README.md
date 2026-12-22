@@ -25,7 +25,7 @@ already done (see the spec note "Question numbering"); the "planned" column says
 | Held-out 2 | Replication of RQ1 and RQ2 on 53 new documents (ViDoRe V3, box-level gold) | 2026-11-20, before any held-out 2 document was opened | RQ1 NO-GO in every variant: primary gap −0.045 [−0.096, 0.002] (52 documents); tuning winner ranks 1-3 and is tied with the best. RQ2 holds: all 18 Spearmans negative (at 2,000 tokens, 5 of 6 intervals include 0). | RESULTS.md §11 |
 | RQ6 | Does the tool built from RQ1-RQ5 retrieve and answer better than a library-defaults setup on unseen PDFs (MMLongBench-Doc, CUAD contracts with pages turned into images)? | specified 2026-12-07, before any code or run; post hoc in status | Yes on these PDFs, mainly where pages have no text layer: evidence-page hit +0.237 [0.155, 0.333] (MMLongBench), gold contained +0.320 [0.240, 0.407] (mixed), Holm p < 0.01; word for word −0.001 [−0.084, 0.073]. On pdfplumber-only documents Gemini F1 differs by +0.004 [−0.023, 0.034]. | RESULTS.md §14, §15 item 5 |
 
-RQ1 is measured as the oracle gap: per-document best setup (split-half cross-fitted) minus the best single setup, on
+RQ1 is measured as the oracle gap: per-document best setup (one-direction split-half (choose on one half, score on the other)) minus the best single setup, on
 Recall@1,250 tokens with a 95% document bootstrap interval (spec v1.1, amended in spec v1.2 "P4 analysis rules"); the
 go/no-go rule was frozen before the held-out set was opened.
 
