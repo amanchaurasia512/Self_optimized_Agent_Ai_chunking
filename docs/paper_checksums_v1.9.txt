@@ -1,0 +1,4 @@
+# paper-v1.9 lock (2026-12-22), spec note (kk) item 5: the chunk-size share summary and its run record (scripts/chunk_size_shares.py).
+# Not locked here: the first run P2-SHARES-20261222-1 (record marked uncommitted; superseded by -2). Earlier locks stay unchanged.
+069b599177aa28f8f34b1e574705c849bd651a6049d0a3df7ba04194d0733bee  data/results/chunk_shares/P2-SHARES-20261222-2.csv
+f6a7780f438d1d220fd530828c20f1b6c67c4cc7cd624efe9a6df839838d02f4  runs/P2-SHARES-20261222-2.json
