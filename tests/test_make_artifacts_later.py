@@ -74,7 +74,7 @@ def test_scope_names_and_missing_winner():
 
 
 BUILDERS = (artifacts.rq6, artifacts.rq6_types, artifacts.seeds_and_bounds, artifacts.rq1_budgets, artifacts.rq6_oracle, artifacts.rq1_robust,
-            artifacts.closed_memory, artifacts.chunk_shares, artifacts.torch_versions)
+            artifacts.closed_memory, artifacts.chunk_shares, artifacts.torch_versions, artifacts.rq6_tokens, artifacts.rq6_documents)
 
 
 @pytest.fixture(scope="module")
@@ -101,6 +101,11 @@ def built():
     "RobBudgetSevenFiveZeroPooledDecision": "not computable", "RobBudgetTwoZeroZeroZeroPooledGap": "$-$0.008",
     "RobBudgetTwoZeroZeroZeroHTwoCertainOnlyGap": "$-$0.022", "RobBudgetSevenFiveZeroHRCheckWithoutGap": "$-$0.001",
     "RobRQsixEvidencePageHitOracleMinusToolGapCI": "[$-$0.001, 0.028]", "RobRQsixEvidencePageHitOracleMinusToolSeedsDetected": "9",
+    "RQsixMMLongBenchEmptyContextFiles": "26", "RQsixMMLongBenchEmptyContextQuestions": "98", "RQsixMixedEmptyContextFiles": "3", "RQsixMixedEmptyContextQuestions": "9",
+    "RQsixBaselineMMLongBenchTokensReadNonEmptyMean": "1,206", "RQsixToolMMLongBenchTokensReadNonEmptyMean": "1,236",
+    "RQsixBaselineMixedTokensReadNonEmptyMean": "1,140", "RQsixToolMixedTokensReadNonEmptyMean": "1,213",
+    "RQsixMMLongBenchDocsDataset": "135", "RQsixMMLongBenchDocsDropped": "6", "RQsixMMLongBenchDocsNoKeepableQuestion": "3", "RQsixMMLongBenchDocsFrozen": "126",
+    "RQsixMMLongBenchDocsUnanswerableOnly": "31", "RQsixMMLongBenchDocsAnswerable": "95", "RQsixMMLongBenchDocsNoEvidencePage": "1", "RQsixMMLongBenchDocsEvidencePage": "94",
     "ClosedBookMixedFOne": "0.005", "ClosedBookMixedToolFOne": "0.240", "MemoryMixedFOne": "0.080", "MemoryMMLongBenchUnanswerableAnswered": "3",
     "MemoryHexNameMMLongBenchAnswerableNotFound": "0.875", "ChunkSizeTuningDoclingShare": r"13.8\%", "ChunkSizeHeldOutTwoDoclingLargest": "943",
     "ChunkSizeShareRangeWithRQsix": r"8.4\% to 16.4\%", "ChunkSizeOthersLargest": "458", "ChunkSizeOthersLargestWithPrefix": "478"}.items())
@@ -138,3 +143,15 @@ def test_rq5_size_choice_repeats_the_two_question_sets_of_f27():
     assert (numbers[f"{own}Questions"], numbers[f"{rq1}Questions"]) == (886, 860)
     assert [numbers[f"{own}{size}"] for size in ("TwoFiveSix", "FiveTwelve")] == ["0.800", "0.803"]
     assert [numbers[f"{rq1}{size}"] for size in ("TwoFiveSix", "FiveTwelve")] == ["0.802", "0.801"]
+
+
+def test_benchmark_ranks_the_primary_setups_as_the_locked_records_do():
+    read = artifacts.Inputs(artifacts.PROJECT)
+    artifacts.verify(artifacts.PROJECT, artifacts.BUILDERS[artifacts.benchmark])
+    tables, numbers = artifacts.benchmark(read)
+    rows = [line.removesuffix(r" \\").split(" & ") for line in tables["tables/benchmark.tex"].splitlines() if line.startswith(("D/", "P/"))]
+    assert len(rows) == 26 and not numbers
+    tied = [sum("*" in row[column] for row in rows) for column in (1, 3, 5)]
+    assert tied == [20, 15, 16]  # tuning: P4-NOINDIAN-20261114-1_p4.csv; held-out sets: the RQ1 table
+    best = [next(row[0] for row in rows if row[column] == "1") for column in (2, 4, 6)]
+    assert best == ["D/LC-256", "P/M1-384", "D/M1-256"] and rows[0][:5] == ["D/LC-256", "0.802$^{*}$", "1", "0.715$^{*}$", "20"]

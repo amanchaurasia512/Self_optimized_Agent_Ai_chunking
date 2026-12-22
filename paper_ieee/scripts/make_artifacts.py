@@ -43,6 +43,7 @@ INPUTS = {
     "p4_full": "data/results/p4/P4-FINAL-20261106-1_full_setups.csv",
     "p4_tuning_full": "data/results/p4/P4-LOCAL-20261105-1_full_setups.csv",
     "tuning_p4": "data/results/p4/P4-NOINDIAN-20261114-1_p4.csv",
+    "tuning_primary": "data/results/p4/P4-NOINDIAN-20261114-1_primary_setups.csv",  # its "all tuning" columns repeat P4-LOCAL-20261105-1
     "held_out_no_indian": "data/results/p4/P4-FINAL-NOINDIAN-20261114-1_p4.csv",
     "size_tuning": "data/results/p3/size_by_source_P3-LOCAL-20261105-4.csv",
     "size_tuning_summary": "data/results/p3/size_by_source_summary_P3-LOCAL-20261105-4.csv",
@@ -114,6 +115,8 @@ INPUTS = {
 LATER_INPUTS = {  # each must be listed in LATER_LISTS (spec v1.2 notes (bb), (ii), (kk) 5, (ll), (mm))
     "rq6_comparisons": "data/rq6/A-LOCAL-20261209-5_analysis_comparisons.csv",
     "rq6_analysis": "data/rq6/A-LOCAL-20261209-5_analysis.json",
+    "rq6_measures": "data/rq6/A-LOCAL-20261209-4_measures.csv",
+    "rq6_dataset": "data/external/mmlongbench_doc/data/train-00000-of-00001.parquet",  # MMLongBench-Doc at the pinned revision; counts only
     "rq6_haiku": "data/haiku/A-LOCAL-20261209-6_haiku_summary.json",
     "rq6_type_comparisons": "data/rq6/posthoc/A-LOCAL-20261213-3_doc_types_comparisons.csv",
     "rq6_type_groups": "data/rq6/posthoc/A-LOCAL-20261213-3_doc_types_groups.csv",
@@ -692,6 +695,27 @@ def rq1_held_out_2(read, winner):
         "Oracle": fixed(pooled["oracle"]), "Gap": signed(pooled["gap_oracle_minus_tuning_winner"]),
         "GapCI": interval(pooled["gap_low"], pooled["gap_high"]), "Decision": decision}.items()}
     return {"Held-out set~2 (ViDoRe V3), primary choice set": rows, "Pooled, secondary": [pooled_row]}, numbers
+
+
+def benchmark(read):
+    """The primary setups by hybrid Recall@BUDGET on each set, in tuning order: recall, rank, and a star on the setups tied
+    with the best of that set (the tie rule of p4_analyse)."""
+    tuning = read.csv("tuning_primary", index_col="setup").rename(columns={"all tuning": "recall", "tied_all": "tied_with_best"})
+    sets = {"Tuning": (tuning, ("TuningMainDocuments", "TuningMainQuestions")),
+            "Held-out set~1": (read.csv("p4_primary", index_col=0), ("RQoneDocuments", "RQoneQuestions")),
+            "Held-out set~2": (read.csv("h2_drop_setups", index_col=0), ("RQoneHTwoDropRuleDocuments", "RQoneHTwoDropRuleQuestions"))}
+    full = read.csv("p4_tuning_full", index_col=0)["recall"]
+    order = tuning["recall"].sort_values(ascending=False, kind="stable").index
+    if any(set(table.index) != set(order) for table, sizes_of in sets.values()) or (tuning["recall"] - full[order]).abs().max() > 1e-9:
+        raise ValueError("benchmark: the sets hold different setups, or the tuning recalls are not those of the full tuning run")
+    ranks = {name: table["recall"].rank(ascending=False, method="min").astype(int) for name, (table, sizes_of) in sets.items()}
+    rows = [[short(setup), *(cell for name, (table, sizes_of) in sets.items()
+                             for cell in (fixed(table.loc[setup, "recall"]) + (r"$^{*}$" if table.loc[setup, "tied_with_best"] else ""), ranks[name][setup]))]
+            for setup in order]
+    head = [r" & ".join(["", *(rf"\multicolumn{{2}}{{c}}{{{name}}}" for name in sets)]) + r" \\",
+            r" & ".join(["", *(rf"\multicolumn{{2}}{{c}}{{\{documents}{{}} / \{questions}{{}}}}" for table, (documents, questions) in sets.values())]) + r" \\"]
+    body = tabular("l" + "lr" * len(sets), ["Setup", *["Recall", "Rank"] * len(sets)], rows)
+    return {"tables/benchmark.tex": body.replace("\\toprule\n", "\\toprule\n" + "\n".join(head) + "\n", 1)}, {}
 
 
 def hr_check(read):
@@ -1586,6 +1610,42 @@ def rq6(read):
     return {"tables/rq6.tex": f"{main}\n\\vspace{{6pt}}\n\n{setups}"}, numbers
 
 
+def rq6_tokens(read):
+    """Tokens read without the PDFs whose baseline context is empty (pdfplumber finds no text: 0 tokens on every question).
+    Both setups are averaged over the same remaining PDFs; the tool has no empty context."""
+    frame, source = read.csv("rq6_measures"), INPUTS["rq6_measures"]
+    frame, numbers = frame[frame["setup"].isin(["tool", "baseline"])], {}
+    for kind, part in frame.groupby("kind"):
+        tokens = part.pivot_table(index="pdf", columns="setup", values="tokens_read", aggfunc=["mean", "max"])
+        empty = tokens["max"]["baseline"] == 0
+        questions = part[(part["setup"] == "baseline") & (part["tokens_read"] == 0)]
+        if (part[part["setup"] == "tool"]["tokens_read"] == 0).any() or set(questions["pdf"]) != set(tokens.index[empty]):
+            raise ValueError("rq6_tokens: an empty tool context, or a PDF with only some empty baseline contexts")
+        name = KIND_NAMES[kind]
+        numbers |= {f"RQsix{name}EmptyContextFiles": (int(empty.sum()), source), f"RQsix{name}EmptyContextQuestions": (len(questions), source)}
+        numbers |= {f"RQsix{letters(setup)}{name}TokensReadNonEmptyMean": (f"{tokens['mean'][setup][~empty].mean():,.0f}", source) for setup in ("tool", "baseline")}
+    return {}, numbers
+
+
+def rq6_documents(read):
+    """MMLongBench-Doc from the dataset to the scored documents, with the freeze's own keep rule (src/agent/rq6.py), checked
+    against the documents that were scored. Only counts leave this function."""
+    from src.agent.rq6 import FAILED_DOWNLOADS, OVERLAP, keep_mmlb, mmlb_table  # here: the import loads the agent's models code
+    frame, measures = mmlb_table(read.path("rq6_dataset")), read.csv("rq6_measures")
+    kept = keep_mmlb(frame)
+    every, dropped = set(frame["doc_id"]), set(OVERLAP) | set(FAILED_DOWNLOADS)
+    frozen, answerable, page = (set(part["doc_id"]) for part in (kept, kept[kept["answerable"]], kept[kept["page_hit"]]))
+    scored = measures[(measures["kind"] == "mmlb") & (measures["setup"] == "tool")]
+    if not dropped <= every or frozen != set(scored["doc_id"]) or page != set(scored[scored["evidence_page_hit"].notna()]["doc_id"]):
+        raise ValueError("rq6_documents: the keep rule does not repeat the scored documents")
+    source, both = INPUTS["rq6_dataset"], f"{INPUTS['rq6_dataset']}, {INPUTS['rq6_measures']}"
+    counts = {"Dataset": len(every), "Dropped": len(dropped), "Overlap": len(OVERLAP), "FailedDownload": len(FAILED_DOWNLOADS),
+              "NoKeepableQuestion": len(every - dropped - frozen)}
+    checked = {"Frozen": len(frozen), "UnanswerableOnly": len(frozen - answerable), "Answerable": len(answerable),
+               "NoEvidencePage": len(answerable - page), "EvidencePage": len(page)}
+    return {}, {f"RQsixMMLongBenchDocs{name}": (count, origin) for group, origin in ((counts, source), (checked, both)) for name, count in group.items()}
+
+
 def rq6_types(read):
     """RQ6 by document type: tool minus baseline per type; comparisons without a paired question are left out."""
     frame, counts = read.csv("rq6_type_comparisons"), read.csv("rq6_type_groups").set_index(["group", "kind"])["documents"]
@@ -1798,6 +1858,7 @@ def chunk_shares(read):
 BUILDERS = {
     spec_facts: set(),
     rq1: {"p4_final", "p4_primary", "tuning_p4", "h2_pooled"} | {key + part for key in H2_SETS for part in ("", "_setups")},
+    benchmark: {"tuning_primary", "p4_tuning_full", "p4_primary", "h2_drop_setups"},
     rq2_held_out_2: {"h2_rq2"} | set(H2_SETS),
     hr_check: {"h2_exclusion", "h2_exclusion_record", "h2_drop"},
     robustness: {"retrievers", "held_out_no_indian", "ext_rq1", "rob_rq1", "extension_versus"},
@@ -1827,6 +1888,8 @@ BUILDERS = {
     disclosures: {"aq_held_out", "aq_tuning", "aq_scanned", "rq5_digital", "rq5_chunker", "extension_versus", "extension_rules",
                   "robustness_rq3", "tuning_p4", "held_out_no_indian"},
     rq6: {"rq6_comparisons", "rq6_analysis", "rq6_haiku"},
+    rq6_tokens: {"rq6_measures"},
+    rq6_documents: {"rq6_dataset", "rq6_measures"},
     rq6_types: {"rq6_type_comparisons", "rq6_type_groups"},
     seeds_and_bounds: {"mc_summary", "gain_bounds"},
     rq1_budgets: {f"{part}_{key}{end}" for key in BUDGET_KEYS.values() for part, end in (("side", ""), ("side", "_record"), ("exclusion", ""), ("pooled", ""))} | set(H2_SETS),
@@ -1844,6 +1907,8 @@ BUILDERS = {
 FLOATS = {  # table body -> (label, caption, wide)
     "rq1": ("tab:rq1", r"RQ1: hybrid Recall@1,250, primary choice set unless named. Held-out set~2 rows give documents / "
             r"questions. $^\dagger$Secondary: oracle minus the tuning winner, not the per-set gap; bootstrap stratified by set. Tied counts include the best setup.", True),
+    "benchmark": ("tab:benchmark", r"Benchmark (descriptive): the \RQoneSetups{} setups of the primary choice set by hybrid Recall@1,250, in tuning order. Second line: "
+                  r"documents / questions; held-out set~2 with its primary gold (drop rule). $^{*}$Statistically tied with the best setup of that set, the best included.", True),
     "rq2_h2": ("tab:rq2h2", r"RQ2 on held-out set~2: Spearman's $\rho$ of chunk size against Recall@$B$ per parser, with 95\% "
                r"document bootstrap intervals.", True),
     "ext_rob": ("tab:robust", r"Robustness of RQ1 (hybrid Recall@1,250 unless named; \RQoneSetups{} setups unless named). All rows are descriptive or "

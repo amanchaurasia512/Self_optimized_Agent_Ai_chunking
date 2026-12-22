@@ -1,5 +1,8 @@
 """Checks of the built IEEE paper: hand-typed numbers, log warnings, labels, macros, terms, caption places. Run after a
-build: python -m paper_ieee.scripts.check_paper (exit code 1 if any check fails). Reads only; changes nothing."""
+build: python -m paper_ieee.scripts.check_paper (exit code 1 if any check fails). Reads only; changes nothing.
+Section files whose first line is "% rules: strict" also get the strict checks (S1 to S5); so does the abstract if
+main.tex starts with that line. Without the marker nothing changes."""
+import csv
 import re
 import sys
 from pathlib import Path
@@ -127,6 +130,100 @@ def caption_problems(files):
     return problems
 
 
+# --- strict mode ----------------------------------------------------------------------------------------------------
+
+STRICT = "% rules: strict"
+LEDGERED = {"abstract.tex", "results.tex", "conclusion.tex", "main.tex"}  # every paragraph needs ledger IDs; main.tex: its abstract
+PLACEHOLDERS = r"\bTODO\b|\bXXX+\b|\bNEW\d+\b|<\.\.\.>|<[A-Za-z][^<>$\n]*>"
+REFERENCES = r"\\(?:[A-Za-z]*ref|label|input|[A-Za-z]*cite[a-z]*)\*?(?:\[[^\]]*\])*\{[^}]*\}"
+COMMENT = r"(?<!\\)%[^\n]*"
+
+
+def strict_files(paper):
+    """{path: raw text} of the marked section files; of a marked main.tex only the abstract (line numbers kept)."""
+    raw = {path: path.read_text(encoding="utf-8") for path in [paper / "main.tex", *sorted((paper / "sections").glob("*.tex"))] if path.exists()}
+    marked = {path: text for path, text in raw.items() if text.split("\n", 1)[0].strip() == STRICT}
+    for path, text in marked.items():
+        if path.name == "main.tex":
+            abstract = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", text, flags=re.S)
+            marked[path] = "\n" * text.count("\n", 0, abstract.start(1)) + abstract[1] if abstract else ""
+    return marked
+
+
+def banned_phrases(rules):
+    """The phrases of the ```banned block of docs/writing_rules.md, one per line; a final * matches any word ending."""
+    block = re.search(r"```banned\n(.*?)```", rules, flags=re.S)
+    if not block:
+        raise SystemExit("docs/writing_rules.md has no ```banned block: the strict check cannot run")
+    return [line.strip() for line in block[1].splitlines() if line.strip()]
+
+
+def phrase_pattern(phrase):
+    words = [re.escape(word.rstrip("*")) + (r"\w*" if word.endswith("*") else "") for word in phrase.split()]
+    return r"(?i)(?<![\w-])" + r"[\s~]+".join(words) + r"(?!\w)"
+
+
+def ledger_ids(path):
+    """The IDs of docs/ledger.csv (column id, any case), or None if the file is not there."""
+    if not path.exists():
+        return None
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        rows = list(csv.reader(file))
+    header = [name.strip().lower() for name in rows[0]] if rows else []
+    if "id" not in header:
+        raise SystemExit(f"{path.name} has no id column: the strict check cannot run")
+    return {row[header.index("id")].strip() for row in rows[1:] if row}
+
+
+def paragraphs(text):
+    """(line number, raw text) of each paragraph with prose. A blank line or a sectioning command starts a new one; floats,
+    headings, inputs and comments are not prose."""
+    text = blank(r"\\begin\{(table|figure)(\*?)\}.*?\\end\{\1\2\}", text, re.S)
+    starts = [0, *(match.end() for match in re.finditer(r"\n[ \t]*(?=\n)", text)),
+              *(match.start() for match in re.finditer(r"(?m)^[ \t]*\\(?:sub)*(?:section|paragraph)\b", text))]
+    starts = sorted(set(starts))
+    for start, end in zip(starts, [*starts[1:], len(text)]):
+        prose = re.sub(COMMENT, "", text[start:end])
+        prose = re.sub(r"\\(?:sub)*section\*?\{(?:[^{}]|\{[^{}]*\})*\}", "", prose)
+        prose = re.sub(r"\\(?:begin|end)\{[^}]*\}", "", re.sub(REFERENCES, "", prose))
+        if re.search(r"[A-Za-z]", prose):
+            first = start + len(text[start:end]) - len(text[start:end].lstrip())
+            yield text.count("\n", 0, first) + 1, text[start:end]
+
+
+def ledger_problems(files, ids):
+    problems = []
+    for path, text in files.items():
+        for line, paragraph in paragraphs(text) if path.name in LEDGERED else ():
+            named = {name for group in re.findall(r"(?m)%[ \t]*ledger:[ \t]*([^\n]*)", paragraph) for name in re.split(r"[,\s]+", group) if name}
+            if not named:
+                problems.append(f"{path.name}:{line}  paragraph without '% ledger: <IDs>'")
+            elif ids is None:
+                problems.append(f"{path.name}:{line}  docs/ledger.csv is missing: cannot check {', '.join(sorted(named))}")
+            elif named - ids:
+                problems.append(f"{path.name}:{line}  not in docs/ledger.csv: {', '.join(sorted(named - ids))}")
+    return problems
+
+
+def strict_checks(files, docs, references):
+    """The strict checks on {path: raw text}; docs holds writing_rules.md and ledger.csv, references is the .bib text."""
+    def found(texts, pattern, note=""):
+        return [f"{path.name}:{text.count(chr(10), 0, match.start()) + 1}  {note}[{' '.join(match[0].split())}]"
+                for path, text in texts.items() for match in re.finditer(pattern, text)]
+    counted = {path: "\n".join("" if re.search(r"(?<!\\)%\s*num-ok\s*$", line) else line for line in text.split("\n")) for path, text in files.items()}
+    counted = {path: blank(REFERENCES, blank(COMMENT, text)) for path, text in counted.items()}
+    prose = {path: blank(REFERENCES, blank(COMMENT, text)) for path, text in files.items()}
+    keys = set(re.findall(r"(?m)^\s*@\w+\{\s*([^,\s]+)\s*,", references))
+    cited = [(path, key.strip()) for path, text in files.items() for group in re.findall(r"\\[A-Za-z]*cite[a-z]*\*?(?:\[[^\]]*\])*\{([^}]*)\}", blank(COMMENT, text))
+             for key in group.split(",")]
+    return {"S1 strict: digits": found(counted, r"\d(?:[\d.,]*\d)?"),
+            "S2 strict: banned phrases": [line for phrase in banned_phrases((docs / "writing_rules.md").read_text(encoding="utf-8"))
+                                          for line in found(prose, phrase_pattern(phrase))],
+            "S3 strict: placeholders": found(files, PLACEHOLDERS),
+            "S4 strict: cite keys": [f"{path.name}  not in references.bib: {key}" for path, key in dict.fromkeys(cited) if key not in keys],
+            "S5 strict: ledger IDs": ledger_problems(files, ledger_ids(docs / "ledger.csv"))}
+
+
 def main():
     files = included(PAPER / "main.tex")
     sections = {path: load(path) for path in sorted((PAPER / "sections").glob("*.tex"))}
@@ -135,6 +232,8 @@ def main():
     checks = {"1 hand-typed numbers": typed_numbers(sections) + typed_numbers(captions), "2 log": log_problems(), "3 labels and refs": label_problems(files),
               "4 macros": missing_macros(sections), "5 terms": [line for pattern, note in TERMS.items() for line in hits(prose | sections, pattern, note)],
               "6 captions": caption_problems(files)}
+    if strict := strict_files(PAPER):
+        checks |= strict_checks(strict, PAPER.parent / "docs", (PAPER / "references.bib").read_text(encoding="utf-8"))
     for name, problems in checks.items():
         print(f"{'FAIL' if problems else 'PASS'}  {name}" + (f" ({len(problems)})" if problems else ""))
         for problem in problems:

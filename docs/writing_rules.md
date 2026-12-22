@@ -22,8 +22,9 @@
    \ChunkSizeHeldOutTwoDoclingLargest, \ChunkSizeHeldOutTwoDoclingNextLargest.
 6. Oracle: "one-direction split-half oracle (choose on one half, score on the other), ties broken by name".
    Never "cross-fitted". Never the name "Option A".
-7. The tool decides ONLY the parser (pdfplumber, or Docling+OCR if any page lacks a text layer).
-   Nothing implying per-document chunker choice.
+7. The tool has two modes. Default: Docling for every PDF. Fast: pdfplumber, or Docling (with OCR) for the whole PDF if
+   any page has no text layer. RQ6 tested fast mode only. The tool decides ONLY the parser,
+   and only in fast mode; nothing implying per-document chunker choice.
 8. Question provenance per source: Indian questions are LLM-generated; never "all questions written by people".
 9. The gold-rule change of held-out set 2 stated exactly (amended after gold counts, before scoring).
 10. RQ6 reported as it came out, incl. the pdfplumber group (evidence +, F1 about 0).
@@ -89,3 +90,40 @@
 Similarity check (target well under the venue limit; check any single source high match); every reference verified;
 check_paper passes; S3 audit; Aman's 10-number hand check; pdffonts + PDF eXpress; ORCID; AI-use answer on the submission
 form matches the Acknowledgments; anonymise if the venue is double-blind (author, repo link, acknowledgments).
+
+## 9. Strict mode of check_paper
+A section file whose first line is `% rules: strict` is also checked for the points below (main.tex with that line: its
+abstract only). Files without the marker are checked as before.
+1. No digit outside macros, \ref, \label, \cite, \input and comments, unless the line ends with `% num-ok`. This includes
+   names such as RQ1, F1 and held-out set 1.
+2. None of the banned phrases listed here (from sections 2 and 6; any case; a final * matches any word ending). Rules
+   that depend on context, such as "significant" only where a test ran, stay a reading check.
+3. No placeholders, also not in comments: TODO, XXX, NEW1 (any number), <...>.
+4. Every \cite key is in references.bib.
+5. In abstract, results and conclusion, every paragraph has a comment `% ledger: <IDs>` (separated by commas), and every
+   ID is in the id column of docs/ledger.csv.
+
+```banned
+is worse
+no gain
+never helps
+significantly worse
+max 602
+cross-fit*
+Option A
+all questions written by people
+delve*
+crucial*
+notably
+leverag*
+comprehensive*
+novel
+robust
+seamless*
+pivotal
+landscape
+it is worth noting
+in conclusion
+state-of-the-art
+groundbreaking
+```

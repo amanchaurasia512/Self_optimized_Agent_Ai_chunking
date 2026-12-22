@@ -10,7 +10,9 @@
 - No hand-tuned rules, word lists or thresholds that only fit our test questions; only general, data-driven rules.
 
 ## Paper text
-- Read docs/writing_rules.md before writing or editing paper text.
+- Before paper work, read docs/writing_rules.md, docs/ledger.csv and docs/STATUS.md.
+- Task reports go to docs/reports/ (YYYYMMDD-HHMM-T-NN.md), one per task.
+- Update docs/STATUS.md at the end of every task.
 
 ## Code style
 - Short, clean code; comprehensions welcome; clear names; never `_` throwaway variables.
