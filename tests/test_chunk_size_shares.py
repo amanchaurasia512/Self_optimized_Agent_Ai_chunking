@@ -25,7 +25,8 @@ def note_table():
             for (name, parser), (documents, above, chunks, share, largest) in shares.NOTE.items()]
     table = pd.DataFrame(rows + [
         {"set": "tuning", "parser": "docling", "setting": "method1_tree_T256_noprefix", "largest_chunk": 458, "largest_with_prefix": 458},
-        {"set": "tuning", "parser": "docling", "setting": shares.PREFIXED[0], "largest_chunk": 458, "largest_with_prefix": 478}])
+        {"set": "tuning", "parser": "docling", "setting": shares.PREFIX, "largest_chunk": 458, "largest_with_prefix": 478},
+        {"set": "tuning", "parser": "docling", "setting": shares.SUPERSEDED, "largest_chunk": 458, "largest_with_prefix": 1345}])
     second = (table["set"] == "held-out 2") & (table["parser"] == "docling")
     table.loc[second, "largest_document"] = "vidore_hr_posting_of_workers_ke0224850enn"
     table.loc[second, "next_largest_chunk"] = 602
@@ -97,6 +98,15 @@ def test_write_never_overwrites(tmp_path, monkeypatch):
     assert output.read_bytes() == before
 
 
+def test_the_git_state_is_read_before_the_csv_is_written(tmp_path, monkeypatch):
+    """The new CSV is a tracked path, so reading git after writing it would mark every run as uncommitted."""
+    monkeypatch.setattr(manifest, "RUNS_DIR", tmp_path / "runs")
+    monkeypatch.setattr(shares, "OUTPUT", tmp_path / "out")
+    monkeypatch.setattr(shares, "code_version", lambda: {"commit": "c", "uncommitted_changes": any(tmp_path.rglob("*.csv"))})
+    record = shares.write(pd.DataFrame({"setting": ["s"]}), [], shares.CostLogger(), "test")[2]
+    assert json.loads(record.read_text(encoding="utf-8"))["code"] == {"commit": "c", "uncommitted_changes": False}
+
+
 def test_held_out_files_need_final(monkeypatch):
     monkeypatch.setattr("sys.argv", ["chunk_size_shares"])
     with pytest.raises(SystemExit, match="--final"):
@@ -109,7 +119,8 @@ def test_compare_passes_on_the_note_values_and_reports_a_difference(tmp_path, mo
     table.to_csv(tmp_path / "same.csv", index=False)
     with pytest.raises(SystemExit) as stop:
         shares.compare("same")
-    assert not stop.value.code and "DIFF" not in capsys.readouterr().out
+    printed = capsys.readouterr().out
+    assert not stop.value.code and "DIFF" not in printed and "prefix_v11: largest with heading prefix counted 1345" in printed
     table.loc[0, "chunks"] += 1
     table.to_csv(tmp_path / "changed.csv", index=False)
     with pytest.raises(SystemExit) as stop:

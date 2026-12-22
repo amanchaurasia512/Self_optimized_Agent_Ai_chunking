@@ -15,7 +15,7 @@ import pandas as pd
 
 from scripts.h2_embed_bundle import PRIMARY_SETUPS, primary_settings
 from src.common.cost_logger import CostLogger
-from src.common.manifest import PROJECT_ROOT, build_manifest, file_sha256, new_run_id, project_path, write_manifest
+from src.common.manifest import PROJECT_ROOT, build_manifest, code_version, file_sha256, new_run_id, project_path, write_manifest
 from src.common.split import SPLIT_FILE
 
 DATA = PROJECT_ROOT / "data"
@@ -23,7 +23,8 @@ OUTPUT = DATA / "results" / "chunk_shares"
 SCORES = {"tuning": "P3-LOCAL-20261105-4", "held-out 1": "P3-FINAL-20261106-1", "held-out 2": "P3-H2-20261124-1"}
 TARGET, PARSERS = 256, ("docling", "pdfplumber")
 LANGCHAIN = "langchain_recursive_size256_overlap0_noprefix"
-PREFIXED = ("method1_tree_T256_prefix", "method1_tree_T256_prefix_v11")
+PREFIX, SUPERSEDED = "method1_tree_T256_prefix", "method1_tree_T256_prefix_v11"  # _v11: old outputs, kept when the prefix settings were re-made
+PREFIXED = (PREFIX, SUPERSEDED)
 QUESTIONS = DATA / "rq6" / "questions.csv"
 CACHE = DATA / "rq6" / "cache"
 
@@ -141,13 +142,17 @@ def note_checks(table):
     top = plain.loc[plain["largest_chunk"].idxmax()]
     return checks + [("other primary chunkers: largest chunk (not 465)", 458, top["largest_chunk"]),
                      ("other primary chunkers: where", "tuning / docling / method1_tree_T256_noprefix", f"{top['set']} / {top['parser']} / {top['setting']}"),
-                     ("other chunkers: largest with heading prefix counted", 478, others["largest_with_prefix"].max())]
+                     (f"other chunkers, {SUPERSEDED} left out: largest with heading prefix counted", 478,
+                      others.loc[others["setting"] != SUPERSEDED, "largest_with_prefix"].max())]
 
 
 def compare(run_id):
-    checks = note_checks(pd.read_csv(OUTPUT / f"{run_id}.csv"))
+    table = pd.read_csv(OUTPUT / f"{run_id}.csv")
+    checks = note_checks(table)
     differ = [what for what, expected, actual in checks if expected != actual]
     print("\n".join(f"{'OK  ' if expected == actual else 'DIFF'}  {what}: note {expected} | file {actual}" for what, expected, actual in checks))
+    print("\n".join(f"INFO  {setting}: largest with heading prefix counted {rows['largest_with_prefix'].max()} (not compared if superseded)"
+                    for setting, rows in table[table["setting"].isin(PREFIXED)].groupby("setting")))
     print(f"\n{len(checks) - len(differ)} of {len(checks)} values equal note (kk) item 5")
     raise SystemExit(bool(differ))
 
@@ -155,14 +160,15 @@ def compare(run_id):
 # ---------- run ----------
 
 def write(table, inputs, logger, machine):
-    run_id = new_run_id(2, "SHARES")
+    run_id, code = new_run_id(2, "SHARES"), code_version()  # git state before the CSV exists: it would count as a change
     output = OUTPUT / f"{run_id}.csv"
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with output.open("x", encoding="utf-8", newline="") as file:  # "x": fails if the file exists
         table.to_csv(file, index=False)
     stack = {"analysis": "chunk_size_shares", "spec": "spec_v1.2.md note (kk) 5", "reporting_only": True, "target": TARGET,
              "scores_runs": SCORES, "settings": sorted(table["setting"].unique()), "read_from_chunk_files": "token counts only"}
-    return run_id, output, write_manifest(build_manifest(run_id, "v1.2", stack, inputs, [output], logger.summary(), machine))
+    record = {**build_manifest(run_id, "v1.2", stack, inputs, [output], logger.summary(), machine), "code": code}
+    return run_id, output, write_manifest(record)
 
 
 def main():
