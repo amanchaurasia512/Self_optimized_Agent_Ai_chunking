@@ -127,3 +127,14 @@ def test_a_deviation_row_needs_its_spec_line(monkeypatch):
     monkeypatch.setattr(artifacts, "DECEMBER_ROWS", [("deviation", ["no such note (1 Dec 2026)"], "x")])
     with pytest.raises(ValueError, match="not on exactly one line"):
         artifacts.deviations(artifacts.Inputs(artifacts.PROJECT))
+
+
+def test_rq5_size_choice_repeats_the_two_question_sets_of_f27():
+    keys = {"scores_tuning", "p4_tuning_full", "rq5_chunker"}
+    artifacts.verify(artifacts.PROJECT, keys)
+    read = artifacts.Inputs(artifacts.PROJECT)
+    numbers = {name: value for name, (value, source) in artifacts.rq5_size_choice(read)[1].items()}
+    own, rq1 = "RQfiveBChoice", "RQfiveBChoiceRQone"
+    assert (numbers[f"{own}Questions"], numbers[f"{rq1}Questions"]) == (886, 860)
+    assert [numbers[f"{own}{size}"] for size in ("TwoFiveSix", "FiveTwelve")] == ["0.800", "0.803"]
+    assert [numbers[f"{rq1}{size}"] for size in ("TwoFiveSix", "FiveTwelve")] == ["0.802", "0.801"]

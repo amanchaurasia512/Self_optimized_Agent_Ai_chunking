@@ -1,0 +1,552 @@
+{
+  "model": "claude-haiku-5-5",
+  "params": {
+    "model": "claude-haiku-5-5",
+    "max_tokens": 1024,
+    "thinking": {
+      "type": "disabled"
+    },
+    "output_config": {
+      "effort": "low"
+    }
+  },
+  "note": "robustness check (amendment (p)): outside the Holm family",
+  "stopped_at_max_tokens": {
+    "max_tokens": 1024,
+    "total": 12,
+    "files": {
+      "data/haiku/at4/run1/answers_claude-haiku-5-5.jsonl": {
+        "answered": 300,
+        "max_tokens": 0
+      },
+      "data/haiku/at4/run2/answers_claude-haiku-5-5.jsonl": {
+        "answered": 300,
+        "max_tokens": 0
+      },
+      "data/haiku/rq4/fixed_token_size1024_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 293,
+        "max_tokens": 0
+      },
+      "data/haiku/rq4/langchain_default_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 293,
+        "max_tokens": 0
+      },
+      "data/haiku/rq4/langchain_recursive_size256_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 293,
+        "max_tokens": 0
+      },
+      "data/haiku/rq4/langchain_recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 293,
+        "max_tokens": 0
+      },
+      "data/haiku/rq4/method1_tree_T256_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 293,
+        "max_tokens": 0
+      },
+      "data/haiku/rq4/method1_tree_T384_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 293,
+        "max_tokens": 0
+      },
+      "data/haiku/rq4/recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 293,
+        "max_tokens": 0
+      },
+      "data/haiku/rq6/baseline/answers_claude-haiku-5-5.jsonl": {
+        "answered": 668,
+        "max_tokens": 0
+      },
+      "data/haiku/rq6/tool/answers_claude-haiku-5-5.jsonl": {
+        "answered": 668,
+        "max_tokens": 0
+      },
+      "data/haiku/rq6/top_fixed_token/answers_claude-haiku-5-5.jsonl": {
+        "answered": 668,
+        "max_tokens": 0
+      },
+      "data/haiku/rq6/top_method1_tree/answers_claude-haiku-5-5.jsonl": {
+        "answered": 668,
+        "max_tokens": 0
+      },
+      "data/haiku/rq6/top_recursive/answers_claude-haiku-5-5.jsonl": {
+        "answered": 668,
+        "max_tokens": 0
+      },
+      "data/haiku/trial/at4/run1/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial/at4/run2/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial/rq4/fixed_token_size1024_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 1
+      },
+      "data/haiku/trial/rq4/langchain_default_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 2
+      },
+      "data/haiku/trial/rq4/langchain_recursive_size256_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 2
+      },
+      "data/haiku/trial/rq4/langchain_recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 2
+      },
+      "data/haiku/trial/rq4/method1_tree_T256_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 1
+      },
+      "data/haiku/trial/rq4/method1_tree_T384_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 2
+      },
+      "data/haiku/trial/rq4/recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 2
+      },
+      "data/haiku/trial/rq6/baseline/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial/rq6/tool/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial/rq6/top_fixed_token/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial/rq6/top_method1_tree/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial/rq6/top_recursive/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/at4/run1/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/at4/run2/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/rq4/fixed_token_size1024_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/rq4/langchain_default_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/rq4/langchain_recursive_size256_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/rq4/langchain_recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/rq4/method1_tree_T256_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/rq4/method1_tree_T384_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/rq4/recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/rq6/baseline/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/rq6/tool/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/rq6/top_fixed_token/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/rq6/top_method1_tree/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      },
+      "data/haiku/trial2/rq6/top_recursive/answers_claude-haiku-5-5.jsonl": {
+        "answered": 2,
+        "max_tokens": 0
+      }
+    }
+  },
+  "failures": {
+    "total": 0,
+    "files": {
+      "data/haiku/at4/run1/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/at4/run2/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/rq4/fixed_token_size1024_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/rq4/langchain_default_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/rq4/langchain_recursive_size256_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/rq4/langchain_recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/rq4/method1_tree_T256_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/rq4/method1_tree_T384_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/rq4/recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/rq6/baseline/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/rq6/tool/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/rq6/top_fixed_token/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/rq6/top_method1_tree/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/rq6/top_recursive/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/at4/run1/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/at4/run2/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/rq4/fixed_token_size1024_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/rq4/langchain_default_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/rq4/langchain_recursive_size256_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/rq4/langchain_recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/rq4/method1_tree_T256_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/rq4/method1_tree_T384_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/rq4/recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/rq6/baseline/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/rq6/tool/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/rq6/top_fixed_token/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/rq6/top_method1_tree/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial/rq6/top_recursive/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/at4/run1/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/at4/run2/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/rq4/fixed_token_size1024_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/rq4/langchain_default_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/rq4/langchain_recursive_size256_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/rq4/langchain_recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/rq4/method1_tree_T256_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/rq4/method1_tree_T384_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/rq4/recursive_size512_overlap0_noprefix/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/rq6/baseline/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/rq6/tool/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/rq6/top_fixed_token/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/rq6/top_method1_tree/answers_claude-haiku-5-5.jsonl": 0,
+      "data/haiku/trial2/rq6/top_recursive/answers_claude-haiku-5-5.jsonl": 0
+    }
+  },
+  "rq6": {
+    "tool_minus_baseline_outside_holm": [
+      {
+        "kind": "mmlb",
+        "measure": "f1",
+        "documents": 95,
+        "questions": 287,
+        "difference": 0.0595,
+        "low": 0.021,
+        "high": 0.1038,
+        "p": 0.003,
+        "left_out": 0,
+        "left_out_per_setup": {
+          "tool": 0,
+          "baseline": 0
+        },
+        "llm": "claude-haiku-5-5"
+      },
+      {
+        "kind": "mmlb",
+        "measure": "answer_contained",
+        "documents": 95,
+        "questions": 287,
+        "difference": 0.0981,
+        "low": 0.0169,
+        "high": 0.1781,
+        "p": 0.022,
+        "left_out": 0,
+        "left_out_per_setup": {
+          "tool": 0,
+          "baseline": 0
+        },
+        "llm": "claude-haiku-5-5"
+      },
+      {
+        "kind": "mmlb",
+        "measure": "not_found",
+        "documents": 95,
+        "questions": 287,
+        "difference": -0.1795,
+        "low": -0.2627,
+        "high": -0.0962,
+        "p": 0.0,
+        "left_out": 0,
+        "left_out_per_setup": {
+          "tool": 0,
+          "baseline": 0
+        },
+        "llm": "claude-haiku-5-5"
+      },
+      {
+        "kind": "mmlb",
+        "measure": "unanswerable_not_found",
+        "documents": 107,
+        "questions": 231,
+        "difference": -0.0014,
+        "low": -0.0636,
+        "high": 0.0581,
+        "p": 0.955,
+        "left_out": 0,
+        "left_out_per_setup": {
+          "tool": 0,
+          "baseline": 0
+        },
+        "llm": "claude-haiku-5-5"
+      },
+      {
+        "kind": "mixed",
+        "measure": "f1",
+        "documents": 50,
+        "questions": 150,
+        "difference": 0.0567,
+        "low": 0.0346,
+        "high": 0.079,
+        "p": 0.0,
+        "left_out": 0,
+        "left_out_per_setup": {
+          "tool": 0,
+          "baseline": 0
+        },
+        "llm": "claude-haiku-5-5"
+      },
+      {
+        "kind": "mixed",
+        "measure": "answer_contained",
+        "documents": 50,
+        "questions": 150,
+        "difference": 0.08,
+        "low": 0.02,
+        "high": 0.1533,
+        "p": 0.01,
+        "left_out": 0,
+        "left_out_per_setup": {
+          "tool": 0,
+          "baseline": 0
+        },
+        "llm": "claude-haiku-5-5"
+      },
+      {
+        "kind": "mixed",
+        "measure": "not_found",
+        "documents": 50,
+        "questions": 150,
+        "difference": -0.22,
+        "low": -0.3,
+        "high": -0.1467,
+        "p": 0.0,
+        "left_out": 0,
+        "left_out_per_setup": {
+          "tool": 0,
+          "baseline": 0
+        },
+        "llm": "claude-haiku-5-5"
+      }
+    ],
+    "document_means": {
+      "baseline": {
+        "mixed": {
+          "f1": 0.165,
+          "answer_contained": 0.067,
+          "not_found": 0.32
+        },
+        "mmlb": {
+          "f1": 0.151,
+          "answer_contained": 0.265,
+          "not_found": 0.421,
+          "unanswerable_not_found": 0.764
+        }
+      },
+      "tool": {
+        "mixed": {
+          "f1": 0.221,
+          "answer_contained": 0.147,
+          "not_found": 0.1
+        },
+        "mmlb": {
+          "f1": 0.211,
+          "answer_contained": 0.363,
+          "not_found": 0.242,
+          "unanswerable_not_found": 0.762
+        }
+      },
+      "top_fixed_token": {
+        "mixed": {
+          "f1": 0.22,
+          "answer_contained": 0.18,
+          "not_found": 0.1
+        },
+        "mmlb": {
+          "f1": 0.222,
+          "answer_contained": 0.367,
+          "not_found": 0.228,
+          "unanswerable_not_found": 0.821
+        }
+      },
+      "top_method1_tree": {
+        "mixed": {
+          "f1": 0.216,
+          "answer_contained": 0.16,
+          "not_found": 0.113
+        },
+        "mmlb": {
+          "f1": 0.205,
+          "answer_contained": 0.402,
+          "not_found": 0.249,
+          "unanswerable_not_found": 0.797
+        }
+      },
+      "top_recursive": {
+        "mixed": {
+          "f1": 0.224,
+          "answer_contained": 0.14,
+          "not_found": 0.113
+        },
+        "mmlb": {
+          "f1": 0.194,
+          "answer_contained": 0.343,
+          "not_found": 0.269,
+          "unanswerable_not_found": 0.768
+        }
+      }
+    }
+  },
+  "at4": {
+    "run1": {
+      "digital": {
+        "questions": 150,
+        "f1": 0.191,
+        "answer_contained": 0.193,
+        "not_found": 0.14
+      },
+      "scanned": {
+        "questions": 150,
+        "f1": 0.357,
+        "answer_contained": 0.553,
+        "not_found": 0.273
+      }
+    },
+    "run2": {
+      "digital": {
+        "questions": 150,
+        "f1": 0.171,
+        "answer_contained": 0.173,
+        "not_found": 0.14
+      },
+      "scanned": {
+        "questions": 150,
+        "f1": 0.317,
+        "answer_contained": 0.513,
+        "not_found": 0.26
+      }
+    }
+  },
+  "rq4": {
+    "held_out": {
+      "setups": {
+        "fixed_token_size1024_overlap0_noprefix": {
+          "questions": 114,
+          "f1": 0.257,
+          "answer_contained": 0.328,
+          "not_found": 0.255
+        },
+        "langchain_default_noprefix": {
+          "questions": 114,
+          "f1": 0.276,
+          "answer_contained": 0.372,
+          "not_found": 0.251
+        },
+        "langchain_recursive_size256_overlap0_noprefix": {
+          "questions": 114,
+          "f1": 0.286,
+          "answer_contained": 0.416,
+          "not_found": 0.172
+        },
+        "langchain_recursive_size512_overlap0_noprefix": {
+          "questions": 114,
+          "f1": 0.264,
+          "answer_contained": 0.374,
+          "not_found": 0.166
+        },
+        "method1_tree_T256_noprefix": {
+          "questions": 114,
+          "f1": 0.294,
+          "answer_contained": 0.402,
+          "not_found": 0.165
+        },
+        "method1_tree_T384_noprefix": {
+          "questions": 114,
+          "f1": 0.29,
+          "answer_contained": 0.386,
+          "not_found": 0.166
+        },
+        "recursive_size512_overlap0_noprefix": {
+          "questions": 114,
+          "f1": 0.275,
+          "answer_contained": 0.397,
+          "not_found": 0.164
+        }
+      },
+      "spearman_with_recall": {
+        "f1": 0.68,
+        "answer_contained": 0.54,
+        "answers_with_recall": 798
+      }
+    },
+    "tuning": {
+      "setups": {
+        "fixed_token_size1024_overlap0_noprefix": {
+          "questions": 179,
+          "f1": 0.301,
+          "answer_contained": 0.362,
+          "not_found": 0.157
+        },
+        "langchain_default_noprefix": {
+          "questions": 179,
+          "f1": 0.284,
+          "answer_contained": 0.335,
+          "not_found": 0.107
+        },
+        "langchain_recursive_size256_overlap0_noprefix": {
+          "questions": 179,
+          "f1": 0.35,
+          "answer_contained": 0.323,
+          "not_found": 0.085
+        },
+        "langchain_recursive_size512_overlap0_noprefix": {
+          "questions": 179,
+          "f1": 0.358,
+          "answer_contained": 0.39,
+          "not_found": 0.091
+        },
+        "method1_tree_T256_noprefix": {
+          "questions": 179,
+          "f1": 0.332,
+          "answer_contained": 0.4,
+          "not_found": 0.097
+        },
+        "method1_tree_T384_noprefix": {
+          "questions": 179,
+          "f1": 0.349,
+          "answer_contained": 0.423,
+          "not_found": 0.048
+        },
+        "recursive_size512_overlap0_noprefix": {
+          "questions": 179,
+          "f1": 0.367,
+          "answer_contained": 0.458,
+          "not_found": 0.041
+        }
+      },
+      "spearman_with_recall": {
+        "f1": 0.82,
+        "answer_contained": 0.0,
+        "answers_with_recall": 1253
+      }
+    }
+  }
+}

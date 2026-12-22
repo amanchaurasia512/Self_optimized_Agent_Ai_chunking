@@ -24,6 +24,7 @@ from scripts.aq_run import BUDGET, RECALL_RUNS, SHARE as AQ_SHARE, cohen_kappa
 from scripts.golden_check import DOCS as GOLDEN_DOCS, wilson
 from scripts.p3_fixedk import MEASURES, best_sizes
 from scripts.p4_analyse import SPLITS, in_scope, question_matrix
+from scripts.rq5_chunker_compare import FAMILIES as SIZE_CHOICES
 from src.chunk.base import MAX_TOKENS, MIN_TOKENS
 from src.chunk.chunkers import CHUNKERS
 from src.eval.stats import LEVEL, RESAMPLES
@@ -924,6 +925,31 @@ def rq5(read):
     return {"figures/rq5.tex": figure}, numbers
 
 
+def rq5_size_choice(read):
+    """F27: tuning Recall@BUDGET of LangChain-recursive 256 and 512 on Docling, on the questions RQ5(b) keeps (scored by
+    every size of this chunker on Docling, as scripts/rq5_chunker_compare.py) and on those RQ1 keeps (every setup)."""
+    parser, family, sizes = "docling", "langchain_recursive", {"TwoFiveSix": 256, "FiveTwelve": 512}
+    names = {word: f"{family}_size{size}_overlap0_noprefix" for word, size in sizes.items()}
+    scores = read.csv("scores_tuning", usecols=KEYS + ["source", "retriever", "budget", "recall"], dtype={"question_id": str})
+    scores = scores[(scores["retriever"] == "hybrid") & (scores["budget"] == BUDGET) & (scores["source"].str.lower() != "qasper")]
+    full = read.csv("p4_tuning_full", index_col=0)["recall"]
+    settings = [setting for setting in scores["setting"].unique() if SIZE_CHOICES[family][0].fullmatch(setting)]
+    matrices = {"RQfiveBChoice": question_matrix(scores[scores["parser"] == parser], settings)[0],
+                "RQfiveBChoiceRQone": question_matrix(scores, sorted({setup.split("/")[1] for setup in full.index}))[0]}
+    recalls = {name: matrix.groupby(level="doc_id").mean().mean().rename(lambda setup: setup.split("/")[1] if name == "RQfiveBChoice" else setup)
+               for name, matrix in matrices.items()}
+    chosen = recalls["RQfiveBChoice"].idxmax()
+    tuned = read.csv("rq5_chunker").set_index(["family", "parser"]).loc[(family, parser), "tuned"]
+    if chosen != tuned or (recalls["RQfiveBChoiceRQone"] - full).abs().max() > 1e-9:
+        raise ValueError(f"rq5_size_choice: does not repeat the locked choice {tuned} or the locked RQ1 recalls")
+    recalls["RQfiveBChoiceRQone"] = recalls["RQfiveBChoiceRQone"].filter(like=f"{parser}/").rename(lambda setup: setup.split("/")[1])
+    source = f"{INPUTS['scores_tuning']} (hybrid, Recall@{BUDGET}, {parser})"
+    numbers = {f"{name}Questions": (len(matrix), source) for name, matrix in matrices.items()}
+    numbers |= {f"{name}{word}": (fixed(recalls[name][setting]), source) for name in matrices for word, setting in names.items()}
+    gaps = {name: recalls[name][names["FiveTwelve"]] - recalls[name][names["TwoFiveSix"]] for name in matrices}
+    return {}, numbers | {f"{name}Diff": (signed(gap), source) for name, gap in gaps.items()}
+
+
 def aq_spearman(read, name, scores_key):
     """Spearman with Recall@BUDGET across setups on the answers that have a Recall score, as aq_run --stage analyse
     computes it (scripts/aq_run.py, analyse; no function returns it, so the same steps are repeated here)."""
@@ -1780,6 +1806,7 @@ BUILDERS = {
     rq4: {"aq_held_out", "aq_held_out_vs_best", "aq_tuning_vs_best", "aq_scanned", "aq_scanned_vs_best", "aq_f1", "aq_judgements", "scores_tuning", "scores_held_out",
           "judge_check", "judge_check_keys"},
     rq5: {"rq5_chunker", "rq5_digital", "rq5_scanned"},
+    rq5_size_choice: {"scores_tuning", "p4_tuning_full", "rq5_chunker"},
     coverage: {"gold_drop_tuning", "gold_drop_final", "split", "p4_primary_documents"},
     a1_index_cost: {"p4_tuning_full", "p4_full"},
     a2_retrievers: {"retrievers"},

@@ -1,0 +1,11 @@
+kind,measure,documents,questions,difference,low,high,p,left_out,left_out_per_setup,llm,holm_p,p_shown,holm_p_shown
+mmlb,evidence_page_hit,94,282,0.2373,0.1554,0.333,0.0,0,"{'tool': 0, 'baseline': 0}",,0.0,< 0.01,< 0.01
+mmlb,word_for_word,56,112,-0.0006,-0.0839,0.0732,0.991,0,"{'tool': 0, 'baseline': 0}",,1.0,0.9910,1.0000
+mixed,gold_contained,50,150,0.32,0.24,0.4067,0.0,0,"{'tool': 0, 'baseline': 0}",,0.0,< 0.01,< 0.01
+mmlb,f1,95,286,0.0636,0.0217,0.1109,0.0,1,"{'tool': 0, 'baseline': 1}",gemini-3.5-flash-lite,0.0,< 0.01,< 0.01
+mmlb,answer_contained,95,286,0.0651,0.0029,0.131,0.036,1,"{'tool': 0, 'baseline': 1}",gemini-3.5-flash-lite,0.10799999999999998,0.0360,0.1080
+mmlb,not_found,95,286,-0.0955,-0.1748,-0.0189,0.015,1,"{'tool': 0, 'baseline': 1}",gemini-3.5-flash-lite,0.06,0.0150,0.0600
+mmlb,unanswerable_not_found,107,231,-0.0031,-0.0359,0.0312,0.925,0,"{'tool': 0, 'baseline': 0}",gemini-3.5-flash-lite,1.0,0.9250,1.0000
+mixed,f1,50,150,0.1481,0.1077,0.1895,0.0,0,"{'tool': 0, 'baseline': 0}",gemini-3.5-flash-lite,0.0,< 0.01,< 0.01
+mixed,answer_contained,50,150,0.12,0.0667,0.1733,0.0,0,"{'tool': 0, 'baseline': 0}",gemini-3.5-flash-lite,0.0,< 0.01,< 0.01
+mixed,not_found,50,150,-0.3333,-0.4067,-0.26,0.0,0,"{'tool': 0, 'baseline': 0}",gemini-3.5-flash-lite,0.0,< 0.01,< 0.01

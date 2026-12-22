@@ -55,6 +55,29 @@
 !/data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/batch_questions.csv
 !/data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/llm_summary.json
 !/data/agent_test4/run2_langchain_recursive_size256_overlap0_noprefix/llm_pairs.csv
+# the 17 paper inputs of RQ6, Phase 3 and the memory check (2026-12-22): numbers, ids, file and setup names only, no
+# text (checked by their columns and values, NOTICE.md); file by file, the other files of these folders stay ignored
+!/data/haiku/
+!/data/results/rq1_mc/
+!/data/rq6/
+!/data/rq6/posthoc/
+!/data/haiku/A-LOCAL-20261209-6_haiku_summary.json
+!/data/results/h2/P4-H2-20261213-13_side.csv
+!/data/results/h2/P4-H2-20261213-14_exclusion.csv
+!/data/results/h2/P4-H2-20261213-15_pooled.csv
+!/data/results/h2/P4-H2-20261213-7_side.csv
+!/data/results/h2/P4-H2-20261213-8_exclusion.csv
+!/data/results/h2/P4-H2-20261213-9_pooled.csv
+!/data/results/rq1_mc/P4-BOUND-20261213-1_gain_bounds.csv
+!/data/results/rq1_mc/P4-MC-20261213-1_summary.csv
+!/data/rq6/A-LOCAL-20261209-5_analysis.json
+!/data/rq6/A-LOCAL-20261209-5_analysis_comparisons.csv
+!/data/rq6/posthoc/A-LOCAL-20261213-2_oracle.csv
+!/data/rq6/posthoc/A-LOCAL-20261213-3_doc_types_comparisons.csv
+!/data/rq6/posthoc/A-LOCAL-20261213-3_doc_types_groups.csv
+!/data/rq6/posthoc/A-LOCAL-20261216-2_closed_book.csv
+!/data/rq6/posthoc/A-LOCAL-20261217-3_memory.csv
+!/data/rq6/posthoc/A-LOCAL-20261217-3_memory_rows.csv
 .venv/
 .env
 __pycache__/

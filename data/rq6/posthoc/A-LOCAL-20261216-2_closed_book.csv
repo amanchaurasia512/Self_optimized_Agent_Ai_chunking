@@ -1,0 +1,10 @@
+set,setup,questions,documents,f1,answer_contained,not_found,unanswerable_not_found
+mixed,baseline,25,23,0.117,0.022,0.739,
+mixed,closed_book,25,23,0.005,0.0,1.0,
+mixed,tool,25,23,0.24,0.174,0.413,
+mmlb_answerable,baseline,46,32,0.191,0.195,0.46,
+mmlb_answerable,closed_book,46,32,0.0,0.0,1.0,
+mmlb_answerable,tool,46,32,0.156,0.169,0.528,
+mmlb_unanswerable,baseline,29,27,,,,0.926
+mmlb_unanswerable,closed_book,29,27,,,,1.0
+mmlb_unanswerable,tool,29,27,,,,0.963
