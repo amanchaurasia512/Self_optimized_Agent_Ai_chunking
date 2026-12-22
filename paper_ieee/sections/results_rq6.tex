@@ -1,9 +1,111 @@
-\subsection{The released tool}\label{sec:tool}
+% rules: strict
+\subsection{RQ6: the released tool on unseen PDFs}\label{sec:tool}
 
-Following the NO-GO verdict, the tool does not choose a setup per document. Its
-default mode applies the setup chosen on tuning data, \RQoneTuningWinner{}, to
-every PDF; scan detection selects nothing there, because Docling is always used.
-Its fast mode keeps the chunker but parses with pdfplumber, unless a page has no
-text layer; then the whole document goes to Docling. Fast mode on digital PDFs
-is therefore not the tuned setup.
+RQ6 asks whether the released tool retrieves and answers better than library defaults on
+PDFs of other kinds. \textbf{On MMLongBench-Doc and on mixed PDFs, the tool found more
+evidence and gave better answers (higher F1) than the baseline. The gains come mainly from
+PDFs in which some or all pages have no text layer; on PDFs that both parsers read,
+retrieval improved but answer F1 did not detectably.} RQ6 is post hoc but was specified
+before running; the answers come from hosted models in single runs.
+Table~\ref{tab:rq6} gives the comparisons, Table~\ref{tab:rq6types} the document types
+and Table~\ref{tab:closedmemory} two checks without retrieval.
+% ledger: H2, H3, H5, H8, H9
+
+\input{generated/rq6}
+\input{generated/rq6_types}
+\input{generated/closed_memory}
+
+We tested only the tool's fast mode: pdfplumber, or Docling with OCR for the whole PDF if
+any page has no text layer, with the chunker of \RQoneTuningWinner{}. The default mode
+(Docling for every PDF) was not tested. The baseline is pdfplumber with LangChain's
+default chunk size.
+% ledger: H1
+
+On MMLongBench-Doc, the tool raises evidence-page hits and answer F1 (post hoc, specified
+before running; \BudgetMain{} tokens). The share of questions whose
+context reaches an annotated evidence page rises by
+\RQsixMMLongBenchEvidencePageHitDiff{} \RQsixMMLongBenchEvidencePageHitCI{} (Holm $p$
+\RQsixMMLongBenchEvidencePageHitHolm{}; \RQsixMMLongBenchEvidencePageHitDocuments{}
+documents), and with Gemini~3.5 Flash-Lite F1 rises by \RQsixMMLongBenchFOneDiff{}
+\RQsixMMLongBenchFOneCI{} (Holm $p$ \RQsixMMLongBenchFOneHolm{}). Not every measure moves.
+After Holm correction over all \RQsixComparisons{} comparisons, the changes in answer
+containment (\RQsixMMLongBenchAnswerContainedDiff{}, Holm $p$ =
+\RQsixMMLongBenchAnswerContainedHolm{}) and in ``not found'' replies
+(\RQsixMMLongBenchNotFoundDiff{}, Holm $p$ = \RQsixMMLongBenchNotFoundHolm{}) are not
+significant. We detect no difference in finding the answer word for word
+(\RQsixMMLongBenchWordForWordDiff{}) or declining unanswerable questions
+(\RQsixMMLongBenchUnanswerableNotFoundDiff{}).
+% ledger: H2
+
+On the mixed PDFs, every measure favours the tool (post hoc, specified before running).
+We made these PDFs from \RQsixMixedFiles{} CUAD contracts by turning part of their pages
+into images. The share of questions whose context contains the gold rises by
+\RQsixMixedGoldContainedDiff{} \RQsixMixedGoldContainedCI{}. F1 rises by
+\RQsixMixedFOneDiff{} \RQsixMixedFOneCI{} and answer containment by
+\RQsixMixedAnswerContainedDiff{} \RQsixMixedAnswerContainedCI{}, while ``not found''
+replies change by \RQsixMixedNotFoundDiff{} \RQsixMixedNotFoundCI{} (each Holm $p$
+\RQsixMixedFOneHolm{}).
+% ledger: H3
+
+A second answering model, Claude Haiku~5.5, gives the same direction for F1 (post hoc,
+specified before running; outside the Holm family). The difference is
+\RQsixHaikuMMLongBenchFOneDiff{} \RQsixHaikuMMLongBenchFOneCI{} on MMLongBench-Doc and
+\RQsixHaikuMixedFOneDiff{} \RQsixHaikuMixedFOneCI{} on the mixed PDFs.
+% ledger: H4
+
+The F1 gain is large only where the baseline's parser misses pages (post hoc; no
+correction; small groups). On the
+\RQsixTypeNoTextLayerMMLongBenchFOneDocuments{} answerable MMLongBench-Doc documents
+without any text layer, F1 rises by \RQsixTypeNoTextLayerMMLongBenchFOneDiff{}
+\RQsixTypeNoTextLayerMMLongBenchFOneCI{}; only
+\RQsixTypeNoTextLayerMixedFOneDocuments{} mixed PDFs are of this type. On partly scanned
+PDFs it rises by \RQsixTypeDoclingSomeTextMixedFOneDiff{}
+\RQsixTypeDoclingSomeTextMixedFOneCI{} in \RQsixTypeDoclingSomeTextMixedFOneDocuments{}
+mixed PDFs and by \RQsixTypeDoclingSomeTextMMLongBenchFOneDiff{}
+\RQsixTypeDoclingSomeTextMMLongBenchFOneCI{} in
+\RQsixTypeDoclingSomeTextMMLongBenchFOneDocuments{} MMLongBench-Doc documents, where
+evidence-page hits do not rise (\RQsixTypeDoclingSomeTextMMLongBenchEvidencePageHitDiff{}
+\RQsixTypeDoclingSomeTextMMLongBenchEvidencePageHitCI{}). On the
+\RQsixTypePdfplumberMMLongBenchFOneDocuments{} documents with text on every page, where tool
+and baseline differ only in chunk size, evidence-page hits rise by
+\RQsixTypePdfplumberMMLongBenchEvidencePageHitDiff{}
+\RQsixTypePdfplumberMMLongBenchEvidencePageHitCI{}, but the F1 difference is
+\RQsixTypePdfplumberMMLongBenchFOneDiff{} \RQsixTypePdfplumberMMLongBenchFOneCI{}.
+% ledger: H5
+
+The tool's chunker is not the best one in this pipeline (descriptive; no tests). With the
+same parsed text, evidence-page hits on MMLongBench-Doc are
+\RQsixTopRecursiveMMLongBenchEvidencePageHitMean{} for recursive and
+\RQsixTopMethodOneTreeMMLongBenchEvidencePageHitMean{} for M1, against
+\RQsixToolMMLongBenchEvidencePageHitMean{} for the tool. On the mixed PDFs the tool has the
+highest gold containment (\RQsixToolMixedGoldContainedMean{}).
+% ledger: H6
+
+The baseline reads fewer tokens because some of its contexts are empty (fact, not a test).
+pdfplumber returns no text for \RQsixMMLongBenchEmptyContextFiles{} MMLongBench-Doc files
+(\RQsixMMLongBenchEmptyContextQuestions{} questions) and
+\RQsixMixedEmptyContextFiles{} mixed PDFs (\RQsixMixedEmptyContextQuestions{} questions).
+On MMLongBench-Doc the baseline reads \RQsixBaselineMMLongBenchTokensReadMean{} tokens on
+average and the tool \RQsixToolMMLongBenchTokensReadMean{}; without these files the two are
+nearly level (\RQsixBaselineMMLongBenchTokensReadNonEmptyMean{} and
+\RQsixToolMMLongBenchTokensReadNonEmptyMean{}). On the mixed PDFs the means are
+\RQsixBaselineMixedTokensReadMean{} and \RQsixToolMixedTokensReadMean{}, and
+\RQsixBaselineMixedTokensReadNonEmptyMean{} and
+\RQsixToolMixedTokensReadNonEmptyMean{} without these files.
+% ledger: H7
+
+We found no sign that Gemini answers from memory, but the sample is small (post hoc,
+specified before running; \MemoryMMLongBenchAnswerableQuestions{} answerable and
+\MemoryMMLongBenchUnanswerableQuestions{} unanswerable MMLongBench-Doc questions,
+\MemoryMixedQuestions{} mixed). The closed-book check, with an empty context, returned
+``not found'' every time; as the prompt allows answers from the context only, this shows
+only that the model follows instructions. The evidence is the memory check, which gives
+the document's file name and allows own knowledge. No answer contained the gold
+(containment \MemoryMMLongBenchAnswerableAnswerContained{} on MMLongBench-Doc and
+\MemoryMixedAnswerContained{} on the mixed PDFs, where F1 is \MemoryMixedFOne{}). The model
+answered \MemoryMMLongBenchUnanswerableAnswered{} of the unanswerable questions instead of
+declining. The check was not run for Claude Haiku~5.5. The tool and baseline rows of Table~\ref{tab:closedmemory} do not measure the tool's gain:
+the sample leaves out questions for which the baseline had no text, and these are the
+ones where the tool gains most.
+% ledger: H8
 

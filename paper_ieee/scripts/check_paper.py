@@ -24,7 +24,7 @@ NAMES = [  # editable: digits that belong to a name, not a typed result
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 ALLOWED = [  # editable: design constants, dates and versions that may be typed
     rf"\b\d{{1,2}}[~ ](?:{MONTHS})(?:[~ ]\d{{4}})?",  # dates
-    r"\b(?:Docling|pdfplumber|Gemini)~\d+(?:\.\d+)+",  # versions
+    r"\b(?:Docling|pdfplumber|Gemini|Claude Haiku)~\d+(?:\.\d+)+",  # versions
     r"(?<![\d.,])(?:750|1,250|2,000)(?![\d%]|[.,]\d)",  # budgets; 2,000 resamples
     r"(?<![\d.,])(?:256|384|512|1,024)(?![\d%]|[.,]\d)",  # chunk sizes; post-processing maximum; embedding dimensions
     r"\b100 tokens",  # post-processing minimum

@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-15 and T-16 are finished and wait for review and commit.
+None. T-17 and T-18 are finished and wait for review and commit.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -28,7 +28,8 @@ None. T-15 and T-16 are finished and wait for review and commit.
 3. Method must define when a setup fits a budget: its largest chunk in that scoring run, prefix included, has at most as many
    tokens as the budget (scripts/p3_score.py; spec note (gg) item 1). RQ1 at 750 tokens uses it (T-13).
 4. Abstract and conclusion must get the D-11 wording (ledger D2) when they are rewritten; they are not edited yet (T-14).
-5. The scanned-PDF answer paragraph of RQ4 has no ledger row of its own; it is tagged G1, which covers OCR recall only (T-16).
+5. Method does not describe RQ6 yet: the tool's two modes, the baseline, both question sets, the measures, the Holm family, the
+   Haiku settings, and the closed-book and memory checks (T-18).
 6. Limitations still has the old C6 wording ("every computable gap", "does not fit on held-out set 2") (T-13).
 
 Closed on 2026-12-22:
@@ -37,6 +38,7 @@ Closed on 2026-12-22:
 3. Rebuild from a fresh clone: works without the dataset (T-11).
 4. Place of the benchmark table: D-10.
 5. Compute hours (F14): locked and in the compute table, to 22 December 2026 (T-11).
+6. Ledger row for the scanned answers of RQ4: F5 (T-17).
 
 ## Done tasks
 | ID | What | Commit |
@@ -50,5 +52,7 @@ Closed on 2026-12-22:
 | T-12 | Results split into files; Benchmark and RQ1 written in strict mode | 722b648 |
 | T-13 | RQ1 corrections (C4, C5, C6, C9, closing) | 1aecde5 |
 | T-14 | RQ2 and RQ3 written in strict mode; D-11 | 1aecde5 |
-| T-15 | Ledger row D4; erratum count as a macro | not committed yet |
-| T-16 | RQ4 and RQ5 written in strict mode | not committed yet |
+| T-15 | Ledger row D4; erratum count as a macro | e8d89d9 |
+| T-16 | RQ4 and RQ5 written in strict mode | e8d89d9 |
+| T-17 | Scanned paragraph of RQ4; ledger row F5 | not committed yet |
+| T-18 | RQ6 written in strict mode, before robustness | not committed yet |
