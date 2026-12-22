@@ -3,7 +3,7 @@ generated from locked result files only (data/results/, runs/, and the manual fa
 Based on the paper-v1.2 generator (paper/scripts/make_artifacts.py). Inputs frozen at paper-v1.2 are checked against
 docs/paper_checksums.txt as tagged; inputs made after the tag (held-out 2, extension, second embedder) are checked
 against docs/paper_checksums_v1.3.txt (paper-v1.3 lock), and those of RQ6, Phase 3 and the chunk-size shares against
-docs/paper_checksums_v1.5.txt to v1.11.txt; an input that no list covers is refused. Outputs go to paper_ieee/generated/ only and are byte-identical
+docs/paper_checksums_v1.5.txt to v1.12.txt; an input that no list covers is refused. Outputs go to paper_ieee/generated/ only and are byte-identical
 between runs. --no-tag-check skips the tag checks (tests on fake data only)."""
 import argparse
 import hashlib
@@ -32,7 +32,7 @@ from src.eval.stats import LEVEL, RESAMPLES
 PROJECT = Path(__file__).resolve().parents[2]
 TAG, CHECKSUMS, OUTPUT = "paper-v1.2", "docs/paper_checksums.txt", "paper_ieee/generated"
 CHECKSUMS_LOCK = "docs/paper_checksums_v1.3.txt"  # paper-v1.3 lock (spec v1.2, 2026-11-24): the inputs made after TAG
-LATER_LISTS = [f"docs/paper_checksums_v1.{number}.txt" for number in range(5, 12)]  # RQ6, Phase 3, memory check, chunk-size shares, document counts and compute, RQ6 freeze
+LATER_LISTS = [f"docs/paper_checksums_v1.{number}.txt" for number in range(5, 13)]  # RQ6, Phase 3, memory check, chunk-size shares, document counts and compute, RQ6 freeze, hardware
 KEYS = ["parser", "setting", "doc_id", "question_id"]
 DIGITS = dict(zip("0123456789", ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]))
 MARKS = ["*", "square*", "triangle*", "diamond*", "o", "square", "triangle"]
@@ -120,6 +120,7 @@ LATER_INPUTS = {  # each must be listed in LATER_LISTS (spec v1.2 notes (bb), (i
     "rq6_manifest": "docs/rq6_manifest.json",  # the freeze: replaced pages and gold pages of the mixed PDFs
     "rq6_freeze": "runs/A-LOCAL-20261207-2.json",
     "compute_all": "data/results/compute/compute_20261222.csv",
+    "hardware": "data/results/compute/hardware_20261222.csv",
     "rq6_haiku": "data/haiku/A-LOCAL-20261209-6_haiku_summary.json",
     "rq6_type_comparisons": "data/rq6/posthoc/A-LOCAL-20261213-3_doc_types_comparisons.csv",
     "rq6_type_groups": "data/rq6/posthoc/A-LOCAL-20261213-3_doc_types_groups.csv",
@@ -1762,6 +1763,74 @@ def method_settings(read):
                 "RQsixTopSetups": (", ".join(RQ6_SETUPS[name] for name in setups if name.startswith("top_")), INPUTS["rq6_analysis"])}
 
 
+def haiku_results(read):
+    """Every Claude Haiku result, descriptive and outside the Holm family (spec notes (p) and (t)): the RQ4 questions answered again
+    per set and setup, the document means of the five RQ6 setups, and both runs of agent test 4."""
+    summary, source = read.json("rq6_haiku"), INPUTS["rq6_haiku"]
+    columns, numbers, again = ["f1", "answer_contained", "not_found"], {}, {}
+    for split in ("tuning", "held_out"):
+        result, name = summary["rq4"][split], f"RQfourHaiku{letters(split)}"
+        again[split] = pd.DataFrame(result["setups"]).T
+        numbers |= {f"{name}{setting_part('docling', setting)}{letters(column)}": (fixed(row[column]), source)
+                    for setting, row in again[split].iterrows() for column in columns}
+        numbers |= {f"{name}Spearman{letters(column)}": (fixed(result["spearman_with_recall"][column], 2), source) for column in columns[:2]}
+        ranked = again[split]["f1"].sort_values()
+        numbers |= {f"{name}{place}{part}": (value, source) for place, index in (("Lowest", 0), ("NextLowest", 1), ("Best", -1))
+                    for part, value in (("", short(f"docling/{ranked.index[index]}")), ("Value", fixed(ranked.iloc[index])))}
+    sample, questions = read.csv("aq_sample"), {split: int(table["questions"].iloc[0]) for split, table in again.items()}
+    if list(questions.values()) != [int((sample["set"] == split).sum()) for split in questions]:
+        raise ValueError(f"haiku_results: {questions} questions are not those of RQ4")
+    names = ["F1", "Contained", "Not found"]
+    rq4_rows = [[short(f"docling/{setting}"), *(fixed(table.loc[setting, column]) for table in again.values() for column in columns)] for setting in again["tuning"].index]
+    rq4_rows.append([r"Spearman's $\rho$ with recall", *(cell for split in again for cell in (*(numbers[f"RQfourHaiku{letters(split)}Spearman{part}"][0] for part in ("FOne", "AnswerContained")), "--"))])
+    means = summary["rq6"]["document_means"]
+    numbers |= {f"RQsixHaiku{letters(setup)}{KIND_NAMES[kind]}{letters(measure)}Mean": (fixed(value), source) for setup in RQ6_SETUPS
+                if setup not in ("tool", "baseline") for kind, values in means[setup].items() for measure, value in values.items()}  # rq6 names those two
+    rq6_rows = [[label, *(fixed(means[setup]["mixed"][column]) for column in columns), *(fixed(means[setup]["mmlb"][column]) for column in [*columns, "unanswerable_not_found"])]
+                for setup, label in RQ6_SETUPS.items()]
+    runs = {"run1": ("One", "Run 1 (M1-384)"), "run2": ("Two", "Run 2 (LC-256)")}
+    numbers |= {f"AgentTestHaikuRun{number}{letters(kind)}{letters(column)}": (fixed(row[column]), source)
+                for run, (number, label) in runs.items() for kind, row in summary["at4"][run].items() for column in columns}
+    asked = {row["questions"] for run in summary["at4"].values() for row in run.values()}
+    if len(asked) != 1:
+        raise ValueError(f"haiku_results: agent test 4 has {asked} questions per kind")
+    numbers["AgentTestQuestionsPerKind"] = (asked.pop(), source)
+    at4_rows = [[label, *(fixed(summary["at4"][run][kind][column]) for kind in ("digital", "scanned") for column in columns)] for run, (number, label) in runs.items()]
+
+    def block(first, groups, rows):
+        return tabular("l" + "r" * (len(rows[0]) - 1), [first, *(f"{group}: {names[0]}" if index == 0 else names[index] for group in groups for index in range(3)),
+                                                       *(["Unansw.: not found"] if len(rows[0]) == 8 else [])], rows)
+    body = [block("RQ4, digital PDFs", ("Tuning", "Held-out set~1"), rq4_rows), block("RQ6", ("Mixed", "MMLongBench"), rq6_rows), block("Agent test", ("Digital", "Scanned"), at4_rows)]
+    return {"tables/haiku_results.tex": "\n\\vspace{6pt}\n\n".join(body)}, numbers
+
+
+HARDWARE = {"docling": "Docling", "pdfplumber": "pdfplumber", "page": "Page", "langchain_default": "LangChain default", "langchain_recursive": "LangChain, our sizes",
+            "fixed_token": "Fixed-token", "recursive": "Recursive", "method1_tree": "M1", "sentence": "Sentence groups", "llm_regex": "LLM-regex", "semantic": "Semantic"}
+MACHINES = {"kaggle gpu": ("KaggleGPU", "Kaggle GPU"), "kaggle cpu": ("KaggleCPU", "Kaggle CPU"), "laptop": ("Laptop", "laptop")}
+
+
+def hardware(read):
+    """Measured seconds per document and peak memory of the study's parsers (default settings, the pinned Docling) and grid chunkers
+    (on Kaggle) from the run records (scripts/hardware_summary.py). The CSV also holds the laptop chunking and the extension chunkers."""
+    table, source = read.csv("hardware"), INPUTS["hardware"]
+    pinned = read.json("docling_record")["stack"]["parser"]["version"]
+    rows = table[table["name"].isin(HARDWARE) & ((table["kind"] == "chunker") & (table["machine"] == "kaggle gpu")
+                                                 | (table["kind"] == "parser") & ((table["name"] != "docling") | (table["version"] == pinned)))]
+    if len(rows) != len(HARDWARE) + 1 or rows["failed"].any():  # Docling was run on both Kaggle machines
+        raise ValueError("hardware: a parser or chunker is missing or named twice, or a document failed")
+    order = list(HARDWARE)
+    rows, numbers, groups = rows.sort_values(["name", "machine"], key=lambda column: column.map(order.index) if column.name == "name" else column.map(list(MACHINES).index)), {}, {"Parsers": [], "Chunkers": []}
+    for row in rows.itertuples(index=False):
+        part, label = MACHINES[row.machine]
+        cells = {"Timed": f"{row.timed:,}", "MedianSeconds": f"{row.median_seconds:,.1f}", "MaxSeconds": f"{row.max_seconds:,.0f}",
+                 "PeakRAM": fixed(row.peak_ram_mb / 1024, 1), "PeakGPU": fixed(row.gpu_peak_mb / 1024, 1) if row.gpu_peak_mb else "--"}
+        numbers |= {f"Hardware{letters(row.name)}{part if row.kind == 'parser' else ''}{name}": (value, source) for name, value in cells.items() if value != "--"}
+        groups["Parsers" if row.kind == "parser" else "Chunkers"].append([HARDWARE[row.name] + (f", {label}" if row.kind == "parser" else ""), *cells.values()])
+    light = rows[(rows["kind"] == "chunker") & (rows["name"] != "semantic")]
+    numbers["HardwareLightChunkersPeakRAM"] = (fixed(light["peak_ram_mb"].max() / 1024, 1), source)
+    return {"tables/hardware.tex": grouped_tabular("lrrrrr", ["", "Timed", "Median s", "Max.\\ s", "RAM", "GPU"], groups)}, numbers
+
+
 def answer_settings(read):
     """Hosted-model settings, answer days, capped and failed answers, and the Claude Haiku requests per part, from the run records.
     Every Gemini session must have the same settings, and the parts of the Haiku batches must add up to the compute table."""
@@ -2107,6 +2176,8 @@ BUILDERS = {
     disclosures: {"aq_held_out", "aq_tuning", "aq_scanned", "rq5_digital", "rq5_chunker", "extension_versus", "extension_rules",
                   "robustness_rq3", "tuning_p4", "held_out_no_indian"},
     rq6: {"rq6_comparisons", "rq6_analysis", "rq6_haiku"},
+    haiku_results: {"rq6_haiku", "aq_sample"},
+    hardware: {"hardware", "docling_record"},
     rq6_tokens: {"rq6_measures"},
     rq6_documents: {"rq6_document_counts", "rq6_measures"},
     rq6_page_types: {"rq6_analysis", "rq6_manifest", "rq6_freeze"},
@@ -2162,6 +2233,11 @@ FLOATS = {  # table body -> (label, caption, wide)
                    r"the 1,250-token held-out rows. The upper end of an interval bounds the gain the data support; MDE: minimum detectable effect. $^\dagger$Secondary: oracle minus the tuning winner.", True),
     "closed_memory": ("tab:closedmemory", r"Closed-book and memory checks (post hoc, descriptive): document means of Gemini's answers to the same sampled "
                       r"questions. Own knowledge allowed: no context, only the document's file name.", True),
+    "haiku_results": ("tab:haiku", r"All answers of Claude Haiku~5.5 (post hoc, descriptive, outside every Holm family; single run): document means at 1,250 tokens. RQ4: \AQTuningQuestions{} tuning and "
+                      r"\AQHeldOutQuestions{} held-out questions. Agent test: an earlier test of the tool, not a research claim, on unseen scanned documents (MP-DocVQA) and "
+                      r"contracts (CUAD), \AgentTestQuestionsPerKind{} questions each, every PDF parsed with Docling. Not found counts only answers that start with those words.", True),
+    "hardware": ("tab:hardware", r"Measured time per document and peak memory (GiB) in the run records; chunkers on Kaggle. Timed: documents times settings. RAM is that of the whole process, with loaded "
+                 r"libraries; GPU is what PyTorch allocated. Rows cover different documents, so times are not a paired comparison. LLM-regex times include waiting for the hosted model.", False),
     "key": ("tab:key", "Short names used in the tables.", True),
 }
 
@@ -2240,10 +2316,12 @@ SHEET = [  # (heading, macro filter); a heading without a filter has no generate
     ("RQ6: tool minus baseline (Gemini, Holm) and setup means", lambda name: name.startswith("RQsix") and not name.startswith(("RQsixHaiku", "RQsixType"))),
     ("RQ6: Haiku check (outside the Holm family)", lambda name: name.startswith("RQsixHaiku") and not name.startswith("RQsixHaikuType")),
     ("RQ6: document types", lambda name: name.startswith(("RQsixType", "RQsixHaikuType"))),
+    ("Agent test 4 (Haiku answers)", lambda name: name.startswith("AgentTest")),
     ("Closed-book check", lambda name: name.startswith("ClosedBook")),
     ("Memory check", lambda name: name.startswith("Memory")),
     ("Chunk-size shares (LangChain recursive 256 unless named)", lambda name: name.startswith("ChunkSize")),
     ("Compute", lambda name: name.startswith("Compute")),
+    ("Hardware (measured time and peak memory)", lambda name: name.startswith("Hardware")),
     ("Released tool", None),
 ]
 

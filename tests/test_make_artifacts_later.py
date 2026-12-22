@@ -1,4 +1,4 @@
-"""paper_ieee/scripts/make_artifacts.py, step 2b: checksum lists v1.5 to v1.11 (temporary files) and the RQ6, Phase 3,
+"""paper_ieee/scripts/make_artifacts.py, step 2b: checksum lists v1.5 to v1.12 (temporary files) and the RQ6, Phase 3,
 closed-book, memory and chunk-share builders on the locked result files (numbers only), against the values recorded in
 spec note (mm) and RESULTS.md 14 and 15."""
 import hashlib
@@ -194,6 +194,21 @@ def test_method_dates_facts_and_answer_settings():
         "RQsixGeminiFailures": "1", "ClosedBookPool": "561", "HaikuRequestsRQsix": "3,340", "HaikuRequestsRQfour": "2,051", "HaikuRequestsAgentTest": "600"}.items()
     requests = [int(numbers[f"HaikuRequests{part}"].replace(",", "")) for part in ("RQsix", "RQfour", "AgentTest")]
     assert sum(requests) == int(numbers["HaikuFirstBatch"].replace(",", "")) + int(numbers["HaikuRerunBatch"]) == 5991  # compute table
+
+
+def test_haiku_results_and_hardware_repeat_the_locked_values():
+    read = artifacts.Inputs(artifacts.PROJECT)
+    (haiku, answers), (hardware, measured) = artifacts.haiku_results(read), artifacts.hardware(read)
+    numbers = {name: str(value) for name, (value, source) in (answers | measured).items()}
+    assert numbers.items() >= {
+        "RQfourHaikuHeldOutDoclingFixedTokenSizeOneZeroTwoFourFOne": "0.257", "RQfourHaikuTuningDoclingLangchainDefaultNotFound": "0.107",
+        "RQfourHaikuTuningSpearmanFOne": "0.82", "RQfourHaikuHeldOutSpearmanFOne": "0.68", "RQfourHaikuTuningSpearmanAnswerContained": "0.00",
+        "RQfourHaikuHeldOutLowest": "D/FT-1024", "RQfourHaikuTuningLowest": "D/LC-def", "RQfourHaikuTuningNextLowest": "D/FT-1024",
+        "RQsixHaikuTopFixedTokenMMLongBenchUnanswerableNotFoundMean": "0.821", "AgentTestHaikuRunTwoScannedAnswerContained": "0.513",
+        "AgentTestQuestionsPerKind": "150", "HardwareDoclingKaggleGPUPeakRAM": "8.2", "HardwarePdfplumberLaptopMedianSeconds": "1.2",
+        "HardwareSemanticPeakGPU": "6.5", "HardwareLightChunkersPeakRAM": "1.5"}.items()
+    assert not any(name.startswith(("RQsixHaikuTool", "RQsixHaikuBaseline")) for name in numbers)  # made by rq6
+    assert haiku["tables/haiku_results.tex"].count(r"\toprule") == 3 and hardware["tables/hardware.tex"].count("Docling, Kaggle") == 2
 
 
 def test_data_table_counts_every_set_and_its_licences(monkeypatch):

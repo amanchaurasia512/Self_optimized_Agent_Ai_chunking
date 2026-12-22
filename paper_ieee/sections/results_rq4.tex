@@ -50,6 +50,20 @@ a secondary measure only, it is \RQfourSpearmanTuningJudge{} and
 \RQfourSpearmanHeldOutJudge{}.
 % ledger: F3
 
+With a second answering model, F1 again rises with recall, but containment does so on one
+set only (post hoc, descriptive, no tests; the fourth use of held-out set~1). When Claude Haiku~5.5 answers
+the same questions, $\rho$ between F1 and hybrid Recall@\BudgetMain{} is
+\RQfourHaikuTuningSpearmanFOne{} on tuning and \RQfourHaikuHeldOutSpearmanFOne{} on
+held-out set~1. For answer containment it is \RQfourHaikuTuningSpearmanAnswerContained{}
+and \RQfourHaikuHeldOutSpearmanAnswerContained{}, so containment does not follow recall
+on tuning. The setup with the largest chunks again has the lowest F1 on held-out set~1
+(\RQfourHaikuHeldOutLowest{}, \RQfourHaikuHeldOutLowestValue{}). On tuning it is next to
+last (\RQfourHaikuTuningNextLowestValue{}), above LangChain's library default
+(\RQfourHaikuTuningLowestValue{}). The highest F1 is that of \RQfourHaikuHeldOutBest{}
+on held-out set~1, as with Gemini, and of \RQfourHaikuTuningBest{} on tuning.
+Table~\ref{tab:haiku} gives every setup.
+% ledger: F6
+
 On scanned PDFs the best setup used Docling's default OCR, but this is weak evidence on
 OCR (post hoc; a separate scanned set, \AQScannedQuestions{} questions). That setup is
 \RQfourScannedBest{} (F1 \RQfourScannedBestFOne{}; containment, also the highest,

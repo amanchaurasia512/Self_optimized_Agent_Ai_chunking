@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-21 and T-22 are finished and wait for review and commit.
+None. T-23 and T-24 are finished and wait for review and commit.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -22,12 +22,11 @@ None. T-21 and T-22 are finished and wait for review and commit.
 
 ## Open questions
 1. Abstract and conclusion must get the D-11 wording (ledger D2) when they are rewritten; they are not edited yet (T-14).
-2. Limitations still has the old C6 wording ("every computable gap", "does not fit on held-out set 2") (T-13).
-3. Ledger C7 covers only the NO-GO of the four checks. The text under it also compares the extension chunkers with the best
+2. Ledger C7 covers only the NO-GO of the four checks. The text under it also compares the extension chunkers with the best
    single setup and gives the RQ2 and RQ3 readings with nomic (T-20).
-4. Fix list F15 says the RQ6 Gemini answers span 8-9 December 2026. The five run records place all of them on 8 December
+3. Fix list F15 says the RQ6 Gemini answers span 8-9 December 2026. The five run records place all of them on 8 December
    (17:03 to 23:37 IST). Method uses the records (T-22).
-5. Ledger I1 calls the ViDoRe V3 questions "human-written or verified". RESULTS.md 8.4 says some are synthetic and people
+4. Ledger I1 calls the ViDoRe V3 questions "human-written or verified". RESULTS.md 8.4 says some are synthetic and people
    verified the relevant pages. The data table follows RESULTS.md (T-21).
 
 Closed on 2026-12-22:
@@ -43,6 +42,8 @@ Closed on 2026-12-22:
 10. Method describes RQ6: modes, baseline, question sets, measures, Holm family, Haiku settings, both checks (T-22).
 11. Method gives the answers stopped at the 256-token cap (T-22, Answer models).
 12. Method gives the licence of MMLongBench-Doc and its research-only use (T-21, data table and text).
+13. Limitations has the ledger C6 wording and points to the RQ1 section (T-24).
+14. The Claude Haiku answers to RQ4 and to agent test 4 are reported, in an appendix table (T-23).
 
 ## Done tasks
 | ID | What | Commit |
@@ -62,5 +63,7 @@ Closed on 2026-12-22:
 | T-18 | RQ6 written in strict mode, before robustness | 3f5bcb1 |
 | T-19 | Mixed PDFs by page type: macros, RQ6 paragraph, ledger row H10 | cddadf4 |
 | T-20 | Robustness section in strict mode, with the RQ1 robustness table | cddadf4 |
-| T-21 | Method, first half in strict mode: design, terms, data table, gold, setups, scoring, statistics | not committed yet |
-| T-22 | Method, second half in strict mode: RQ5, RQ4, answer models, tool and RQ6, compute | not committed yet |
+| T-21 | Method, first half in strict mode: design, terms, data table, gold, setups, scoring, statistics | 165535f |
+| T-22 | Method, second half in strict mode: RQ5, RQ4, answer models, tool and RQ6, compute | 165535f |
+| T-23 | All Claude Haiku results: macros, RQ4 paragraph, appendix table, ledger row F6 | not committed yet |
+| T-24 | Limitations in strict mode; measured time and memory per parser and chunker (table, lock v1.12) | not committed yet |

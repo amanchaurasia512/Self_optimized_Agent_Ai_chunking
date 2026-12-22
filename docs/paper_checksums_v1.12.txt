@@ -1,0 +1,3 @@
+# Paper lock (2026-12-22, T-24): measured time and peak memory per parser and chunker, from the extraction and chunking run records to
+# 22 December 2026 (scripts/hardware_summary.py; the records are tracked in git). Earlier locks stay unchanged.
+51dd9ee1e661e1efde0273aed1d7736219c89009ecd21c291a4b9ff4ba701da4  data/results/compute/hardware_20261222.csv
