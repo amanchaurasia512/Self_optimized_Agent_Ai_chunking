@@ -138,6 +138,19 @@ LATER_INPUTS = {  # each must be listed in LATER_LISTS (spec v1.2 notes (bb), (i
     "exclusion_2000": "data/results/h2/P4-H2-20261213-14_exclusion.csv",
     "pooled_2000": "data/results/h2/P4-H2-20261213-15_pooled.csv",
     "chunk_shares": "data/results/chunk_shares/P2-SHARES-20261222-2.csv",
+    "bound_record": "runs/P4-BOUND-20261213-1.json",  # the factor of the minimum detectable effect
+    "gemini_tool_1": "runs/A-LOCAL-20261208-12.json",  # RQ6 Gemini answer sessions (spec note (bb))
+    "gemini_tool_2": "runs/A-LOCAL-20261208-19.json",  # never closed (spec note (mm) 4)
+    "gemini_tool_3": "runs/A-LOCAL-20261208-20.json",
+    "gemini_baseline_1": "runs/A-LOCAL-20261208-13.json",
+    "gemini_baseline_2": "runs/A-LOCAL-20261208-21.json",
+    "haiku_first": "runs/A-LOCAL-20261208-15.json",  # Haiku batches: requests per part
+    "haiku_first_results": "runs/A-LOCAL-20261208-16.json",
+    "haiku_rerun": "runs/A-LOCAL-20261208-22.json",
+    "haiku_rerun_results": "runs/A-LOCAL-20261208-23.json",
+    "closed_sample": "runs/A-LOCAL-20261213-5.json",
+    "gemini_closed": "runs/A-LOCAL-20261216-1.json",
+    "gemini_memory": "runs/A-LOCAL-20261217-1.json",
     "run_rq6_kaggle": "runs/A-LOCAL-20261208-1.json",  # RQ6 index of the tool, on Kaggle
     "run_rq6_laptop": "runs/A-LOCAL-20261208-18.json",  # RQ6 baseline contexts, on the laptop
 }
@@ -1700,6 +1713,151 @@ def rq6_page_types(read):
     return {}, numbers
 
 
+NOTES_COMMIT = "4f11f76"  # the spec as committed on 22 December 2026: its commit fixes the text of the notes read below
+NOTE_DATES = {  # macro -> the start of the spec line whose first date it gives
+    "DateRQfiveAdded": "## Research question added 2026-11-05", "DateRQfiveA": "## RQ5(a) parser settings test, design frozen",
+    "DateRQfiveB": "## RQ5(b) design, written before the analysis", "DateRQfourDesign": "## Answer-quality check (AQ), design frozen",
+    "DateJudgeAmendment": "- AQ judge amendment (2026-11-11): the judge", "DateRQfourResult": "## AQ result (",
+    "DateTieRules": "## P4 analysis rules, amended after the first dev run", "DateDropAndSizeReports": "## Size curve by source (reporting",
+    "DateFixedK": "## P3 fixed-k re-scoring (diagnostic)", "DateRQthreeControl": "## RQ3 controls: budget sweep and random floor, design",
+    "DateReproduction": "## Reproduction check (", "DateHTwoSelection": "## Held-out set 2: ViDoRe V3 (replaces PeerQA)",
+    "DateHTwoGoldRule": "## Held-out set 2: gold rule amendment", "DateHTwoAnalysis": "## Held-out set 2: step 4 analysis",
+    "DateRQsixDesign": "RQ6 test, agent run 3 (specified", "DateHaikuReanswer": "Clarification before any run (7 Dec 2026), RQ6 test: (t)",
+    "DatePostHocAnalyses": "(ff) Analyses defined before they are run"}
+NOTE_FACTS = {  # macro -> the number in a spec note, one value in the whole text
+    "GoldRuleFitted": r"was fitted on (\d+) hand-reviewed Docling placements", "GoldRuleFittedHeldOut": r"placements, (\d+) of them from held-out set 1",
+    "GoldRuleChecked": r"second sheet of (\d+) pdfplumber placements", "GoldRuleMisclassified": r"it misclassified (\d+)\.",
+    "MDELevel": r"\((\d+)% two-sided, 80% power\)", "MDEPower": r"\(5% two-sided, (\d+)% power\)", "HRCheckShapeLimit": r"differ by more than (\d+)% \("}
+
+
+def method_notes(read):
+    """Dates and numbers that Method takes from spec notes, read at NOTES_COMMIT, and the day held-out set 2 was scored."""
+    text, source, numbers = read.git("show", f"{NOTES_COMMIT}:{SPEC}"), f"{SPEC} at {NOTES_COMMIT}", {}
+    for name, start in NOTE_DATES.items():
+        lines = [line for line in text.splitlines() if line.startswith(start)]
+        if len(lines) != 1:
+            raise ValueError(f"{name}: {len(lines)} spec lines start with {start!r}")
+        numbers[name] = (long_date(datetime.fromisoformat(f"{note_date(lines[0])}T12:00:00+05:30")), source)
+    for name, pattern in NOTE_FACTS.items():
+        found = set(re.findall(pattern, text))
+        if len(found) != 1:
+            raise ValueError(f"{name}: {len(found)} values in the spec")
+        numbers[name] = (found.pop() + (r"\%" if name.startswith(("MDE", "HRCheck")) else ""), source)
+    numbers["DateHTwoScored"] = (long_date(datetime.fromisoformat(read.json("run_h2_scores")["created_at"])), INPUTS["run_h2_scores"])
+    return {}, numbers
+
+
+def method_settings(read):
+    """Settings that Method names: seed, the factor of the minimum detectable effect, the setups of RQ4, RQ5 and RQ6, LangChain's defaults."""
+    listed = lambda key: ", ".join(dict.fromkeys(short(f"docling/{setting}").split("/")[1] for setting in sorted(
+        read.csv(key)["setting"].unique(), key=lambda name: ([family for family, code in FAMILIES if name.startswith(family)][0], int((re.findall(r"\d+", name) or [0])[0])))))
+    size, overlap = re.search(r"\(([\d,]+) characters, (\d+)-character overlap", read.tagged_file("src/chunk/chunkers.py")).groups()
+    setups = read.json("rq6_analysis")["retrieval_document_means_all_setups"]
+    return {}, {"Seed": (read.json("p4_final")["stack"]["seed"], INPUTS["p4_final"]),
+                "MDEFactor": (read.json("bound_record")["stack"]["mde_factor"], INPUTS["bound_record"]),
+                "LangChainDefaultSize": (size, f"src/chunk/chunkers.py at {TAG}"), "LangChainDefaultOverlap": (overlap, f"src/chunk/chunkers.py at {TAG}"),
+                "RQfourSettingList": (listed("aq_held_out"), INPUTS["aq_held_out"]), "RQfiveASettingList": (listed("aq_scanned"), INPUTS["aq_scanned"]),
+                "RQfiveASettings": (read.csv("aq_scanned")["setting"].nunique(), INPUTS["aq_scanned"]),
+                "RQfiveBFamilies": (read.csv("rq5_chunker")["family"].nunique(), INPUTS["rq5_chunker"]),
+                "RQsixTopSetups": (", ".join(RQ6_SETUPS[name] for name in setups if name.startswith("top_")), INPUTS["rq6_analysis"])}
+
+
+def answer_settings(read):
+    """Hosted-model settings, answer days, capped and failed answers, and the Claude Haiku requests per part, from the run records.
+    Every Gemini session must have the same settings, and the parts of the Haiku batches must add up to the compute table."""
+    sessions = {key: read.json(key)["stack"] for key in INPUTS if key.startswith("gemini_")}
+    settings = {(llm["model"], llm["temperature"], llm["max_output_tokens"], llm["thinking_sent"]["thinking_level"])
+                for stack in sessions.values() if (llm := stack.get("llm"))}
+    if len(settings) != 1 or (only := settings.pop())[1:2] + only[3:] != (0, "MINIMAL"):
+        raise ValueError(f"answer_settings: Gemini sessions differ: {settings}")
+    analysis, haiku = read.json("rq6_analysis"), read.json("rq6_haiku")
+    capped = analysis["answers_stopped_at_max_tokens"]
+    if capped["max_output_tokens"] != only[2]:
+        raise ValueError("answer_settings: the analysis names another output cap")
+
+    def day(name, moments):
+        days = {long_date(datetime.fromisoformat(moment)) for moment in moments}
+        if len(days) != 1:
+            raise ValueError(f"{name}: {sorted(days)}")
+        return days.pop()
+    rq6 = [stack[end] for key, stack in sessions.items() if key.startswith(("gemini_tool", "gemini_baseline")) for end in ("started_at", "ended_at") if stack.get(end)]
+    batches = [read.json(key)["stack"] for key in ("haiku_first", "haiku_rerun")]
+    parts = [(name.split("/")[0], count) for stack in batches for name, count in stack["requests_per_part"].items()]
+    requests = {part: sum(count for name, count in parts if name == part) for part in ("rq6", "rq4", "at4")}
+    compute = read.csv("compute_all")
+    if sum(requests.values()) != compute[compute["group"] == "study"]["haiku_requests"].sum() or sum(count for name, count in parts) != sum(requests.values()):
+        raise ValueError(f"answer_settings: the Haiku requests per part {requests} do not add up to the compute table")
+    sample, source = read.json("closed_sample")["stack"], INPUTS["rq6_analysis"]
+    reported = [count["max_tokens"] for path, count in haiku["stopped_at_max_tokens"]["files"].items() if "/trial" not in path]
+    return {}, {"GeminiOutputCap": (only[2], INPUTS["gemini_tool_3"]), "HaikuOutputCap": (f"{haiku['params']['max_tokens']:,}", INPUTS["rq6_haiku"]),
+                "HaikuAnswersAtCap": (sum(reported), INPUTS["rq6_haiku"]),
+                "RQsixToolAnswersAtCap": (capped["setups"]["tool"]["max_tokens"], source), "RQsixBaselineAnswersAtCap": (capped["setups"]["baseline"]["max_tokens"], source),
+                "RQsixGeminiFailures": (sum(setup.get("answers", 0) for setup in analysis["failures"].values()), source),
+                "DateRQsixGemini": (day("DateRQsixGemini", rq6), INPUTS["gemini_tool_1"]),
+                "DateRQsixHaiku": (day("DateRQsixHaiku", [read.json(key)["created_at"] for key in INPUTS if key.startswith("haiku_")]), INPUTS["haiku_first"]),
+                "DateClosedBook": (day("DateClosedBook", [sessions["gemini_closed"][end] for end in ("started_at", "ended_at")]), INPUTS["gemini_closed"]),
+                "DateMemory": (day("DateMemory", [sessions["gemini_memory"][end] for end in ("started_at", "ended_at")]), INPUTS["gemini_memory"]),
+                "ClosedBookSample": (sum(sample["sample_per_set"].values()), INPUTS["closed_sample"]), "ClosedBookPool": (sample["pool"], INPUTS["closed_sample"]),
+                "HaikuFirstBatch": (f"{batches[0]['requests']:,}", INPUTS["haiku_first"]), "HaikuRerunBatch": (batches[1]["requests"], INPUTS["haiku_rerun"]),
+                **{f"HaikuRequests{name}": (f"{requests[part]:,}", INPUTS["haiku_first"]) for part, name in (("rq6", "RQsix"), ("rq4", "RQfour"), ("at4", "AgentTest"))}}
+
+
+# Source -> (how the questions were made: RESULTS.md 8.4; licence of questions and annotations, which must stand in its row of NOTICE.md)
+SOURCES = {"CUAD": ("Contract clauses labelled by hand", "CC BY 4.0", "CUAD v1 |"), "QASPER": ("Written by people", "CC BY 4.0", "QASPER"),
+           "OHR-Bench": ("LLM-generated, then filtered", "CC BY 4.0", "OHR-Bench v2"),
+           "Indian": ("LLM-generated, partly spot-checked", "Apache-2.0", "Indian regulatory documents"),
+           "UniDoc": ("LLM-generated, checked by people", "CC BY-NC 4.0", "UniDoc-Bench"), "FinanceBench": ("Written by people", "CC BY-NC 4.0", "FinanceBench"),
+           "ViDoRe V3": ("People or synthetic; pages verified by people", "CC BY 4.0", "ViDoRe V3"),
+           "MP-DocVQA": ("Reused from SP-DocVQA", "MIT", "MP-DocVQA"),
+           "MMLongBench-Doc": ("People, or taken from other datasets", "CC BY-NC 4.0", "MMLongBench-Doc"),
+           "CUAD, pages replaced": ("As CUAD", "CC BY 4.0", "CUAD v1, RQ6 mixed set")}
+SOURCE_LABELS = {"UniDoc": "UniDoc-Bench", "Indian": "Indian regulations"}
+SOURCE_CITES = {"CUAD": "hendrycks2021cuad", "QASPER": "dasigi2021qasper", "OHR-Bench": "zhang2024ocr", "Indian": "singh2026parser", "UniDoc": "peng2025unidoc",
+                "FinanceBench": "islam2023financebench", "ViDoRe V3": "loison2026vidore", "MP-DocVQA": "tito2023mpdocvqa", "MMLongBench-Doc": "mmlongbenchdoc"}
+
+
+def data_sets(read):
+    """Every document set by source: documents (split file, freeze), questions before any is dropped, their origin and licence."""
+    split = read.csv("split", keep_default_na=False)
+    split["source"] = split["source_dataset"].str.extract(r"^(CUAD|QASPER|OHR-Bench|Indian|UniDoc|FinanceBench)", expand=False)
+    drops = pd.concat([read.csv(key) for key in ("gold_drop_tuning", "gold_drop_final")]).drop_duplicates(["gold_file", "split", "source"])
+    drops = drops[drops["gold_file"] == "docling"]
+    freeze, measures = read.json("rq6_manifest"), read.csv("rq6_measures").query("setup == 'tool'")
+    mmlb = measures[measures["kind"] == "mmlb"]
+    listed = {kind: len(freeze["question_lists"][f"data/rq6/{kind}_questions.csv"]["qids"]) for kind in ("mmlb", "mixed")}
+    if listed != measures["kind"].value_counts().to_dict():
+        raise ValueError(f"data_sets: the measures hold other questions than the freeze {listed}")
+    facts = {"docs": method_facts(read)[1], "queries": spec_facts(read)[1]}
+    notices = [line for line in read.git("show", f"{NOTES_COMMIT}:NOTICE.md").splitlines() if line.startswith("|")]
+
+    def row(source, documents, questions):
+        origin, licence, start = SOURCES[source]
+        if not any(line.startswith(f"| {start}") and re.search(rf"(?<!-){re.escape(licence)}", line) for line in notices):
+            raise ValueError(f"data_sets: NOTICE.md does not give {licence} for {source}")
+        cite = f"~\\cite{{{SOURCE_CITES[source]}}}" if source in SOURCE_CITES else ""
+        return [SOURCE_LABELS.get(source, source) + cite, documents, questions, origin, licence]
+
+    def rows(splits):
+        documents, questions = (frame[frame["split"].isin(splits)] for frame in (split, drops))
+        questions = questions.groupby("source")["total"].sum()
+        return [row(source, count, questions[source]) for source, count in documents["source"].value_counts(sort=False).sort_index().items()]
+    held_out = rows(["held_out", "held_out_c", "held_out_ood"]) + [["Hindi pair (own)", int((split["split"] == "held_out_hindi").sum()), "--", "No questions; not scored", "--"]]
+    main = r"main analysis {} / {}"
+    groups = {f"Tuning ({main.format(r'\TuningMainDocuments{}', r'\TuningMainQuestions{}')})": rows(["tuning"]),
+              f"Held-out set~1 ({main.format(r'\RQoneDocuments{}', r'\RQoneQuestions{}')})": held_out,
+              f"Held-out set~2 ({main.format(r'\RQoneHTwoDropRuleDocuments{}', r'\RQoneHTwoDropRuleQuestions{}')}, primary gold)":
+                  [row("ViDoRe V3", facts["docs"]["HTwoSelectedDocuments"][0], facts["queries"]["HTwoQueries"][0])],
+              r"RQ5(a), scanned": [row("MP-DocVQA", int((split["split"] == "scanned_rq5").sum()), facts["docs"]["ScannedQuestions"][0])],
+              "RQ6, MMLongBench-Doc": [row("MMLongBench-Doc", mmlb["doc_id"].nunique(), listed["mmlb"])],
+              "RQ6, mixed PDFs": [row("CUAD, pages replaced", len(freeze["mixed"]["documents"]), listed["mixed"])]}
+    if sum(line[1] for line in held_out) != split["split"].str.startswith("held_out").sum():
+        raise ValueError("data_sets: a held-out set 1 document is in no row")
+    unanswerable, source = int((mmlb["answerable"].astype(str) == "False").sum()), INPUTS["rq6_measures"]
+    return ({"tables/data_sets.tex": grouped_tabular("lrrll", ["Source", "Documents", "Questions", "Origin of the questions", "Licence"], groups)},
+            {"RQsixMMLongBenchQuestions": (listed["mmlb"], INPUTS["rq6_manifest"]), "RQsixMixedQuestions": (listed["mixed"], INPUTS["rq6_manifest"]),
+             "RQsixMMLongBenchUnanswerable": (unanswerable, source), "RQsixMMLongBenchAnswerable": (listed["mmlb"] - unanswerable, source)})
+
+
 def rq6_types(read):
     """RQ6 by document type: tool minus baseline per type; comparisons without a paired question are left out."""
     frame, counts = read.csv("rq6_type_comparisons"), read.csv("rq6_type_groups").set_index(["group", "kind"])["documents"]
@@ -1952,6 +2110,10 @@ BUILDERS = {
     rq6_tokens: {"rq6_measures"},
     rq6_documents: {"rq6_document_counts", "rq6_measures"},
     rq6_page_types: {"rq6_analysis", "rq6_manifest", "rq6_freeze"},
+    method_notes: {"run_h2_scores"},
+    method_settings: {"p4_final", "bound_record", "aq_held_out", "aq_scanned", "rq5_chunker", "rq6_analysis"},
+    answer_settings: {key for key in LATER_INPUTS if key.startswith(("gemini_", "haiku_"))} | {"closed_sample", "rq6_analysis", "rq6_haiku", "compute_all"},
+    data_sets: {"split", "gold_drop_tuning", "gold_drop_final", "p4_tuning_record", "rq6_manifest", "rq6_measures"},
     rq6_types: {"rq6_type_comparisons", "rq6_type_groups"},
     seeds_and_bounds: {"mc_summary", "gain_bounds"},
     rq1_budgets: {f"{part}_{key}{end}" for key in BUDGET_KEYS.values() for part, end in (("side", ""), ("side", "_record"), ("exclusion", ""), ("pooled", ""))} | set(H2_SETS),
@@ -1967,6 +2129,8 @@ BUILDERS = {
 # --- IEEE floats: caption above the table, booktabs, table* for wide tables -------------------------------------------
 
 FLOATS = {  # table body -> (label, caption, wide)
+    "data_sets": ("tab:data", r"Document sets by source. Questions are counted before any is dropped; the main analysis (documents / questions) keeps those that every "
+                  r"setup can be scored on. Licences are those of the questions and annotations; the documents keep their publishers' terms.", True),
     "rq1": ("tab:rq1", r"RQ1: hybrid Recall@1,250, primary choice set unless named. Held-out set~2 rows give documents / "
             r"questions. $^\dagger$Secondary: oracle minus the tuning winner, not the per-set gap; bootstrap stratified by set. Tied counts include the best setup.", True),
     "benchmark": ("tab:benchmark", r"Benchmark (descriptive): the \RQoneSetups{} setups of the primary choice set by hybrid Recall@1,250, in tuning order. Second line: "

@@ -1,315 +1,425 @@
+% rules: strict
 \section{Method}\label{sec:method}
 
-We ask one question first: how much retrieval quality is lost when a single
-parse-and-chunk setup is used for every PDF, and how much of that loss an
-one-direction split-half oracle (choose on one half of the document's own questions, score on the other) recovers by choosing a
-setup per document. To answer it fairly, we
-fixed the RQ1 design before held-out set~1 was scored, placed gold evidence with one
-rule for every parser, and compared setups by how much text they let the reader
-see rather than by how many chunks they return. This section describes each
-part in turn.
+We ask one question first: does choosing a parse-and-chunk setup per document retrieve more
+than one fixed setup? To answer it fairly, we fixed the RQ1 design before held-out set~1 was
+scored, placed the gold evidence with one rule for every parser, and compared setups by how
+much text they let the reader see, not by how many chunks they return.
 
+\subsection{Design and pre-registration}\label{sec:prereg}
 
-\subsection{Pre-registration}\label{sec:prereg}
+Every finding carries one of four status labels. \emph{Pre-registered}: the measure and the
+decision rule were fixed before the held-out set was scored. This holds for RQ1 on both
+held-out sets and for the sign rule of RQ2 on held-out set~2. \emph{Descriptive}: reported
+without a confirmatory rule. \emph{Post hoc}: designed after related results were known.
+\emph{Post hoc, specified before running}: designed after the main results, but written
+down before its own results existed. RQ3 to RQ6 are post hoc.
 
-We fixed the RQ1 design, the scorer and the RQ1 decision rule before held-out
-set~1 was scored, so that held-out results could not shape the rules used to judge them. The designs of RQ3, RQ4 and RQ5 and the
-confirmatory rule of RQ2 came later and are dated below.
-One exposure came earlier: while designing M1 we viewed the parsed tree structure
-of most documents in the first part of held-out set~1 (no questions, answers or
-scores; Table~\ref{tab:deviations}).
-The decisions were kept in versioned specifications: v1 on 26~October 2026,
-v1.1 on 1~November (chunker pool, oracle and cost) and v1.2 from 3~November
-(held-out sets, scorer and analysis rules). The scorer was frozen on
-5~November, and held-out set~1 was scored once, on 6~November.
+The design is kept in a versioned specification in our repository. Its first version dates
+from \DateSpecVone{}, the second (chunker pool, oracle and cost) from \DateSpecVoneOne{}, and
+the third (held-out sets, scorer and analysis rules) from \DateSpecVoneTwo{}. The scorer was
+frozen on \DateScorerFrozen{}, and held-out set~1 was scored once, on \DateHeldOutScored{}.
+One exposure came earlier: while designing M1, we saw the parsed tree structure of most
+documents in the first part of held-out set~1, but no questions, answers or scores.
 
-A second held-out set was added later as a replication. Its document
-selection, gold rule, one gold amendment (made after the gold counts were
-known; Section~\ref{sec:gold}) and analysis code were written into dated notes
-before it was scored, and it was scored once per gold variant, on
-24~November 2026. Commit and run times for each step,
-and first-push times up to 14~November, are given in
-Table~\ref{tab:timeline}. Where we departed from the specification we say so:
-Table~\ref{tab:deviations} lists \DeviationCount{} deviations,
-\CorrectionCount{} corrections and \DisclosureCount{} disclosures.
+Held-out set~2 was added later as a replication. Its document selection
+(\DateHTwoSelection{}), its gold rule (\DateHTwoGoldRule{}, after the gold counts were known;
+Section~\ref{sec:gold}) and its analysis were written down before it was scored, once per
+gold variant, on \DateHTwoScored{}.
 
-\textbf{Uses of the held-out sets.} Held-out set~1 was scored once, for RQ1, and
-its results were then used again: for RQ5(b) (second use), for answer quality
-(third use), for reports of gold drop rate and of chunk size by source on
-12~November, and on 14~November for a reproduction check (which repeated
-these reports), for the analysis by retriever and for the analysis without the Indian
-documents (recorded twice, with identical output). No chunker in the choice sets, scorer or decision
-rule was changed after it was opened. Held-out set~2 was scored once per gold
-variant and analysed once, for RQ1 and RQ2.
+Later parts reuse the held-out sets, so only the first use of each is confirmatory (dates are
+those of the designs or reports). After RQ1, held-out set~1 served RQ5(b) (second use, \DateRQfiveB{}), RQ4 (third use,
+\DateRQfourDesign{}) and a second model's answers to the RQ4 questions (fourth use,
+\DateHaikuReanswer{}; Section~\ref{sec:compute}). It also served reports of gold drop rate
+and chunk size (\DateDropAndSizeReports{}), and a reproduction check and analyses by
+retriever and without the Indian documents (\DateReproduction{}). Held-out set~2 served RQ1
+and RQ2. The locked scores of both sets were analysed again from \DatePostHocAnalyses{} for
+other seeds, gain bounds and the two other budgets, and their chunk sizes were counted. No scorer, decision rule or chunker of
+the primary choice set changed after held-out set~1 was opened.
+
+Every recorded departure from the specification is listed in Table~\ref{tab:deviations}:
+\DeviationCount{} deviations, \CorrectionCount{} corrections and \DisclosureCount{}
+disclosures. Table~\ref{tab:timeline} gives commit, push and run times.
+
+\subsection{Terms}\label{sec:terms}
+
+We use the following terms throughout.
+\begin{itemize}
+\item \emph{Setup}: one parser combined with one chunker setting.
+\item \emph{Budget} ($B$): the number of retrieved tokens the reader sees.
+\item \emph{Fits a budget}: a setup fits $B$ if its largest chunk in that scoring run, prefix
+included, has at most $B$ tokens. At \BudgetLow{} tokens, only setups that fit are compared.
+\item \emph{Best single setup}: the setup with the highest mean recall on the set being
+scored.
+\item \emph{Tuning winner}: the setup with the highest mean recall on tuning data, applied
+unchanged elsewhere. At \BudgetMain{} tokens it is \RQoneTuningWinner{}.
+\item \emph{Oracle}: a one-direction split-half oracle, which chooses a setup per document on
+one half of its questions and is scored on the other, with ties broken by setup name.
+\item \emph{Gap}: the oracle's recall minus that of the best single setup, averaged over
+documents.
+\item \emph{Tool}: the parse-and-chunk tool we release, built from the findings of RQ1 to RQ5.
+\item \emph{Baseline}: in RQ6, pdfplumber with LangChain's default chunker.
+\item \emph{Held-out set~1} and \emph{held-out set~2}: sealed documents, from sources mostly
+known from tuning and from a source new to the study.
+\end{itemize}
 
 \subsection{Documents and questions}\label{sec:docs}
 
-We use three document sets, kept apart throughout.
+The study uses six document sets, kept apart throughout. Table~\ref{tab:data} lists their
+sources, sizes, licences and the origin of their questions.
 
-\textbf{Tuning.} \TuningDocuments{} documents, of which \TuningScoredDocuments{} keep a scorable
-question and \TuningMainDocuments{} (\TuningMainQuestions{} questions) enter the main analysis, which leaves out
-QASPER and UniDoc-Bench. They are drawn from CUAD contracts~\cite{hendrycks2021cuad}, OHR-Bench~\cite{zhang2024ocr}, an Indian
-regulatory benchmark~\cite{singh2026parser}, QASPER~\cite{dasigi2021qasper} and
-UniDoc-Bench~\cite{peng2025unidoc}. The primary settings were chosen on this set.
+\input{generated/data_sets}
 
-\textbf{Held-out set 1.} \AccountingHeldOut{} sealed documents: unseen documents from the known
-sources, one new document for each known document type, and out-of-domain
-documents, including one FinanceBench~\cite{islam2023financebench} document that
-keeps \FinanceBenchKept{} of its \FinanceBenchQuestions{} questions. Some cannot be scored:
-the Hindi pair has no question source, UniDoc documents have only page-level
-gold, and some documents have only QASPER questions. This leaves \AccountingMain{} documents
-with \RQoneQuestions{} questions.
+\textbf{Tuning.} All settings were chosen on \TuningDocuments{} documents. Of these,
+\TuningScoredDocuments{} keep a scorable question. The main analysis leaves out QASPER and
+UniDoc-Bench, which leaves \TuningMainDocuments{} documents and \TuningMainQuestions{}
+questions.
 
-\textbf{Question quality.} The OHR-Bench, UniDoc-Bench and Indian questions were
-generated by language models. Indian questions are \IndianTuningQuestions{} of
-the \TuningMainQuestions{} main tuning questions and \IndianHeldOutQuestions{} of
-the \RQoneQuestions{} questions of held-out set~1. The author's check, with one rater and stopped after its first batch against its own expansion rule, found
-\GoldenOverallInvalid{} of \GoldenOverallLabelled{} Indian tuning questions
-invalid (\GoldenOverallRate{} \GoldenOverallRateCI{}; Table~\ref{tab:golden}).
-Section~\ref{sec:extension} repeats RQ1 without the Indian documents.
+\textbf{Held-out set~1.} This set has \AccountingHeldOut{} sealed documents: unseen documents
+from the known sources, one new document for each known document type, and documents from
+other domains. Some cannot be scored. The Hindi pair has no questions, UniDoc-Bench has gold
+only at page level, and QASPER is left out as on tuning. This leaves \AccountingMain{}
+documents with \RQoneQuestions{} questions. The FinanceBench document keeps
+\FinanceBenchKept{} of its \FinanceBenchQuestions{} questions.
 
-\textbf{Held-out set 2.} To test whether the first result replicates on a
-source the study had never used, we took ViDoRe~V3~\cite{loison2026vidore}. Two
-earlier designs (CUAD and OHR-Bench documents, then PeerQA) were replaced before
-any of their documents was drawn or opened. Of five public English corpora,
-HR, Industrial and Pharmaceuticals have eligible documents; Finance-EN and
-Computer Science have none. Documents were selected
-from metadata alone, before any was opened. We kept queries whose evidence
-pages are all text or table pages within one document, and documents with at
-least two such queries and at most \HTwoMaxPages{} pages;
- questions on charts and images and
-longer documents are therefore outside this set. This gives \HTwoSelectedDocuments{} documents % src: spec/spec_v1.2.md:1327-1328
-(\HTwoSelectedHr{} HR, \HTwoSelectedIndustrial{} Industrial, \HTwoSelectedPharmaceuticals{} Pharmaceuticals) and \HTwoQueries{} queries, none overlapping
-the other sets. Under the primary gold rule (Section~\ref{sec:gold}),
-\RQoneHTwoDropRuleDocuments{} documents and \RQoneHTwoDropRuleQuestions{} questions can be scored.
+\textbf{Held-out set~2.} To test whether the first result replicates on a source the study
+had never used, we took ViDoRe~V3. Two earlier designs were replaced before any of their
+documents was opened (Table~\ref{tab:deviations}). Of the public English corpora of
+ViDoRe~V3, HR, Industrial and Pharmaceuticals have eligible documents; Finance-EN and Computer Science have
+none. Documents were selected from metadata alone. We kept queries whose evidence pages are all text or table pages of one document, and
+documents with at least two such queries and at most \HTwoMaxPages{} pages. Questions on
+charts and images and longer documents are therefore outside this set. The result is
+\HTwoSelectedDocuments{} documents (\HTwoSelectedHr{} HR, \HTwoSelectedIndustrial{}
+Industrial, \HTwoSelectedPharmaceuticals{} Pharmaceuticals) with \HTwoQueries{} queries.
+Under the primary gold rule, \RQoneHTwoDropRuleDocuments{} documents and
+\RQoneHTwoDropRuleQuestions{} questions can be scored.
 
-Scanned PDFs for RQ5(a) come from MP-DocVQA~\cite{tito2023mpdocvqa}.
+\textbf{RQ6 sets.} RQ6 uses PDFs from no other part of the study. MMLongBench-Doc has
+\RQsixMMLongBenchDocsDataset{} documents. We dropped \RQsixMMLongBenchDocsDropped{}:
+\RQsixMMLongBenchDocsOverlap{} overlap with our other sets and
+\RQsixMMLongBenchDocsFailedDownload{} failed to download, with one document in both groups.
+A further \RQsixMMLongBenchDocsNoKeepableQuestion{} have no question of the kinds we keep.
+The remaining \RQsixMMLongBenchDocsFrozen{} documents have \RQsixMMLongBenchQuestions{}
+questions: \RQsixMMLongBenchAnswerable{} answerable from text or tables
+(\RQsixMMLongBenchDocsAnswerable{} documents) and \RQsixMMLongBenchUnanswerable{} that the
+dataset marks as unanswerable. Its licence allows non-commercial research use only, and we
+do not redistribute it. The mixed PDFs are \RQsixMixedFiles{} CUAD contracts used nowhere
+else in the study, with \RQsixMixedQuestions{} questions; in each,
+\RQsixMixedPageShare{} of the pages (rounded up) were replaced by images without a text
+layer.
+
+\textbf{Question quality.} Many questions were not written by people. Those of OHR-Bench,
+UniDoc-Bench and the Indian regulations were generated by language models. The Indian ones
+are \IndianTuningQuestions{} of the \TuningMainQuestions{} main tuning questions and
+\IndianHeldOutQuestions{} of the \RQoneQuestions{} on held-out set~1. The author checked a
+sample of \GoldenOverallLabelled{} Indian tuning questions, as the only rater, and found
+\GoldenOverallInvalid{} invalid (\GoldenOverallRate{} \GoldenOverallRateCI{};
+Table~\ref{tab:golden}). The check stopped after its first batch, against its own rule for
+expanding it. Section~\ref{sec:extension} repeats RQ1 without the Indian documents.
+
+\textbf{Personal data.} CUAD contracts are public filings with the US securities regulator.
+They name companies and individual signatories, and some question and answer files in our
+repository contain such names.
 
 \subsection{Gold}\label{sec:gold}
 
-Each question needs its evidence located in the text a parser produces. One
-matching rule places the gold evidence as character spans in each parser's
-own output. For held-out set~1 the evidence is the answer or evidence span given by each
-source (for FinanceBench, its evidence text); if the rule cannot place it with certainty, the question is dropped.
-This removes \CoverageHeldOutDoclingShare{} of held-out set~1 questions for Docling and \CoverageHeldOutPdfplumberShare{} for
-pdfplumber (of \CoverageHeldOutDoclingTotal{} questions, QASPER and UniDoc-Bench
-left out).
+One matching rule places the gold evidence as character spans in each parser's own output.
+For held-out set~1, the evidence is the answer or evidence span given by each source. If the
+rule cannot place it with certainty, the question is dropped. This removes
+\CoverageHeldOutDoclingShare{} of \CoverageHeldOutDoclingTotal{} questions for Docling and
+\CoverageHeldOutPdfplumberShare{} for pdfplumber (QASPER and UniDoc-Bench left out).
 
-For held-out set~2 the evidence is the words inside the human-drawn evidence
-boxes, read from the PDF text layer. Under the primary rule, a page is kept
-when the matcher's frozen drop rule (threshold \GoldDropThreshold{}) accepts every piece of
-its box text; of the \HTwoQueries{} queries, \HTwoKeptDocling{} keep gold on Docling and
-\HTwoKeptPdfplumber{} on pdfplumber. Two variants serve as sensitivity checks: one keeps a query if
-any of its evidence pages is placed, and a stricter certain-only variant
-applies the held-out set~1 rule. Certain-only was designed for short answer
-strings. On box text it drops pages because of how they are matched rather
-than what they contain, and it keeps far more questions for pdfplumber than
-for Docling. The sequence was as follows. The selection note of 20~November named the
-certain rule and the drop rule together; the gold implementation note fixed
-certain-only; on 23~November, after seeing how many questions each rule keeps but
-before any held-out set~2 score, we made the drop rule primary and certain-only
-a sensitivity check.
+For held-out set~2, the evidence is the words inside the human-drawn evidence boxes, read
+from the PDF text layer. Three gold variants exist. The primary variant, the \emph{drop
+rule}, keeps a page when at least a share of \GoldDropThreshold{} of the words of every
+uncertain piece of box text is found, and a query when all its evidence pages are kept. Of
+the \HTwoQueries{} queries, \HTwoKeptDocling{} keep gold on Docling and \HTwoKeptPdfplumber{}
+on pdfplumber. The \emph{sensitivity} variant keeps a query if any of its evidence pages is
+placed. The \emph{certain-only} variant applies the rule of held-out set~1. That rule was
+designed for short answers. On box text it drops pages because of how they are matched, not
+because of what they contain, and it keeps far more questions for pdfplumber than for
+Docling.
 
-All comparisons use only the questions kept for every setup being compared.
-This keeps the comparison fair, but a parser that places more gold, as Docling does on held-out set~1, gets no credit for it in recall. The drop rates above keep this coverage
-difference visible. In held-out set~2 the gold comes from
-the boxes and does not depend on the parser at the source, but it still has
-to be placed in each parser's text.
+We chose the primary variant after seeing gold counts. The selection note of
+\DateHTwoSelection{} named both rules, and the implementation note then fixed certain-only.
+On \DateHTwoGoldRule{}, after seeing how many questions each rule keeps but before any score
+on held-out set~2, we made the drop rule primary and certain-only a sensitivity check.
+
+The threshold of the drop rule has known weaknesses. It was fitted on \GoldRuleFitted{}
+hand-reviewed Docling placements, \GoldRuleFittedHeldOut{} of them from held-out set~1. On a
+second sheet of \GoldRuleChecked{} pdfplumber placements, it misclassified
+\GoldRuleMisclassified{}. It defines gold on held-out set~2 only, no document of that set was
+in either sheet, and the certain-only gold, which does not use it, gives the same RQ1 decision
+(\RQoneHTwoCertainOnlyDecision{}).
+
+All comparisons use only the questions kept for every setup being compared. This keeps them
+fair, but a parser that places more gold, as Docling does on held-out set~1, gets no credit
+for it in recall. The drop rates above keep this difference in coverage visible.
 
 \subsection{Setups}\label{sec:setups}
 
-A setup is one parser combined with one chunker setting. The parsers are
-Docling~2.143.0~\cite{auer2024docling} with default settings (Table~\ref{tab:docling})
-and pdfplumber~0.11.10~\cite{pdfplumber}. The chunkers (Table~\ref{tab:chunkers}) are
-fixed-token, recursive, LangChain recursive~\cite{langchain} (including its default settings),
-sentence groups (Stanza~\cite{stanza}), semantic (embedder Qwen3-Embedding-0.6B~\cite{qwen3embedding}), LLM-regex (Gemini~3.5 Flash-Lite~\cite{gemini}) and page-based
-chunking, plus our own structure-tree method, M1. The recursive, sentence,
-semantic and LLM-regex chunkers use the code of Adaptive
-Chunking~\cite{demourajunior2026adaptive}. Semantic chunking was left out
-of the held-out evaluation, where it ran out of GPU memory. Every chunker shares one final step: chunks shorter
-than 100 tokens are merged, and chunks longer than 1,024 tokens are split
-again.
+The parsers are Docling~\DoclingVersion{}~\cite{auer2024docling} with default settings
+(Table~\ref{tab:docling}) and pdfplumber~\PdfplumberVersion{}~\cite{pdfplumber}.
 
-M1 builds a tree from the blocks the parser returns. A node that fits within
-the target size $T$ is kept whole; one that does not is opened, and its
-children are handled the same way. Neighbouring pieces under the same parent
-are packed together, and a block that is still too large is cut between
-sentences or, for tables, between rows, with the table header repeated in
-each piece. Optionally, each chunk carries a prefix with its ancestors'
-labels, limited to 10\% of $T$.
+Among the chunkers with a size, only one setting is a library default: LangChain's recursive
+splitter~\cite{langchain} as shipped, with \LangChainDefaultSize{}-character chunks and
+\LangChainDefaultOverlap{} characters of overlap. Every other size is our setting
+(Table~\ref{tab:chunkers}). The other chunkers are LangChain's splitter at our sizes,
+fixed-token, recursive, sentence groups (Stanza~\cite{stanza}), semantic (embedder
+Qwen3-Embedding-0.6B~\cite{qwen3embedding}), LLM-regex (Gemini~3.5
+Flash-Lite~\cite{gemini}), page-based chunking, and our own structure-tree method, M1. The
+recursive, sentence, semantic and LLM-regex chunkers use the code of Adaptive
+Chunking~\cite{demourajunior2026adaptive}; its separators are also used in LangChain's
+splitter at our sizes. The semantic and LLM-regex chunkers keep the settings of that code.
+Semantic chunking was left out of the held-out evaluation, where it
+ran out of GPU memory.
 
-The primary choice set was fixed before held-out set~1 was opened: recursive,
-LangChain recursive, fixed-token and M1 without prefix, each at 256, 384 and
-512 tokens, plus sentence groups of five. That gives \RQonePrimarySettings{} settings and, with two
-parsers, \RQoneSetups{} setups. It was informed by tuning: sizes above 512 were
-worse for every method, and prefix, overlap at 512, semantic and LLM-regex gave
-no gain or ranked lowest. Two further choice sets are reported: the original
-grid (\RQoneOriginalSetups{} setups on held-out set~1) and the full grid
-(\HeldOutSetups{}; \TuningSetups{} on tuning, where semantic is included). Spec~v1.1 also planned paragraph groups, dynamic token
-size, section- and table-aware chunking and Docling's HybridChunker~\cite{hybridchunker}. These were
-built later and tested on tuning data only, as an extension
-(Section~\ref{sec:extension}). A cross-reference feature planned for M1 was built as a later variant and dropped
-before any recall was computed.
+Chunk size is a target, not a cap. Every chunker shares one final step: a chunk shorter than
+\ChunkMin{} tokens is merged with a neighbour, and a chunk longer than \ChunkMax{} tokens is
+split again. As a result, \ChunkSizeShareRange{} of the chunks of LangChain's splitter at
+\SizeMin{} tokens are longer than the target, depending on set and parser. The largest has
+\ChunkSizeHeldOutTwoDoclingLargest{} tokens (held-out set~2, Docling) and the next largest
+\ChunkSizeHeldOutTwoDoclingNextLargest{}.
+
+M1 follows the document's structure. It builds a tree from the blocks the parser returns. A
+node that fits within the target size $T$ is kept whole; one that does not is opened, and its
+children are handled the same way. Neighbouring pieces under the same parent are packed
+together. A block that is still too large is cut between sentences or, for tables, between
+rows, with the table header repeated in each piece. Optionally, each chunk carries a prefix
+with its ancestors' labels, limited to \PrefixCap{} of $T$.
+
+The primary choice set was fixed before held-out set~1 was opened. It holds recursive,
+LangChain recursive, fixed-token and M1 without prefix, each at \RQonePrimarySizes{} tokens,
+plus sentence groups of \RQonePrimarySentenceWindow{}: \RQonePrimarySettings{} settings and,
+with two parsers, \RQoneSetups{} setups. It was informed by tuning, where larger sizes had a
+lower mean recall for every method, the prefix and overlap at the largest of these sizes showed
+no detectable gain, and semantic and LLM-regex ranked lowest. Two larger choice sets are also reported: the original
+grid (\RQoneOriginalSetups{} setups on held-out set~1) and the full grid (\HeldOutSetups{};
+\TuningSetups{} on tuning, where semantic is included).
+
+The second version of the specification also planned paragraph groups, dynamic token size,
+section- and table-aware chunking and Docling's HybridChunker~\cite{hybridchunker}. We built
+these later and tested them on tuning data only (Section~\ref{sec:extension}).
 
 \subsection{Retrieval and scoring}\label{sec:scoring}
 
-Each setup is scored with three retrievers: BM25~\cite{bm25} ($k_1=1.5$,
-$b=0.75$), dense retrieval with bge-m3~\cite{chen2024m3} (1,024 dimensions), and a
-hybrid that combines the two by reciprocal rank fusion~\cite{rrf} with $k=60$.
+Each setup is scored with three retrievers: BM25~\cite{bm25} ($k_1=\BMKone$, % num-ok
+$b=\BMb$), dense retrieval with bge-m3~\cite{chen2024m3} (\EmbedDim{} dimensions), and a
+hybrid that combines the two by reciprocal rank fusion~\cite{rrf} with $k=\RRFk$.
 
-Our main measure is Recall@$B$. We read the ranked chunks in order until $B$
-tokens have been used and count the share of gold characters (ignoring
-whitespace) that appear in the text read. Prefix tokens count toward the
-budget, text already read is counted once, and the last chunk is cut at the
-budget. Fixing $B$ means every setup shows the reader the same amount of text,
-so setups are compared on what they retrieve, not on how much. We use
-$B \in \{750, 1{,}250, 2{,}000\}$; the headline result is hybrid
-Recall@1,250.
+Our main measure is Recall@$B$. We read the ranked chunks in order until $B$ tokens have been
+used and count the share of gold characters (ignoring whitespace) that appear in the text
+read. Prefix tokens count toward the budget, text already read is counted once, and the last
+chunk is cut at the budget. Every setup thus shows the reader the same amount of text, and
+setups are compared on what they retrieve, not on how much. We use budgets of \BudgetLow{},
+\BudgetMain{} and \BudgetHigh{} tokens; the headline result is hybrid Recall@\BudgetMain{}.
 
-Before freezing the scorer, we tested whether it responds to chunk quality.
-Chunks cut at random positions score \SanityFloorLower{} lower, but this floor
-test failed in all \SanityFloorFailedOriginal{} parser and retriever cases under
-its pre-written rule (non-overlapping separate intervals). It passed in all
-\SanityFloorCases{} only under a rule amended after that result, which uses paired
-per-document differences; both results are reported. Splitting every
-table lowers recall by \SanityDamageDrop{} on \SanityDamageQuestions{} table questions. As a robustness
-check named in spec~v1, we repeated the analysis on tuning data with
+Before freezing the scorer, we tested whether it responds to chunk quality. Chunks cut at
+random positions score \SanityFloorLower{} lower, but this floor test failed in all
+\SanityFloorFailedOriginal{} parser and retriever cases under its pre-written rule
+(separate intervals that do not overlap). It passed in all \SanityFloorCases{} only under a
+rule amended after that result, which uses paired per-document differences. Splitting every
+table lowers recall by \SanityDamageDrop{} on \SanityDamageQuestions{} table questions. As a
+robustness check, we repeated the analysis on tuning data with
 nomic-embed-text-v1.5~\cite{nomic} as the dense embedder.
 
-RQ3 compares this with measures at a fixed number of chunks, computed on tuning
-data with hybrid retrieval: Recall@$k$ (the share of gold characters inside the
-top $k$ chunks, $k \in \{5, 10\}$, overlapping text counted once), Hit@1 (the top
-chunk holds gold), and MRR (the reciprocal rank of the first chunk that holds
-gold). R@4000 in Table~\ref{tab:rq3err} is Recall@4,000, with a budget in tokens.
-This diagnostic was designed on 12~November, after the tuning and held-out
-results, and has no test. A control designed on 18~November adds Lift@5:
-Recall@5 minus its value under a random chunk order, averaged over \RandomOrders{} random
-orders. It tests size 256 against 1,024 for four chunker families and two
-parsers.
+RQ3 compares Recall@$B$ with measures at a fixed number of chunks, on tuning data with hybrid
+retrieval. These are Recall@$k$ (the share of gold characters inside the top $k$ chunks, with
+$k$ of \TopKSmall{} or \TopKLarge{}, overlapping text counted once), Hit@1 (the top chunk
+holds gold) and MRR (the reciprocal rank of the first chunk that holds gold). R@\FixedKBudget{}
+in Table~\ref{tab:rq3err} is recall at a budget of \FixedKBudget{} tokens. This diagnostic
+was designed on \DateFixedK{}, after the tuning and held-out results, and has no test. A
+control designed on \DateRQthreeControl{} adds Lift@5: Recall@5 minus its value under a random
+chunk order, averaged over \RandomOrders{} random orders. It tests size \SizeMin{} against
+\SizeMax{} for \RQfiveBFamilies{} chunker families and two parsers.
 
 \subsection{Statistics}\label{sec:stats}
 
-The document is the unit of analysis. Question scores are averaged within each
-document, and confidence intervals come from a bootstrap over
-documents~\cite{bootstrap} (2,000 resamples, 95\% level, seed 42). Two setups
-are tied when the paired interval of their per-document difference contains
-zero. The best single setup is the one with the highest mean, and cost does
-not break ties.
+The document is the unit of analysis. Question scores are averaged within each document, and
+confidence intervals come from a bootstrap over documents~\cite{bootstrap} (\Resamples{}
+resamples, \CILevel\% level, seed \Seed{}).
 
-This tie rule changed twice on 5~November. Spec~v1 called two setups tied when
-their separate intervals overlap; a first amendment, before any RQ1 result,
-replaced this by the paired interval above. Specs~v1 and v1.1 also said that the
-cheaper setup wins a tie and defined the oracle as the cheapest tied setup. A
-development run on tuning data showed two problems with this. First, setups
-without overlap index almost the same text, so their costs differ by about
-\TieCostDifference{} token per document, and the cheapest tied setup was chosen by noise: the
-best single setup became pdfplumber with groups of eight sentences (\CheapestTieBestRecall{}),
-while the top setup scored \TuningTopRecall{}. Second, per-document tie tests have almost
-no power on documents with few questions (\TieUnresolvedSetups{} of \TuningSetups{} setups tied at four
-questions), so the cheapest-tied oracle fell below the best single setup on
-\CheapestOracleBelowDocuments{} documents. An amendment on 5~November, the day before held-out set~1 was
-scored, therefore made the rule recall-only and introduced the split-half
-oracle described below. Cost is reported separately, on two Pareto fronts,
-index tokens and chunk count (Section~\ref{sec:rq1}); Table~\ref{tab:cost}
-gives the index cost at 384 tokens.
+Two setups are tied when the interval of their paired per-document difference contains zero.
+Cost does not break ties. This rule was amended twice on \DateTieRules{}, the day before
+held-out set~1 was scored. The first specification used separate intervals and let the cheaper
+of two tied setups win. A development run on tuning data showed two problems. Setups without
+overlap index almost the same text, so differences of about \TieCostDifference{} token per
+document decided the choice: the best single setup reached \CheapestTieBestRecall{}, while the
+top setup scored \TuningTopRecall{}. Tie tests within one document also have almost no power
+(\TieUnresolvedSetups{} of \TuningSetups{} setups tied on a document with few questions), so an
+oracle choosing the cheapest tied setup fell below the best single setup on
+\CheapestOracleBelowDocuments{} documents. Cost is therefore reported apart, as index tokens
+and chunk count (Section~\ref{sec:rq1}, Table~\ref{tab:cost}).
 
-An oracle that picks each document's best setup using the same questions it is
-scored on would gain from chance alone. We avoid this with a
-one-direction split-half (choose on one half, score on the other), related to the sample splitting of~\cite{crossfitting} (not
-their estimator): over 200 random splits, the oracle picks the best setup on one
-half of a document's questions and is measured on the other half. The gap is
-the mean over documents of the oracle's recall minus that of the best single
-setup. A document with one question cannot be split; it takes the best single
-setup's value, so its gap is zero. This holds for \RQoneOneQuestionDocuments{} of
-\RQoneDocuments{} documents on held-out set~1 and for
-\RQoneHTwoOneQuestionDocuments{} of \RQoneHTwoDropRuleDocuments{} on held-out
-set~2, where the median document has \RQoneHTwoMedianQuestions{} questions and
-\RQoneHTwoTwoQuestionDocuments{} documents have two, so the oracle there often
-picks on a single question. The two sides are not symmetric: the best single
-setup is chosen on the questions it is scored on, while the oracle
-chooses on one half of a document's questions and is scored on the other. Both push the gap down, and the
-bootstrap repeats neither choice. The gap therefore measures a chooser that
-selects on this many questions and is not an upper bound on what any chooser could gain. The decision rule was fixed before held-out set~1 was opened: a
-per-document chooser is worth building only if the lower end of the gap's
-interval is above zero. Multiple comparisons use two-sided bootstrap $p$-values
-(twice the smaller share of resampled means on either side of zero, so never
-resolved below two over \Resamples{}, the number of resamples) with Holm's correction~\cite{holm}. The families are
-the variants of one parser and sample (RQ5(a)), all comparisons (RQ5(b)), all
-setups against the best in one question set (RQ4), and the tested size
-comparisons (RQ3 control).
+The oracle must not profit from chance. If it chose and scored on the same questions, it would
+seem to gain even among equal setups. We therefore use sample splitting, related
+to~\cite{crossfitting} but in one direction only: over \SplitHalfReps{} random splits, the
+oracle chooses the best setup on one half of a document's questions and is scored on the
+other. Ties on the choosing half are broken by setup name. A document with one question cannot
+be split; it takes the value of the best single setup, so its gap is zero. This holds for
+\RQoneOneQuestionDocuments{} of \RQoneDocuments{} documents on held-out set~1 and for
+\RQoneHTwoOneQuestionDocuments{} of \RQoneHTwoDropRuleDocuments{} on held-out set~2, where the
+median document has \RQoneHTwoMedianQuestions{} questions.
 
-For held-out set~2, the following were fixed before scoring: the same rule for
-each gold variant; an extra check that leaves out the questions on \RQoneHRCheckPages{} HR pages
-whose image and PDF shapes differ by more than 5\%; and, as a secondary
-result, a gap pooled over both held-out sets. The pooled gap compares the
-split-half oracle with the tuning winner applied unchanged, weights documents
-equally and uses a bootstrap stratified by set. It measures a different
-quantity from the per-set gap, and the two are never combined.
+This design is biased toward NO-GO. The best single setup is chosen on the same questions it is
+scored on, while the oracle chooses on half of a document's few questions. Both push the gap
+down, and the bootstrap repeats neither choice. The gap measures a chooser that selects on this
+many questions; it is not an upper bound on what any chooser could gain.
 
-RQ2 was first examined on tuning data as a descriptive analysis, added on
-12~November after the tuning scores were known: for each parser, budget and
-source, Spearman's $\rho$~\cite{spearman} between measured chunk size and recall over all
-in-scope settings, without tests. A confirmatory rule was fixed before
-held-out set~2 was scored: for each parser and budget, Spearman's $\rho$ over
-that parser's \RQtwoHTwoSetupsPerParser{} primary setups, with a
-document-bootstrap interval; RQ2 holds if every $\rho$ is negative. The reading
-by parser, instead of one $\rho$ over all \RQoneSetups{} setups, was
-clarified on 24~November, before any held-out set~2 score. The rule is for the
-primary gold, with certain-only as its sensitivity check; we also show the
-drop-rule sensitivity variant. These setups span target sizes 256 to 512 only. Each parser is scored on
-its own question set, so the document counts (Table~\ref{tab:rq2h2}) differ
-from those of RQ1.
+The decision rule is GO if the lower end of the gap's interval is above zero, and NO-GO
+otherwise. GO would mean that a per-document chooser is worth building. For held-out set~2, we
+fixed three things before scoring: the same rule for each gold variant; a check without the
+questions on \RQoneHRCheckPages{} HR pages whose image and PDF shapes differ by more than
+\HRCheckShapeLimit{}; and, as a secondary result, a gap pooled over both held-out sets. The
+pooled gap compares the oracle with the tuning winner applied unchanged, weights documents
+equally and stratifies the bootstrap by set. It is a different quantity from the gap per set.
+
+We also report how large a missed gain could be (post hoc, specified before running). The upper
+end of a gap's interval bounds the gain that the data support. The minimum detectable effect is
+\MDEFactor{} times the bootstrap standard error of the mean gap, the usual factor for a
+two-sided \MDELevel{} level and \MDEPower{} power. It says how small a true gain the design
+would be likely to detect.
+
+Where several comparisons are tested, we use two-sided bootstrap $p$-values with Holm's
+correction~\cite{holm}. A $p$-value is twice the smaller share of resampled means on either
+side of zero, so it cannot be resolved below two over the number of resamples. The families
+are: all tested size comparisons (RQ3 control); all setups against the best in one question set
+(RQ4); the variants of one parser and sample (RQ5(a)); all comparisons (RQ5(b)); and the
+\RQsixComparisons{} comparisons of tool and baseline (RQ6).
+
+RQ2 has a descriptive and a pre-registered part. On tuning data, we report Spearman's
+$\rho$~\cite{spearman} between measured chunk size and recall for each parser, budget and
+source, over all settings in scope and without tests; this was added on
+\DateDropAndSizeReports{}, when the tuning scores were known. For held-out set~2, a rule was
+fixed on \DateHTwoAnalysis{}, before scoring: RQ2 holds if $\rho$ is negative at every budget.
+We clarified before any score that $\rho$ is read per parser, over that parser's
+\RQtwoHTwoSetupsPerParser{} primary setups. The rule is for the primary gold; the two other
+variants are shown beside it. These setups span target sizes of \RQonePrimarySizes{} tokens
+only. Each parser is scored on its own question set, so the document counts
+(Table~\ref{tab:rq2h2}) differ from those of RQ1.
 
 \subsection{Parser settings and chunk size (RQ5)}\label{sec:rq5method}
 
-RQ5 was added on 5~November, after the tuning scores. RQ5(a) asks whether a
-parser's settings beat its defaults. Its design was fixed on 8~November. The
-digital sample is one tuning PDF for each of \RQfiveADigitalDocuments{} source
-types, and the scanned sample is \ManualOcrVariantsIdenticalDocuments{}
-MP-DocVQA documents. A variant beats its default if the interval of the paired
-difference in hybrid Recall@1,250, averaged over five small-chunk settings,
-lies above zero, with Holm correction. RQ5(b) asks whether a tuned chunk size
-beats the default. It was specified on 10~November, after the held-out set~1
-scores existed, so it is a second use of that set and not confirmatory. For
-each of four chunker families and each parser, the size with the highest tuning
-recall is compared with the default on the \RQfiveBDocuments{} scored documents.
-Only LangChain has a library default; for fixed-token, recursive and M1, which
-have none, the starting size of spec~v1, 512 tokens, stands in.
+RQ5 was added on \DateRQfiveAdded{}, after the tuning scores. RQ5(a) asks whether a parser's
+settings beat its defaults; its design was fixed on \DateRQfiveA{}. The digital sample is one
+tuning PDF for each of \RQfiveADigitalDocuments{} source types, and the scanned sample is
+\ManualOcrVariantsIdenticalDocuments{} MP-DocVQA documents. Recall is averaged over
+\RQfiveASettings{} small-chunk settings (\RQfiveASettingList{}; short names in
+Table~\ref{tab:key}). A variant beats its default if the interval of the paired difference in
+hybrid Recall@\BudgetMain{} lies above zero, with Holm correction.
 
-\subsection{Answer quality}\label{sec:aq}
+RQ5(b) asks whether a tuned chunk size beats the default. It was specified on \DateRQfiveB{},
+after the scores of held-out set~1 existed, so it is a second use of that set and not
+confirmatory. For each of \RQfiveBFamilies{} chunker families and each parser, the size with
+the highest tuning recall is compared with the default on the \RQfiveBDocuments{} scored
+documents. Only LangChain has a library default. For fixed-token, recursive and M1, the
+starting size of our first specification, \RQfiveBStartSize{} tokens, stands in.
 
-Recall@$B$ shows whether the gold text is read, not whether a language model
-can answer from it. To check that answers rank setups the way recall does, we
-fixed a separate design on 10~November 2026, before running it. It uses
-held-out set~1 a third time, for this question only, and we disclose it as
-such. That design had one measure, the score of an LLM judge, and neither token
-F1 nor containment. Token F1 and containment entered the code on 11~November,
-after the answers existed, and are the primary measures in the result note of 12~November, which
-also records that the judge failed its check. They were not part of the frozen design.
+\subsection{Answers and judging (RQ4)}\label{sec:aq}
 
-From each PDF we sample \AQSampleShare{} of its questions (rounded up, at least one;
-seed 42). On tuning and held-out documents, the pool is the questions with
-certain gold spans shared by both parsers. For scanned PDFs it is all \ScannedQuestions{}
-MP-DocVQA questions, since no located gold is needed. On digital PDFs we
-compare seven Docling setups: M1 at 256 and 384 tokens, LangChain recursive at
-256 and 512, recursive at 512, fixed-token at 1,024 and LangChain's default,
-all without prefix or overlap. On scanned PDFs we compare the five RQ5
-settings with Docling's default OCR against the same settings with Tesseract
-OCR~\cite{tesseract}.
+Recall@$B$ shows whether the gold text is read, not whether a language model can answer from
+it. RQ4 checks whether answers rank setups the way recall does. Its design was fixed on
+\DateRQfourDesign{}, before running, and uses held-out set~1 a third time. The frozen design
+had one measure, the score of an LLM judge. Token F1 and containment were added when the
+answers already existed; they are the primary measures in the result note of
+\DateRQfourResult{}, which also records that the judge failed its check.
 
-The context for each question is exactly what the scorer reads: hybrid
-retrieval, with chunks in rank order up to 1,250 tokens. Gemini~3.5 Flash-Lite
-answers at temperature \AnswerTemperature{} with one fixed prompt that asks it to answer only
-from the context or reply ``not found''. Each answer is compared with the
-source's own reference answer. The primary measures are token F1 and whether
-the reference answer is contained in the response. An LLM judge gives a
-secondary score. An amendment dated 11~November changed it from Gemini to an
-open-weight model, Qwen3-8B~\cite{qwen3} (4-bit, greedy decoding); it was first committed on
-12~November with the result, so git cannot show that it came before the check.
-On \JudgeCases{} cases labelled by one person the judge agreed in
-\ManualJudgeFirstPassAgreement\% (kappa \ManualJudgeFirstPassKappa{}), below the
-frozen mark of \JudgePassMark\%. A second, non-blind pass over the disagreements gave
-\JudgeSecondAgreement\% (kappa \JudgeSecondKappa{}); the judge is therefore
-secondary only. Setups are compared with
-the same paired document bootstrap and Holm correction as above, and we report
-Spearman's $\rho$ between F1 and Recall@1,250 across setups, with no test.
+\textbf{Sample and setups.} From each PDF we sample \AQSampleShare{} of its questions (rounded
+up, at least one; seed \Seed{}). On tuning and held-out documents, we draw from the questions
+with certain gold on both parsers. For scanned PDFs we draw from all \ScannedQuestions{}
+MP-DocVQA questions, since no located gold is needed. On digital PDFs we compare
+\RQfourSetups{} Docling setups: \RQfourSettingList{}. On scanned PDFs, the
+\RQfiveASettings{} settings of RQ5(a) with Docling's default OCR are compared with the same
+settings under Tesseract OCR~\cite{tesseract}.
+
+\textbf{Context and measures.} The context is exactly what the scorer reads: hybrid retrieval,
+with chunks in rank order up to \BudgetMain{} tokens. One fixed prompt asks the model to answer
+only from the context or to reply ``not found''. Each answer is compared with the source's own
+reference answer, by token F1 and by whether the response contains the reference. Setups are
+compared with the paired document bootstrap and Holm correction. We also report Spearman's
+$\rho$ between F1 and Recall@\BudgetMain{} across setups, without a test.
+
+\textbf{Judge.} The LLM judge gives a secondary score only. An amendment dated
+\DateJudgeAmendment{} replaced Gemini as judge by an open-weight model,
+Qwen3-8B~\cite{qwen3} (quantised to four bits, greedy decoding). The amendment was first
+committed with the result, so git cannot show that it came before the check. On \JudgeCases{}
+cases labelled by one person, the judge agreed in \ManualJudgeFirstPassAgreement\% (kappa
+\ManualJudgeFirstPassKappa{}), below the frozen mark of \JudgePassMark\%. A second, non-blind
+pass over the disagreements gave \JudgeSecondAgreement\% (kappa \JudgeSecondKappa{}). The
+judge's weights were loaded without a recorded revision.
+
+\subsection{Answer models}\label{sec:models}
+
+The answer models are hosted, so their answers cannot be repeated exactly. We called Gemini~3.5
+Flash-Lite as gemini-3.5-flash-lite and Claude Haiku~5.5~\cite{haiku} as claude-haiku-5-5.
+Both names are aliases; no dated snapshot was available.
+
+The settings differ between the parts of the study. In RQ4, Gemini ran at temperature
+\AnswerTemperature{} with its default thinking and output length. In RQ6, in its closed-book
+and memory checks and in an earlier test of the tool, it ran at temperature
+\AnswerTemperature{} with thinking level MINIMAL and at most \GeminiOutputCap{} output tokens.
+Claude Haiku~5.5 had a cap of \HaikuOutputCap{} output tokens, thinking switched off and effort
+low. It accepts no temperature, and its answers are not deterministic.
+
+Gemini answered the RQ6 questions on \DateRQsixGemini{} and Claude Haiku~5.5 on
+\DateRQsixHaiku{}. The Gemini output cap cut off
+\RQsixToolAnswersAtCap{} answers for the tool and \RQsixBaselineAnswersAtCap{} for the
+baseline; \HaikuAnswersAtCap{} Haiku answers reached their cap. For
+\RQsixGeminiFailures{} question the baseline got no Gemini answer because the service was
+overloaded, and we leave it out of the Gemini comparisons for both setups.
+
+Every answer result comes from a single run. The first specification planned two to three runs
+for parts that use a language model, so this is a deviation, and we report no variance between
+runs.
+
+\subsection{The tool and RQ6}\label{sec:rq6method}
+
+The tool chooses only the parser, never a chunker per document. It always uses the chunker of
+the tuning winner. In its default mode it parses every PDF with Docling. In its fast mode it
+uses pdfplumber, but sends the whole PDF to Docling, with OCR, if any page has no text layer.
+RQ6 tests the fast mode only.
+
+RQ6 asks whether the tool beats library defaults on unseen PDFs of other kinds. Its design was
+fixed on \DateRQsixDesign{}, before any of its code or runs, but after the results of RQ1 to
+RQ5 (post hoc, specified before running). The baseline is pdfplumber, without a check for
+scanned pages, and LangChain's default chunker. Retrieval (hybrid) and the budget
+(\BudgetMain{} tokens) are the same for both. A PDF without any text layer gives the baseline
+an empty context, and its questions are answered from that. Three further setups use the tool's
+parser with the best size of the next chunker families on tuning (\RQsixTopSetups{}); they are
+descriptive.
+
+\textbf{Measures.} Retrieval is measured without a language model. On MMLongBench-Doc, an
+\emph{evidence-page hit} means that the context holds text from at least one annotated evidence
+page (\RQsixMMLongBenchEvidencePageHitQuestions{} questions with such a page), and \emph{word
+for word} that it holds the exact answer (\RQsixMMLongBenchWordForWordQuestions{} questions
+whose answer pdfplumber finds in the document). On the mixed PDFs, we test whether the context
+contains the gold, which we located in the original contracts before pages were replaced. For
+the answers, we report token F1, containment and the share of ``not found'' replies, and for
+unanswerable questions the share answered ``not found''. A reply counts as ``not found'' only
+if it starts with these words. Claude Haiku~5.5 often declines in other words, so its share is
+understated.
+
+\textbf{Analysis.} Holm's correction covers \RQsixComparisons{} comparisons of tool and
+baseline: the retrieval measures and the answers of Gemini. The answers of Claude Haiku~5.5
+are a check outside this family. Two splits of the results are descriptive. The split of the
+mixed PDFs by whether the gold lies on a replaced page was specified before running. The split
+by document type was specified on \DatePostHocAnalyses{}, after the RQ6 results.
+
+\textbf{Checks without retrieval.} Two post hoc checks ask what Gemini answers without a
+retrieved context. Both use the same random sample of \ClosedBookSample{} from the
+\ClosedBookPool{} questions for which tool and baseline had a non-empty context, drawn in
+proportion to the question sets. In the \emph{closed-book check} (\DateClosedBook{}), the
+prompt is unchanged and the context empty. As the prompt allows answers from the context only,
+this check shows whether the model follows the instruction, not what it knows. In the
+\emph{memory check} (\DateMemory{}), the prompt names the document's file and asks for an
+answer from the model's own knowledge.
+
+\subsection{Compute}\label{sec:compute}
+
+Table~\ref{tab:compute} gives the hours and model calls of all recorded runs. Its
+\ComputeHaikuRequests{} requests to Claude Haiku~5.5 cover more than RQ6. They are
+\HaikuRequestsRQsix{} for the setups of RQ6, \HaikuRequestsRQfour{} that answer the RQ4
+questions again, held-out set~1 included, and \HaikuRequestsAgentTest{} for the earlier test of
+the tool. This paper reports only the RQ6 answers of tool and baseline. The requests went out
+as one batch of \HaikuFirstBatch{} and a second of \HaikuRerunBatch{}. The second covers the
+baseline questions with an empty context, which a fault in our code had left out of the first.

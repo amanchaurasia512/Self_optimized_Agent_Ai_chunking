@@ -183,6 +183,31 @@ def test_mixed_pdfs_by_the_page_of_the_gold():
     assert numbers["ImageFreePageFOneCI"].startswith("[$-$") and numbers["ReplacedPageFOneCI"].startswith("[0.")
 
 
+def test_method_dates_facts_and_answer_settings():
+    read = artifacts.Inputs(artifacts.PROJECT)
+    numbers = {name: str(value) for builder in (artifacts.method_notes, artifacts.method_settings, artifacts.answer_settings)
+               for name, (value, source) in builder(read)[1].items()}
+    assert numbers.items() >= {
+        "DateHTwoGoldRule": "23 November 2026", "DateHTwoScored": "24 November 2026", "DateRQsixGemini": "8 December 2026", "DateMemory": "17 December 2026",
+        "GoldRuleFitted": "50", "GoldRuleFittedHeldOut": "16", "GoldRuleMisclassified": "13", "MDEFactor": "2.8", "MDELevel": r"5\%", "MDEPower": r"80\%",
+        "LangChainDefaultSize": "4,000", "GeminiOutputCap": "256", "HaikuOutputCap": "1,024", "RQsixToolAnswersAtCap": "4", "RQsixBaselineAnswersAtCap": "4",
+        "RQsixGeminiFailures": "1", "ClosedBookPool": "561", "HaikuRequestsRQsix": "3,340", "HaikuRequestsRQfour": "2,051", "HaikuRequestsAgentTest": "600"}.items()
+    requests = [int(numbers[f"HaikuRequests{part}"].replace(",", "")) for part in ("RQsix", "RQfour", "AgentTest")]
+    assert sum(requests) == int(numbers["HaikuFirstBatch"].replace(",", "")) + int(numbers["HaikuRerunBatch"]) == 5991  # compute table
+
+
+def test_data_table_counts_every_set_and_its_licences(monkeypatch):
+    read = artifacts.Inputs(artifacts.PROJECT)
+    tables, numbers = artifacts.data_sets(read)
+    assert {name: value for name, (value, source) in numbers.items()} == {
+        "RQsixMMLongBenchQuestions": 518, "RQsixMixedQuestions": 150, "RQsixMMLongBenchUnanswerable": 231, "RQsixMMLongBenchAnswerable": 287}
+    rows = [line.split(" & ") for line in tables["tables/data_sets.tex"].splitlines() if line.count(" & ") == 4][1:]
+    assert sum(int(row[1]) for row in rows) == 25 + 31 + 53 + 10 + 126 + 50
+    monkeypatch.setitem(artifacts.SOURCES, "MMLongBench-Doc", ("x", "CC BY 4.0", "MMLongBench-Doc"))
+    with pytest.raises(ValueError, match="does not give CC BY 4.0 for MMLongBench-Doc"):
+        artifacts.data_sets(read)
+
+
 def test_upper_ends_of_the_rq1_gaps():
     numbers = {name: value for name, (value, source) in artifacts.seeds_and_bounds(artifacts.Inputs(artifacts.PROJECT))[1].items()}
     assert (numbers["RobBoundUpperMax"], numbers["RobSeedsUpperMax"]) == ("0.030", "0.040")
