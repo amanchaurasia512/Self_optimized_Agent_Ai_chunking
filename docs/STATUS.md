@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-17 and T-18 are finished and wait for review and commit.
+None. T-19 and T-20 are finished and wait for review and commit.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -21,16 +21,19 @@ None. T-17 and T-18 are finished and wait for review and commit.
 | D-11 | 2026-12-22 | Ledger D2: the sign rule holds on held-out set 2; under the primary gold the intervals exclude zero at 750 tokens for both parsers, at 1,250 for Docling only, at 2,000 for neither. |
 
 ## Open questions
-1. Place of the RQ1 robustness table (generated/rq1_robust.tex): it is in no section. In RQ1 it makes 18 pages and two
-   overfull appendix pages (T-12).
-2. Method must define the minimum detectable effect that RQ1 uses: 2.8 bootstrap standard errors of the mean gap (two-sided
+1. Method must define the minimum detectable effect that RQ1 uses: 2.8 bootstrap standard errors of the mean gap (two-sided
    5% level, 80% power), with macros. The factor is in the locked record runs/P4-BOUND-20261213-1.json (T-12, T-13).
-3. Method must define when a setup fits a budget: its largest chunk in that scoring run, prefix included, has at most as many
+2. Method must define when a setup fits a budget: its largest chunk in that scoring run, prefix included, has at most as many
    tokens as the budget (scripts/p3_score.py; spec note (gg) item 1). RQ1 at 750 tokens uses it (T-13).
-4. Abstract and conclusion must get the D-11 wording (ledger D2) when they are rewritten; they are not edited yet (T-14).
-5. Method does not describe RQ6 yet: the tool's two modes, the baseline, both question sets, the measures, the Holm family, the
+3. Abstract and conclusion must get the D-11 wording (ledger D2) when they are rewritten; they are not edited yet (T-14).
+4. Method does not describe RQ6 yet: the tool's two modes, the baseline, both question sets, the measures, the Holm family, the
    Haiku settings, and the closed-book and memory checks (T-18).
-6. Limitations still has the old C6 wording ("every computable gap", "does not fit on held-out set 2") (T-13).
+5. Limitations still has the old C6 wording ("every computable gap", "does not fit on held-out set 2") (T-13).
+6. Method must say that 4 Gemini answers per setup (tool and baseline) stopped at the 256-token output cap
+   (answers_stopped_at_max_tokens in data/rq6/A-LOCAL-20261209-5_analysis.json) (T-19).
+7. Method must give the licence of MMLongBench-Doc: CC BY-NC 4.0, research use only, not redistributed (T-19).
+8. Ledger C7 covers only the NO-GO of the four checks. The text under it also compares the extension chunkers with the best
+   single setup and gives the RQ2 and RQ3 readings with nomic (T-20).
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -39,6 +42,7 @@ Closed on 2026-12-22:
 4. Place of the benchmark table: D-10.
 5. Compute hours (F14): locked and in the compute table, to 22 December 2026 (T-11).
 6. Ledger row for the scanned answers of RQ4: F5 (T-17).
+7. Place of the RQ1 robustness table: in the robustness section (T-20).
 
 ## Done tasks
 | ID | What | Commit |
@@ -54,5 +58,7 @@ Closed on 2026-12-22:
 | T-14 | RQ2 and RQ3 written in strict mode; D-11 | 1aecde5 |
 | T-15 | Ledger row D4; erratum count as a macro | e8d89d9 |
 | T-16 | RQ4 and RQ5 written in strict mode | e8d89d9 |
-| T-17 | Scanned paragraph of RQ4; ledger row F5 | not committed yet |
-| T-18 | RQ6 written in strict mode, before robustness | not committed yet |
+| T-17 | Scanned paragraph of RQ4; ledger row F5 | 3f5bcb1 |
+| T-18 | RQ6 written in strict mode, before robustness | 3f5bcb1 |
+| T-19 | Mixed PDFs by page type: macros, RQ6 paragraph, ledger row H10 | not committed yet |
+| T-20 | Robustness section in strict mode, with the RQ1 robustness table | not committed yet |

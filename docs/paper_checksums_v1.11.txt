@@ -1,0 +1,4 @@
+# Paper lock (2026-12-22, T-19): the RQ6 freeze of 7 December 2026 (commit f0d27ca), the source of the page shares of the mixed PDFs.
+# The manifest's hash is the one its run record names (output_sha256). Earlier locks stay unchanged.
+13cbc52999f42eb3431f5e07e5b249ba6bc91f81acb879ac4661e0a6dbda84c8  docs/rq6_manifest.json
+bdafb912169cdeaf815053288fb51d21ccb84ab18a1cf952610e4165bdd6349a  runs/A-LOCAL-20261207-2.json

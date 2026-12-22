@@ -1,35 +1,47 @@
+% rules: strict
 \subsection{Extension and robustness}\label{sec:extension}
 
+Does the NO-GO verdict of RQ1 depend on the retriever, the documents, the chunkers or the
+embedder? \textbf{It does not in these checks: the lower end of every gap's interval is
+below zero (Table~\ref{tab:robust}).} The checks are descriptive and at \BudgetMain{}
+tokens; those with other chunkers and another embedder use tuning data only.
+Table~\ref{tab:rq1robust} adds the seeds, budgets and RQ6 PDFs of Section~\ref{sec:rq1}.
+Its one exception is the oracle against the released tool on evidence pages, where
+\RobRQsixEvidencePageHitOracleMinusToolSeedsDetected{} of
+\RobRQsixEvidencePageHitOracleMinusToolSeeds{} seeds put the lower end above zero.
+% ledger: C4, C5, C6, C7, C9
+
 \input{generated/ext_rob}
+\input{generated/rq1_robust}
 
-The NO-GO verdict of RQ1 is unchanged in every check of
-Table~\ref{tab:robust}: retriever and corpus mix on held-out set~1, chunker pool
-and embedder on tuning data only. These analyses are descriptive. On held-out
-set~1, the gap is \RobBMTwoFiveOnlyHeldOutOneGap{}
-\RobBMTwoFiveOnlyHeldOutOneGapCI{} with BM25 alone and
-\RobDenseOnlyHeldOutOneGap{} \RobDenseOnlyHeldOutOneGapCI{} with dense
-retrieval alone, and \RobWithoutIndianHeldOutOneGap{}
-\RobWithoutIndianHeldOutOneGapCI{} without the Indian documents.
+Neither a single retriever nor leaving out the Indian documents changes the verdict
+(descriptive; held-out set~1). The gap is \RobBMTwoFiveOnlyHeldOutOneGap{}
+\RobBMTwoFiveOnlyHeldOutOneGapCI{} with BM25 alone, \RobDenseOnlyHeldOutOneGap{}
+\RobDenseOnlyHeldOutOneGapCI{} with dense retrieval alone, and
+\RobWithoutIndianHeldOutOneGap{} \RobWithoutIndianHeldOutOneGapCI{} without the Indian
+documents.
+% ledger: C7
 
-The four extension chunkers planned in spec~v1.1 (paragraph groups, dynamic
-token size, section- and table-aware chunking, and Docling's HybridChunker)
-were run on tuning data only. Adding their \ExtSetups{} setups to the choice set
-leaves the gap at \RobExtensionTuningGap{}
-\RobExtensionTuningGapCI{}. None beats the tuning best single
-setup, and \ExtLower{} are lower after Holm correction: HybridChunker
-(\ExtHybridDiff{} \ExtHybridCI{}) and section- and table-aware chunking on
-Docling (\ExtSectionDoclingDiff{} \ExtSectionDoclingCI{}) and pdfplumber
-(\ExtSectionPdfplumberDiff{} \ExtSectionPdfplumberCI{}). The HybridChunker result
-includes our span mapping: \ExtHybridUnlocated{} of its \ExtHybridChunks{} chunks
-could not be located in the frozen extraction and their text was joined to
-neighbouring chunks, so it is not a test of HybridChunker as used directly. With nomic-embed-text-v1.5 as the
-dense embedder, also on tuning data, the gap is
-\RobNomicHybridTuningGap{} \RobNomicHybridTuningGapCI{} with hybrid
-retrieval, \RobNomicDenseTuningGap{} \RobNomicDenseTuningGapCI{} with dense
+Adding more chunkers does not change it either (descriptive; tuning data only). We built
+the four chunkers that the specification had planned: paragraph groups, dynamic token size,
+section- and table-aware chunking, and Docling's HybridChunker. With their \ExtSetups{}
+setups in the choice set, the gap is \RobExtensionTuningGap{} \RobExtensionTuningGapCI{}.
+None of them beats the best single setup on tuning, and \ExtLower{} scored lower after Holm
+correction: HybridChunker (\ExtHybridDiff{} \ExtHybridCI{}) and section- and table-aware
+chunking on Docling (\ExtSectionDoclingDiff{} \ExtSectionDoclingCI{}) and on pdfplumber
+(\ExtSectionPdfplumberDiff{} \ExtSectionPdfplumberCI{}). The HybridChunker result includes
+our span mapping, so it does not test HybridChunker as used directly:
+\ExtHybridUnlocated{} of its \ExtHybridChunks{} chunks could not be located in the frozen
+extraction, and their text was joined to neighbouring chunks.
+% ledger: C7
+
+A second embedder gives the same verdict (descriptive; tuning data only). With
+nomic-embed-text-v1.5 the gap is \RobNomicHybridTuningGap{} \RobNomicHybridTuningGapCI{}
+for hybrid retrieval, \RobNomicDenseTuningGap{} \RobNomicDenseTuningGapCI{} for dense
 retrieval alone, and \RobNomicHybridWOIndianTuningGap{}
-\RobNomicHybridWOIndianTuningGapCI{} without the Indian documents. Every
-interval contains zero, so every variant gives NO-GO. The pre-stated verdicts on
-RQ2 and RQ3, which are about signs only, also hold with this embedder; without
-the Indian documents \RobNomicAboveHolm{} of its \RobNomicTests{} RQ3
+\RobNomicHybridWOIndianTuningGapCI{} for hybrid retrieval without the Indian documents. The
+pre-stated readings of RQ2 and RQ3, which concern signs only, also hold with this embedder.
+Without the Indian documents, however, \RobNomicAboveHolm{} of its \RobNomicTests{} RQ3
 comparisons are not significant after Holm correction.
+% ledger: C7
 

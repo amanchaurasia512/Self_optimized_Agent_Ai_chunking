@@ -38,14 +38,32 @@ significant. We detect no difference in finding the answer word for word
 % ledger: H2
 
 On the mixed PDFs, every measure favours the tool (post hoc, specified before running).
-We made these PDFs from \RQsixMixedFiles{} CUAD contracts by turning part of their pages
-into images. The share of questions whose context contains the gold rises by
+We made these PDFs from \RQsixMixedFiles{} CUAD contracts by turning \RQsixMixedPageShare{}
+of each contract's pages (rounded up; \RQsixMixedPagesReplaced{} of \RQsixMixedPages{} in
+all) into images; we located the gold in the original contracts before this step. The share of questions whose context contains the gold rises by
 \RQsixMixedGoldContainedDiff{} \RQsixMixedGoldContainedCI{}. F1 rises by
 \RQsixMixedFOneDiff{} \RQsixMixedFOneCI{} and answer containment by
 \RQsixMixedAnswerContainedDiff{} \RQsixMixedAnswerContainedCI{}, while ``not found''
 replies change by \RQsixMixedNotFoundDiff{} \RQsixMixedNotFoundCI{} (each Holm $p$
 \RQsixMixedFOneHolm{}).
 % ledger: H3
+
+The gain on the mixed PDFs is large where the answer lies on a replaced page (specified
+before running; descriptive, outside the Holm family). For these
+\RQsixMixedReplacedPageGoldContainedQuestions{} questions
+(\RQsixMixedReplacedPageGoldContainedDocuments{} documents), gold containment rises by
+\RQsixMixedReplacedPageGoldContainedDiff{} \RQsixMixedReplacedPageGoldContainedCI{} and F1
+by \RQsixMixedReplacedPageFOneDiff{} \RQsixMixedReplacedPageFOneCI{}. For the
+\RQsixMixedImageFreePageGoldContainedQuestions{} questions
+(\RQsixMixedImageFreePageGoldContainedDocuments{} documents) whose answer lies only on pages
+with text, there is no detectable gain in gold containment
+(\RQsixMixedImageFreePageGoldContainedDiff{} \RQsixMixedImageFreePageGoldContainedCI{}) or F1
+(\RQsixMixedImageFreePageFOneDiff{} \RQsixMixedImageFreePageFOneCI{}), although answer
+containment rises (\RQsixMixedImageFreePageAnswerContainedDiff{}
+\RQsixMixedImageFreePageAnswerContainedCI{}) and ``not found'' replies fall
+(\RQsixMixedImageFreePageNotFoundDiff{} \RQsixMixedImageFreePageNotFoundCI{}). The gold of
+the other \RQsixMixedGoldNotLocated{} questions could not be located in the original.
+% ledger: H10
 
 A second answering model, Claude Haiku~5.5, gives the same direction for F1 (post hoc,
 specified before running; outside the Holm family). The difference is

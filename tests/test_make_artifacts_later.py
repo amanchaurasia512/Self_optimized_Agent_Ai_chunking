@@ -1,4 +1,4 @@
-"""paper_ieee/scripts/make_artifacts.py, step 2b: checksum lists v1.5 to v1.10 (temporary files) and the RQ6, Phase 3,
+"""paper_ieee/scripts/make_artifacts.py, step 2b: checksum lists v1.5 to v1.11 (temporary files) and the RQ6, Phase 3,
 closed-book, memory and chunk-share builders on the locked result files (numbers only), against the values recorded in
 spec note (mm) and RESULTS.md 14 and 15."""
 import hashlib
@@ -12,7 +12,7 @@ KEY = "chunk_shares"
 
 @pytest.fixture
 def root(tmp_path):
-    """One later input and the five later lists, all empty."""
+    """One later input and the later lists, all empty."""
     path = tmp_path / artifacts.INPUTS[KEY]
     path.parent.mkdir(parents=True)
     path.write_text("a\n1\n", encoding="utf-8")
@@ -173,6 +173,14 @@ def test_erratum_count_and_rq5_sizes_named_in_the_text():
     assert all(row.startswith("Docling &") for row in rows)  # the text says all on Docling
     sizes = artifacts.rq5(read)[1]
     assert [sizes[f"RQfiveB{part}"][0] for part in ("LangchainRecursiveDoclingTunedSetup", "LangchainRecursivePdfplumberTunedSetup", "StartSize")] == ["D/LC-512", "P/LC-256", 512]
+
+
+def test_mixed_pdfs_by_the_page_of_the_gold():
+    artifacts.verify(artifacts.PROJECT, artifacts.BUILDERS[artifacts.rq6_page_types])
+    numbers = {name.removeprefix("RQsixMixed"): value for name, (value, source) in artifacts.rq6_page_types(artifacts.Inputs(artifacts.PROJECT))[1].items()}
+    assert [numbers[name] for name in ("PageShare", "PagesReplaced", "Pages", "GoldNotLocated")] == ["30\\%", 269, 822, 35]  # spec note (k)
+    assert [numbers[f"{page}GoldContained{part}"] for page in ("ReplacedPage", "ImageFreePage") for part in ("Questions", "Documents", "Diff")] == [70, 35, "+0.310", 45, 27, "+0.105"]
+    assert numbers["ImageFreePageFOneCI"].startswith("[$-$") and numbers["ReplacedPageFOneCI"].startswith("[0.")
 
 
 def test_upper_ends_of_the_rq1_gaps():

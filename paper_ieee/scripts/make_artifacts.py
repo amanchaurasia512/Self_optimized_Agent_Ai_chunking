@@ -3,7 +3,7 @@ generated from locked result files only (data/results/, runs/, and the manual fa
 Based on the paper-v1.2 generator (paper/scripts/make_artifacts.py). Inputs frozen at paper-v1.2 are checked against
 docs/paper_checksums.txt as tagged; inputs made after the tag (held-out 2, extension, second embedder) are checked
 against docs/paper_checksums_v1.3.txt (paper-v1.3 lock), and those of RQ6, Phase 3 and the chunk-size shares against
-docs/paper_checksums_v1.5.txt to v1.10.txt; an input that no list covers is refused. Outputs go to paper_ieee/generated/ only and are byte-identical
+docs/paper_checksums_v1.5.txt to v1.11.txt; an input that no list covers is refused. Outputs go to paper_ieee/generated/ only and are byte-identical
 between runs. --no-tag-check skips the tag checks (tests on fake data only)."""
 import argparse
 import hashlib
@@ -32,7 +32,7 @@ from src.eval.stats import LEVEL, RESAMPLES
 PROJECT = Path(__file__).resolve().parents[2]
 TAG, CHECKSUMS, OUTPUT = "paper-v1.2", "docs/paper_checksums.txt", "paper_ieee/generated"
 CHECKSUMS_LOCK = "docs/paper_checksums_v1.3.txt"  # paper-v1.3 lock (spec v1.2, 2026-11-24): the inputs made after TAG
-LATER_LISTS = [f"docs/paper_checksums_v1.{number}.txt" for number in range(5, 11)]  # RQ6, Phase 3, memory check, chunk-size shares, document counts and compute
+LATER_LISTS = [f"docs/paper_checksums_v1.{number}.txt" for number in range(5, 12)]  # RQ6, Phase 3, memory check, chunk-size shares, document counts and compute, RQ6 freeze
 KEYS = ["parser", "setting", "doc_id", "question_id"]
 DIGITS = dict(zip("0123456789", ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]))
 MARKS = ["*", "square*", "triangle*", "diamond*", "o", "square", "triangle"]
@@ -117,6 +117,8 @@ LATER_INPUTS = {  # each must be listed in LATER_LISTS (spec v1.2 notes (bb), (i
     "rq6_analysis": "data/rq6/A-LOCAL-20261209-5_analysis.json",
     "rq6_measures": "data/rq6/A-LOCAL-20261209-4_measures.csv",
     "rq6_document_counts": "data/rq6/mmlb_document_counts.json",
+    "rq6_manifest": "docs/rq6_manifest.json",  # the freeze: replaced pages and gold pages of the mixed PDFs
+    "rq6_freeze": "runs/A-LOCAL-20261207-2.json",
     "compute_all": "data/results/compute/compute_20261222.csv",
     "rq6_haiku": "data/haiku/A-LOCAL-20261209-6_haiku_summary.json",
     "rq6_type_comparisons": "data/rq6/posthoc/A-LOCAL-20261213-3_doc_types_comparisons.csv",
@@ -1677,6 +1679,27 @@ def rq6_documents(read):
     return {}, {f"RQsixMMLongBenchDocs{name}": (count, source) for name, count in saved["documents"].items()}
 
 
+def rq6_page_types(read):
+    """Mixed PDFs by the page that holds the gold (spec notes (k), (l)): tool minus baseline for questions whose gold lies on
+    a replaced page or only on pages with text; the pages replaced and the questions without a located gold, from the freeze."""
+    freeze, source, record = read.json("rq6_manifest")["mixed"], INPUTS["rq6_manifest"], read.json("rq6_freeze")
+    if record["output_sha256"][source] != hashlib.sha256(read.raw("rq6_manifest")).hexdigest():
+        raise ValueError("rq6_page_types: the manifest is not the one of the freeze record")
+    located, documents = freeze["gold_located"], freeze["documents"]
+    questions = {"replaced_page": sum(row["on_replaced_page"] for row in located),
+                 "image_free_page": sum(bool(row["gold_pages"]) and not row["on_replaced_page"] for row in located)}
+    numbers = {"RQsixMixedPageShare": (f"{freeze['image_percent']}\\%", source),
+               "RQsixMixedPagesReplaced": (sum(len(document["replaced_pages"]) for document in documents), source),
+               "RQsixMixedPages": (sum(document["pages"] for document in documents), source),
+               "RQsixMixedGoldNotLocated": (len(located) - sum(questions.values()), source)}
+    for name, group in read.json("rq6_analysis")["mixed_by_page_type_descriptive"].items():
+        if group["questions"] != questions[name]:
+            raise ValueError(f"rq6_page_types: {name} has other questions in the analysis than in the freeze")
+        for measure, row in group["tool_minus_baseline_outside_holm"].items():
+            numbers |= comparison_numbers(f"RQsixMixed{letters(name)}{letters(measure)}", half_up(row), INPUTS["rq6_analysis"])
+    return {}, numbers
+
+
 def rq6_types(read):
     """RQ6 by document type: tool minus baseline per type; comparisons without a paired question are left out."""
     frame, counts = read.csv("rq6_type_comparisons"), read.csv("rq6_type_groups").set_index(["group", "kind"])["documents"]
@@ -1928,6 +1951,7 @@ BUILDERS = {
     rq6: {"rq6_comparisons", "rq6_analysis", "rq6_haiku"},
     rq6_tokens: {"rq6_measures"},
     rq6_documents: {"rq6_document_counts", "rq6_measures"},
+    rq6_page_types: {"rq6_analysis", "rq6_manifest", "rq6_freeze"},
     rq6_types: {"rq6_type_comparisons", "rq6_type_groups"},
     seeds_and_bounds: {"mc_summary", "gain_bounds"},
     rq1_budgets: {f"{part}_{key}{end}" for key in BUDGET_KEYS.values() for part, end in (("side", ""), ("side", "_record"), ("exclusion", ""), ("pooled", ""))} | set(H2_SETS),
