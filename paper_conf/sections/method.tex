@@ -87,7 +87,7 @@ Question scores are averaged per document, with 95\% intervals from a document
 bootstrap~\cite{bootstrap} (2,000 document resamples, seed 42, two-sided). Two setups are tied when the paired interval of their per-document
 difference contains zero. The tie rule changed twice before held-out set~1 was scored.
 
-With split-half cross-fitting (the idea of~\cite{crossfitting}, not their
+With a one-direction split-half (choose on one half, score on the other; related to the sample splitting of~\cite{crossfitting}, not their
 estimator) over 200 random splits, the oracle picks the best setup on half of a document's questions and
 is measured on the other. The gap is the mean per-document recall of the oracle minus the best single setup. A document
 with one question takes the best single setup's value. This holds for

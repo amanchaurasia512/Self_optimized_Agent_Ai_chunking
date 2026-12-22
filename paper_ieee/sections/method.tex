@@ -2,7 +2,7 @@
 
 We ask one question first: how much retrieval quality is lost when a single
 parse-and-chunk setup is used for every PDF, and how much of that loss an
-oracle, cross-fitted on the document's own questions, recovers by choosing a
+one-direction split-half oracle (choose on one half of the document's own questions, score on the other) recovers by choosing a
 setup per document. To answer it fairly, we
 fixed the RQ1 design before held-out set~1 was scored, placed gold evidence with one
 rule for every parser, and compared setups by how much text they let the reader
@@ -214,8 +214,8 @@ index tokens and chunk count (Section~\ref{sec:rq1}); Table~\ref{tab:cost}
 gives the index cost at 384 tokens.
 
 An oracle that picks each document's best setup using the same questions it is
-scored on would gain from chance alone. We avoid this with split-half
-cross-fitting, following the cross-fitting idea of~\cite{crossfitting} (not
+scored on would gain from chance alone. We avoid this with a
+one-direction split-half (choose on one half, score on the other), related to the sample splitting of~\cite{crossfitting} (not
 their estimator): over 200 random splits, the oracle picks the best setup on one
 half of a document's questions and is measured on the other half. The gap is
 the mean over documents of the oracle's recall minus that of the best single
@@ -226,8 +226,8 @@ setup's value, so its gap is zero. This holds for \RQoneOneQuestionDocuments{} o
 set~2, where the median document has \RQoneHTwoMedianQuestions{} questions and
 \RQoneHTwoTwoQuestionDocuments{} documents have two, so the oracle there often
 picks on a single question. The two sides are not symmetric: the best single
-setup is chosen on the questions it is scored on, while the oracle is
-cross-fitted on half of a document's questions. Both push the gap down, and the
+setup is chosen on the questions it is scored on, while the oracle
+chooses on one half of a document's questions and is scored on the other. Both push the gap down, and the
 bootstrap repeats neither choice. The gap therefore measures a chooser that
 selects on this many questions and is not an upper bound on what any chooser could gain. The decision rule was fixed before held-out set~1 was opened: a
 per-document chooser is worth building only if the lower end of the gap's

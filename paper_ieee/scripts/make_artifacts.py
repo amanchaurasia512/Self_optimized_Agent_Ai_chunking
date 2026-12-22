@@ -1525,7 +1525,9 @@ def seeds_and_bounds(read):
     for row in bounds.to_dict("records"):
         numbers |= {f"RobBound{scope_name(row['analysis'])}Upper": (fixed(row["high"]), bound_source),
                     f"RobBound{scope_name(row['analysis'])}MDE": (fixed(row["mde"]), bound_source)}
-    return {}, numbers
+    smallest, largest = bounds["mde"].min(), bounds["mde"].max()
+    return {}, numbers | {"RobBoundScopes": (len(bounds), bound_source), "RobBoundMDEMin": (fixed(smallest), bound_source), "RobBoundMDEMax": (fixed(largest), bound_source),
+                          "RobBoundMDERange": (f"{fixed(smallest, 2)} to {fixed(largest, 2)}", bound_source)}  # two decimals: for the text
 
 
 def one_value(series):
@@ -1584,7 +1586,7 @@ def rq1_budgets(read):
 
 
 def rq6_oracle(read):
-    """RQ1's cross-fitted oracle over the four RQ6 setups with the same parsed text."""
+    """RQ1's one-direction split-half oracle (choose on one half, score on the other) over the four RQ6 setups with the same parsed text."""
     numbers, source = {}, INPUTS["rq6_oracle"]
     for row in read.csv("rq6_oracle").to_dict("records"):
         name = f"RobRQsix{letters(row['measure'])}{letters(row['gap'])}"

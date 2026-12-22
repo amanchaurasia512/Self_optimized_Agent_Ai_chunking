@@ -9,6 +9,9 @@
 - Spec first: before a new experiment, write its design into spec/spec_v1.2.md, then the code.
 - No hand-tuned rules, word lists or thresholds that only fit our test questions; only general, data-driven rules.
 
+## Paper text
+- Read docs/writing_rules.md before writing or editing paper text.
+
 ## Code style
 - Short, clean code; comprehensions welcome; clear names; never `_` throwaway variables.
 - Run scripts as modules from the repo root: `python -m scripts.<name>`.

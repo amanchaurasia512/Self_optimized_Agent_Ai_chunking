@@ -95,6 +95,7 @@ def built():
     "RQsixTypeNoTextLayerMMLongBenchEvidencePageHitDiff": "+0.917", "RQsixTypePdfplumberMMLongBenchFOneCI": "[$-$0.023, 0.034]",
     "RobSeedsScopes": "29", "RobSeedsReproduced": "27", "RobSeedsGoTotal": "0", "RobSeedsGapRange": "$-$0.057 to +0.040",
     "RobBoundHeldOutOnePrimaryUpper": "0.023", "RobBoundHeldOutOnePrimaryMDE": "0.049", "RobBoundHeldOutTwoDropRulePrimaryMDE": "0.070", "RobBoundTuningAllTuningPrimaryMDE": "0.045",
+    "RobBoundScopes": "27", "RobBoundMDEMin": "0.042", "RobBoundMDEMax": "0.076", "RobBoundMDERange": "0.04 to 0.08",
     "RobBudgetSevenFiveZeroHeldOutOneGapCI": "[$-$0.106, 0.028]", "RobBudgetSevenFiveZeroHTwoDropRuleTuningWinnerRecall": "does not fit at 750",
     "RobBudgetSevenFiveZeroPooledDecision": "not computable", "RobBudgetTwoZeroZeroZeroPooledGap": "$-$0.008",
     "RobBudgetTwoZeroZeroZeroHTwoCertainOnlyGap": "$-$0.022", "RobBudgetSevenFiveZeroHRCheckWithoutGap": "$-$0.001",

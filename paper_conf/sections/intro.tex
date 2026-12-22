@@ -6,8 +6,8 @@ and structure, a natural idea is to choose the parser and chunker for each
 document, and recent work proposes doing so from intrinsic quality
 signals~\cite{demourajunior2026adaptive}. Before building such a chooser, we ask
 how much retrieval quality is lost by using one fixed parse-and-chunk setup for
-every PDF, and whether a choice per document, made by a cross-fitted oracle from
-a part of each document's own questions, recovers any of it. The oracle selects
+every PDF, and whether a choice per document, made by a one-direction split-half oracle (choose on
+one half of the document's own questions, score on the other), recovers any of it. The oracle selects
 on few questions, so its gap is not a bound on every chooser. We study five
 questions. \textbf{RQ1:} Does choosing a setup per document improve retrieval over
 the best single setup? \textbf{RQ2:} At a fixed token budget, how does chunk size

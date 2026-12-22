@@ -10,8 +10,8 @@ work proposes doing so from intrinsic quality signals
 
 Before building such a chooser, we ask a narrower question: how much
 retrieval quality is lost by using one fixed parse-and-chunk setup for every
-PDF, and does a choice per document, made by a cross-fitted oracle from a part
-of each document's own questions, recover any of it? The oracle selects on few
+PDF, and does a choice per document, made by a one-direction split-half oracle (choose on one half
+of the document's own questions, score on the other), recover any of it? The oracle selects on few
 questions, so its gap is not a bound on every chooser. We study this together with
 four related questions:
 \begin{itemize}
@@ -40,7 +40,7 @@ Where the study departed from its plan, we report it.
 Our contributions are:
 \begin{enumerate}
 \item A pre-registered test of per-document selection on two sealed held-out
-sets, with an oracle that is cross-fitted so that it does not gain from
+sets, with a one-direction split-half oracle, so that it does not gain from
 selection luck. It finds no evidence of a gain over a single small-chunk setup
 under a fixed token budget (Section~\ref{sec:rq1}).
 \item A token-budgeted comparison of chunk sizes, showing that small chunks

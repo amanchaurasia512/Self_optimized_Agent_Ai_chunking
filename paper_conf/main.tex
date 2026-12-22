@@ -51,8 +51,8 @@ We score \RQoneSetups{} parse-and-chunk setups (two parsers,
 \RQoneDocuments{} PDFs with \RQoneQuestions{} questions with located answer evidence and
 \RQoneHTwoDropRuleDocuments{} ViDoRe V3 PDFs with
 \RQoneHTwoDropRuleQuestions{} questions with human-drawn evidence boxes, reading ranked chunks up to
-a fixed budget of 1,250 tokens. A per-document oracle, cross-fitted on half of
-each document's questions, falls below the best single setup on both sets
+a fixed budget of 1,250 tokens. A per-document, one-direction split-half oracle (choose on one half
+of a document's questions, score on the other) falls below the best single setup on both sets
 (gap \RQonePrimaryGap{} \RQonePrimaryGapCI{} and \RQoneHTwoDropRuleGap{}
 \RQoneHTwoDropRuleGapCI{}), and the pre-registered rule gives NO-GO (no per-document chooser) on both.
 We find no evidence of a gain from choosing a setup per document, although
