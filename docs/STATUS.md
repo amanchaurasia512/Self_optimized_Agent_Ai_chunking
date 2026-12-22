@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-27, T-28 and T-29 are finished and wait for review and commit.
+None. T-30 is finished and waits for review and commit.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -75,6 +75,7 @@ Closed on 2026-12-22:
 | T-24 | Limitations in strict mode; measured time and memory per parser and chunker (table, lock v1.12) | 1f1c1e5, b7cfb18 |
 | T-25 | Discussion in strict mode, with ledger comments | a452950 |
 | T-26 | Introduction and Related Work in strict mode; gap table; every cited abstract checked | a452950 |
-| T-27 | Discussion: C9 paragraph, wording of the control; writing rule 2.13 | not committed yet |
-| T-28 | Abstract and Conclusion in strict mode; Index Terms | not committed yet |
-| T-29 | Acknowledgment and availability statement | not committed yet |
+| T-27 | Discussion: C9 paragraph, wording of the control; writing rule 2.13 | 7b7f810 |
+| T-28 | Abstract and Conclusion in strict mode; Index Terms | 7b7f810 |
+| T-29 | Acknowledgment and availability statement | 7b7f810 |
+| T-30 | Abstract (RQ1 and RQ2 wording), RQ4 in the Conclusion, NOTICE.md reason, report-name rule | not committed yet |

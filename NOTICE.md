@@ -40,6 +40,9 @@ part from MP-DocVQA document images, which have no stated licence (see the MP-Do
 their SHA-256 in docs/paper_checksums_v1.4.txt, so a copy can be checked. The PDFs and index caches are not
 distributed either.
 
+The same holds for every part of the study: the PDFs, extracted text, chunks, embeddings and retrieved contexts are not
+distributed, because they contain or derive from documents whose licences are unknown to us or belong to others.
+
 Paper inputs of RQ6, Phase 3 and the memory check (un-ignored on 2026-12-22, file by file). Distributed, because they
 hold only numbers, counts, dates, run ids, setup names, decision labels, file names and question ids, and no document text,
 question text or model answer:

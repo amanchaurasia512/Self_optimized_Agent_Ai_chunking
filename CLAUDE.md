@@ -12,6 +12,7 @@
 ## Paper text
 - Before paper work, read docs/writing_rules.md, docs/ledger.csv and docs/STATUS.md.
 - Task reports go to docs/reports/ (YYYYMMDD-HHMM-T-NN.md), one per task.
+- Report file names use the real time from `date +%Y%m%d-%H%M`.
 - Update docs/STATUS.md at the end of every task.
 
 ## Code style

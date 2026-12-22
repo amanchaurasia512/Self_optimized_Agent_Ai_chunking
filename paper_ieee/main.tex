@@ -22,21 +22,21 @@ aman.1si17cs008@gmail.com}}
 
 \begin{abstract}
 Systems that answer questions over PDFs parse each document and cut it into chunks, and a natural
-idea is to choose the parser and chunker for each document. We test whether this choice pays off
-against one fixed setup. The design, scorer and decision rule were fixed before the first
-held-out set was scored. We compare \RQoneSetups{} setups on two sealed held-out sets with
-\RQoneDocuments{} and \RQoneHTwoDropRuleDocuments{} scorable PDFs, and every setup reads its ranked
-chunks up to the same budget of \BudgetMain{} tokens. A per-document oracle, which picks a setup on
-one half of a document's questions and is scored on the other half, did not beat the best single
-setup on either set, so the pre-registered rule gives NO-GO on both. At an equal token budget,
-small chunks tend to retrieve more. On the second held-out set the pre-registered sign rule
-holds, but the intervals exclude zero at \BudgetLow{} tokens for both parsers, at
-\BudgetMain{} for Docling only and at \BudgetHigh{} for neither. On tuning data, fixing the number
-of chunks instead reverses the ranking. In post hoc comparisons, LangChain's default
-chunk size lost recall against a tuned size, while tuned parser settings showed no detectable gain.
-The released tool, tested post hoc in its fast mode on unseen PDFs, found more evidence
-and reached a higher answer F1 than library defaults, mainly on PDFs with pages that lack a text
-layer. We release the code, specifications, run records and checksummed results.
+idea is to choose parser and chunker per document. We test whether this choice pays off against
+one fixed setup. The design, scorer and decision rule were fixed before the first held-out set was
+scored. We compare \RQoneSetups{} setups on two sealed held-out sets with \RQoneDocuments{} and
+\RQoneHTwoDropRuleDocuments{} scorable PDFs, and each setup reads its ranked chunks up to the same
+budget of \BudgetMain{} tokens. A per-document oracle, which picks a setup on one half of a
+document's questions and is scored on the other, did not beat the best single setup on either set,
+so by the rule we set in advance, a per-document chooser is not worth building. At an equal token
+budget, small chunks tend to retrieve more. On the second held-out set the pre-registered rule,
+which concerns the direction only, holds; the effect is clear at \BudgetLow{} tokens for both
+parsers, at \BudgetMain{} for Docling only, and at \BudgetHigh{} for neither. On tuning data,
+fixing the number of chunks instead reverses the ranking. In post hoc comparisons, LangChain's
+default chunk size lost recall against a tuned size, while tuned parser settings showed no
+detectable gain. The released tool, tested post hoc in fast mode on unseen PDFs, found more
+evidence and reached higher answer F1 than library defaults, mainly on PDFs with pages that lack a
+text layer. We release code, specifications, run records and checksummed results.
 % ledger: A1, A2, C1, C2, D1, D2, E1, G1, G3, H1, H2, H3, H5, I3
 \end{abstract}
 
