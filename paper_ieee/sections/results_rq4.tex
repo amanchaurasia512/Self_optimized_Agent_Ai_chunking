@@ -1,46 +1,64 @@
+% rules: strict
 \subsection{RQ4: retrieval quality versus answer quality}\label{sec:rq4}
+
+RQ4 asks whether answer quality follows retrieval quality. \textbf{Only in part: the
+setup with the largest chunks scored lowest in answer F1 as well as in recall, but
+answers do not rank the small-chunk setups as recall does.} All results are post hoc, at
+\BudgetMain{} tokens; the digital ones use tuning data and, for the third time,
+held-out set~1 (\AQHeldOutQuestions{} sampled questions). Table~\ref{tab:rq4} compares the setup with
+the highest mean token F1, \RQfourBest{} (\RQfourBestFOne{}), with the
+\RQfourComparisons{} others.
+% ledger: F1, F2, F3
 
 \input{generated/rq4}
 
-On held-out set~1 (\AQHeldOutQuestions{} sampled questions), mean token F1 is
-highest with \RQfourBest{} (\RQfourBestFOne{}). Table~\ref{tab:rq4} compares
-it with the other \RQfourComparisons{} digital setups. Answers are consistent with a large-chunk penalty, but this rests on one
-1,024-token setup that also differs in chunker: the best setup beats
-\RQfourDoclingFixedTokenSizeOneZeroTwoFourSetup{} by
+Large chunks go with lower answer F1, but this rests on one setup (post hoc; held-out
+set~1). \RQfourBest{} beats \RQfourDoclingFixedTokenSizeOneZeroTwoFourSetup{} by
 \RQfourDoclingFixedTokenSizeOneZeroTwoFourDiff{}
 \RQfourDoclingFixedTokenSizeOneZeroTwoFourCI{} (Holm $p$
-\RQfourDoclingFixedTokenSizeOneZeroTwoFourHolm{}). It also beats
-\RQfourDoclingMethodOneTreeTThreeEightFourSetup{} by
+\RQfourDoclingFixedTokenSizeOneZeroTwoFourHolm{}), and the two also differ in
+chunker. Against LangChain's library default the difference is
+\RQfourDoclingLangchainDefaultDiff{} \RQfourDoclingLangchainDefaultCI{}, not
+significant after correction (Holm $p$ = \RQfourDoclingLangchainDefaultHolm{}),
+although this default clearly loses recall against its tuned size
+(Section~\ref{sec:rq5}). On tuning data (\AQTuningQuestions{} questions) no
+difference is significant (smallest Holm $p$ = \RQfourTuningMinHolm{}). Answer
+containment, for which we ran no tests, is also highest with
+\RQfourContainedHeldOutBest{}: \RQfourContainedHeldOutBestValue{} on held-out set~1
+(lowest: \RQfourContainedHeldOutLowest{}, \RQfourContainedHeldOutLowestValue{}) and
+\RQfourContainedTuningBestValue{} on tuning (lowest: \RQfourContainedTuningLowest{},
+\RQfourContainedTuningLowestValue{}).
+% ledger: F1
+
+One F1 difference has no counterpart in recall, so we report it as open and do not
+claim it (post hoc; held-out set~1). \RQfourBest{} also beats
+\RQfourDoclingMethodOneTreeTThreeEightFourSetup{}, by
 \RQfourDoclingMethodOneTreeTThreeEightFourDiff{}
 \RQfourDoclingMethodOneTreeTThreeEightFourCI{} (Holm $p$ =
-\RQfourDoclingMethodOneTreeTThreeEightFourHolm{}), although the two are tied on recall; because it contradicts recall, unlike the
-first difference, we report it as open and do not claim it. Against
-\RQfourDoclingLangchainDefaultSetup{} the gain is
-\RQfourDoclingLangchainDefaultDiff{} \RQfourDoclingLangchainDefaultCI{}, not
-significant after correction (Holm $p$ =
-\RQfourDoclingLangchainDefaultHolm{}), although recall separates this default
-clearly (Section~\ref{sec:rq5}). The remaining setups differ by
-\RQfourDoclingLangchainRecursiveSizeFiveOneTwoDiff{} to
-\RQfourDoclingLangchainRecursiveSizeTwoFiveSixDiff{}, with Holm $p$ =
-\RQfourDoclingLangchainRecursiveSizeFiveOneTwoHolm{}. On tuning data (\AQTuningQuestions{} questions), no difference is
-significant. Containment, which has no tests, is also highest with
-\RQfourContainedHeldOutBest{} on held-out set~1
-(\RQfourContainedHeldOutBestValue{}; lowest \RQfourContainedHeldOutLowest{},
-\RQfourContainedHeldOutLowestValue{}) and with \RQfourContainedTuningBest{} on
-tuning (\RQfourContainedTuningBestValue{}; lowest
-\RQfourContainedTuningLowest{}, \RQfourContainedTuningLowestValue{}).
-Across setups, Spearman's $\rho$ between F1 and
-Recall@1,250 is \RQfourSpearmanTuningFOne{} on tuning and
-\RQfourSpearmanHeldOutFOne{} on held-out set~1 (judge scores, secondary:
-\RQfourSpearmanTuningJudge{} and \RQfourSpearmanHeldOutJudge{}). With only \RQfourSetups{} setups and no test this is weak evidence. Answers do
-not separate the small-chunk setups.
+\RQfourDoclingMethodOneTreeTThreeEightFourHolm{}), although both are tied with the
+best setup on hybrid Recall@\BudgetMain{}. Against the remaining setups the
+difference is only \RQfourDoclingLangchainRecursiveSizeFiveOneTwoDiff{} to
+\RQfourDoclingLangchainRecursiveSizeTwoFiveSixDiff{}, not significant (Holm $p$ =
+\RQfourDoclingLangchainRecursiveSizeFiveOneTwoHolm{} for each).
+% ledger: F2
 
-On scanned PDFs (\AQScannedQuestions{} questions), the best setup is
-\RQfourScannedBest{} (F1 \RQfourScannedBestFOne{}), with Docling's default OCR; it also has the highest containment
-(\RQfourContainedScannedBestValue{}). It scores above all \RQfourScannedComparisons{} other setups, including every
-Tesseract setting, but only one difference survives Holm correction:
-\RQfourScannedTopDiff{} \RQfourScannedTopCI{} against
-\RQfourScannedTopSetup{} (Holm $p$ = \RQfourScannedTopHolm{}). That pair differs
-in chunker as well as OCR, and recall detects no difference between the two OCR
-settings (Section~\ref{sec:rq5}), so this is weak evidence on OCR.
+Across setups, F1 and recall rise together, but the evidence is weak (post hoc). With
+only \RQfourSetups{} setups and no test, Spearman's $\rho$ between F1 and hybrid
+Recall@\BudgetMain{} is \RQfourSpearmanTuningFOne{} on tuning and
+\RQfourSpearmanHeldOutFOne{} on held-out set~1; with the scores of the judge model,
+a secondary measure only, it is \RQfourSpearmanTuningJudge{} and
+\RQfourSpearmanHeldOutJudge{}.
+% ledger: F3
+
+On scanned PDFs, Docling's default OCR scored higher than Tesseract in answer F1, but
+this is weak evidence on OCR (post hoc; a separate scanned set,
+\AQScannedQuestions{} questions). The best setup is \RQfourScannedBest{} with the
+default OCR (F1 \RQfourScannedBestFOne{}; containment, also the highest,
+\RQfourContainedScannedBestValue{}). Of its \RQfourScannedComparisons{} comparisons, only
+\RQfourScannedSignificant{} is significant after Holm correction:
+\RQfourScannedTopDiff{} \RQfourScannedTopCI{} against \RQfourScannedTopSetup{} (Holm
+$p$ = \RQfourScannedTopHolm{}). That pair differs in chunker as well as OCR, and in
+recall we detect no difference between the two OCR settings
+(Section~\ref{sec:rq5}).
+% ledger: G1
 

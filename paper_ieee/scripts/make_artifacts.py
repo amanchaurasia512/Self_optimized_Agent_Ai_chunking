@@ -841,7 +841,10 @@ def rq3(read):
                         f"{name}Size": (row.tokens, INPUTS["fixedk"])}
     figure, gap = rq3_figure(read, kept)
     numbers["RQthreeFigureGap"] = (fixed(gap), f"{INPUTS['fixedk']}, {INPUTS['scores_tuning']}, {INPUTS['p4_tuning_full']}")
-    return {"figures/rq3.tex": figure, "tables/rq3_erratum.tex": fixedk_erratum(frame, kept, labels)}, numbers
+    erratum = fixedk_erratum(frame, kept, labels)
+    numbers["RQthreeErratumWinners"] = (len(erratum), INPUTS["fixedk"])
+    header = ["Parser", "Measure", "First reported (all settings)", "Corrected (in scope)"]
+    return {"figures/rq3.tex": figure, "tables/rq3_erratum.tex": tabular("llll", header, erratum)}, numbers
 
 
 def trend(sizes, scores):
@@ -880,17 +883,16 @@ def rq3_figure(read, kept):
 
 
 def fixedk_erratum(frame, kept, labels):
-    """Best setting per parser and measure with the superseded and sanity settings left out (as reported) and with
+    """Table rows: best setting per parser and measure with the superseded and sanity settings left out (as reported) and with
     them (as first reported); only the measures where the two differ (spec Errata 2026-11-14, fixed-k)."""
     def best(part):
         return {parser: best_sizes(table)[1].query("scope == 'all settings'").set_index("measure")
                 for parser, table in fixedk_tables(part).items()}
     corrected, first = best(frame[frame["setting"].isin(kept)]), best(frame)
-    rows = [[display(parser), labels[measure], f"{erratum_name(first[parser].loc[measure, 'best setting'])} ({fixed(first[parser].loc[measure, 'score'])})",
+    return [[display(parser), labels[measure], f"{erratum_name(first[parser].loc[measure, 'best setting'])} ({fixed(first[parser].loc[measure, 'score'])})",
              f"{erratum_name(corrected[parser].loc[measure, 'best setting'])} ({fixed(corrected[parser].loc[measure, 'score'])})"]
             for parser in sorted(corrected) for measure in MEASURES
             if first[parser].loc[measure, "best setting"] != corrected[parser].loc[measure, "best setting"]]
-    return tabular("llll", ["Parser", "Measure", "First reported (all settings)", "Corrected (in scope)"], rows)
 
 
 def tick_step(rows, most=4):
@@ -937,6 +939,10 @@ def rq5(read):
         numbers |= {f"{name}Default": (fixed(row.default_recall), INPUTS["rq5_chunker"]), f"{name}Tuned": (fixed(row.tuned_recall), INPUTS["rq5_chunker"]),
                     f"{name}Diff": (signed(row.difference), INPUTS["rq5_chunker"]), f"{name}CI": (interval(row.low, row.high), INPUTS["rq5_chunker"]),
                     f"{name}Holm": (holm_text(row.holm_p, len(chunker)), INPUTS["rq5_chunker"])}
+        if row.family == "langchain_recursive":
+            numbers[f"{name}TunedSetup"] = (short(f"{row.parser}/{row.tuned}"), INPUTS["rq5_chunker"])
+    start, = {int(re.search(r"(?:size|_T)(\d+)", default)[1]) for default in chunker.loc[chunker["family"] != "langchain_recursive", "default"]}
+    numbers["RQfiveBStartSize"] = (start, INPUTS["rq5_chunker"])
     scan = scanned.iloc[0]
     numbers |= {"RQfiveBComparisons": (len(chunker), INPUTS["rq5_chunker"]),
                 "RQfiveADigitalMaxAbsDiff": (fixed(digital["difference"].abs().max()), INPUTS["rq5_digital"]),

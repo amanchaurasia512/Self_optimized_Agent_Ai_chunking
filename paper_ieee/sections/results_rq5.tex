@@ -1,37 +1,60 @@
+% rules: strict
 \subsection{RQ5: tuning versus defaults}\label{sec:rq5}
+
+RQ5 asks whether tuning beats the defaults, (a) for parser settings and (b) for chunk
+size. \textbf{It does so only for LangChain, whose default chunk size scored lower than
+its tuned size on both parsers; for parser settings and the other chunkers we found no
+detectable gain.} All results are post hoc and in hybrid Recall@\BudgetMain{}
+(Fig.~\ref{fig:rq5}).
+% ledger: G1, G3
 
 \input{generated/figures/rq5_fig}
 
-\textbf{(a) Parser settings.} On digital PDFs
-(\RQfiveADigitalDocuments{} tuning documents, \RQfiveADigitalQuestions{} shared
-questions), no parser variant differs from its default by more than
-\RQfiveADigitalMaxAbsDiff{} in recall, and no difference is significant (smallest Holm $p$ = \RQfiveADigitalMinHolm{};
-Fig.~\ref{fig:rq5}a). The defaults reach \RQfiveADigitalDoclingRecall{} for
-Docling and \RQfiveADigitalPdfplumberRecall{} for pdfplumber, the range
-because each variant is compared on its own shared questions. On scanned PDFs
-(\RQfiveAScannedDocuments{} documents, \RQfiveAScannedQuestions{} shared
-questions), we detect no difference between Tesseract OCR and Docling's default OCR:
-\RQfiveAScannedDiff{} \RQfiveAScannedCI{} (Holm $p$ =
-\RQfiveAScannedHolm{}). The parser choice that matters for scans is
-detecting them at all: pdfplumber reads no text from scanned pages.
+\textbf{(a) Parser settings.} Tuning a parser's settings gave no detectable gain (post
+hoc; small samples). On \RQfiveADigitalDocuments{} digital tuning documents
+(\RQfiveADigitalQuestions{} shared questions), no variant differs from its default by
+more than \RQfiveADigitalMaxAbsDiff{}, and no difference is significant (smallest Holm
+$p$ = \RQfiveADigitalMinHolm{}; Fig.~\ref{fig:rq5}a). The defaults reach
+\RQfiveADigitalDoclingRecall{} for Docling and \RQfiveADigitalPdfplumberRecall{} for
+pdfplumber, a range because each variant is compared on its own shared questions. On
+\RQfiveAScannedDocuments{} scanned documents (\RQfiveAScannedQuestions{} shared
+questions), Tesseract minus Docling's default OCR is \RQfiveAScannedDiff{}
+\RQfiveAScannedCI{} (Holm $p$ = \RQfiveAScannedHolm{}): we detect no difference.
+% ledger: G1
 
-\textbf{(b) Chunk size.} This comparison was specified after the held-out scores existed (second use of
-held-out set~1). Over \RQfiveBComparisons{} comparisons on held-out
-set~1, the tuned size beats the default only where the default is far off
-(Fig.~\ref{fig:rq5}b). LangChain's default chunk size loses
-\RQfiveBLangchainRecursiveDoclingDiff{}
-\RQfiveBLangchainRecursiveDoclingCI{} on Docling
-(\RQfiveBLangchainRecursiveDoclingDefault{} against
+Scanned pages have to be detected in the first place (fact, not a test): pdfplumber reads
+no text from them and places the gold of \ManualScannedPlacementPdfplumber{} of the
+\ScannedQuestions{} scanned questions.
+% ledger: G2
+
+\textbf{(b) Chunk size.} The tuned size beats the default only for LangChain (post hoc).
+This is a second use of held-out set~1: the design was written after its scores existed
+and first committed together with the results, so git cannot show which came first. Sizes
+were chosen on tuning data and compared on \RQfiveBDocuments{} documents of held-out
+set~1, with Holm correction over \RQfiveBComparisons{} comparisons
+(Fig.~\ref{fig:rq5}b). For LangChain,
+tuning the library default adds
+\RQfiveBLangchainRecursiveDoclingDiff{} \RQfiveBLangchainRecursiveDoclingCI{} on
+Docling (from \RQfiveBLangchainRecursiveDoclingDefault{} to
 \RQfiveBLangchainRecursiveDoclingTuned{}) and
 \RQfiveBLangchainRecursivePdfplumberDiff{}
-\RQfiveBLangchainRecursivePdfplumberCI{} on pdfplumber
-(\RQfiveBLangchainRecursivePdfplumberDefault{} against
+\RQfiveBLangchainRecursivePdfplumberCI{} on pdfplumber (from
+\RQfiveBLangchainRecursivePdfplumberDefault{} to
 \RQfiveBLangchainRecursivePdfplumberTuned{}), both with Holm $p$
-\RQfiveBLangchainRecursiveDoclingHolm{}. For fixed-token, recursive and M1, whose default is our own 512-token starting
-size, the tuned size differs from the default by
-\RQfiveBRecursiveDoclingDiff{} to \RQfiveBMethodOneTreePdfplumberDiff{}, and
-no difference is significant (Holm $p$ from
+\RQfiveBLangchainRecursiveDoclingHolm{}. Fixed-token, recursive and M1 have no library
+default; there we compare with our own starting size of \RQfiveBStartSize{} tokens.
+The tuned size differs from it by \RQfiveBRecursiveDoclingDiff{} to
+\RQfiveBMethodOneTreePdfplumberDiff{}, and no difference is significant (Holm $p$ from
 \RQfiveBFixedTokenPdfplumberHolm{} to \RQfiveBMethodOneTreeDoclingHolm{}).
-For LangChain, whose default is far from the best size, tuning pays off; where
-the starting size is already close, we detect no gain.
+% ledger: G3
+
+On Docling, RQ5(b) tunes LangChain to another size than RQ1 does, because the two keep
+different questions (fact; tuning data). The sizes are nearly level on both sets. On the
+\RQfiveBChoiceQuestions{} questions scored by every size of this chunker on Docling
+(RQ5(b)), \RQfiveBLangchainRecursiveDoclingTunedSetup{} minus \RQoneTuningWinner{} is
+\RQfiveBChoiceDiff{} (\RQfiveBChoiceFiveTwelve{} against \RQfiveBChoiceTwoFiveSix{});
+on the \RQfiveBChoiceRQoneQuestions{} scored by every setup on both parsers (RQ1), it is
+\RQfiveBChoiceRQoneDiff{} (\RQfiveBChoiceRQoneFiveTwelve{} against
+\RQfiveBChoiceRQoneTwoFiveSix{}).
+% ledger: G4
 

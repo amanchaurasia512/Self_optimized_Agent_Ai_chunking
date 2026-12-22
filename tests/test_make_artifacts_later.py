@@ -165,6 +165,16 @@ def test_primary_gold_intervals_that_exclude_zero_on_held_out_2():
     assert set(frame["parser"]) == {"docling"}  # the text names Docling
 
 
+def test_erratum_count_and_rq5_sizes_named_in_the_text():
+    read = artifacts.Inputs(artifacts.PROJECT)
+    tables, numbers = artifacts.rq3(read)
+    rows = [line for line in tables["tables/rq3_erratum.tex"].splitlines() if line.startswith(("Docling &", "Pdfplumber &"))]
+    assert numbers["RQthreeErratumWinners"][0] == len(rows) == 3
+    assert all(row.startswith("Docling &") for row in rows)  # the text says all on Docling
+    sizes = artifacts.rq5(read)[1]
+    assert [sizes[f"RQfiveB{part}"][0] for part in ("LangchainRecursiveDoclingTunedSetup", "LangchainRecursivePdfplumberTunedSetup", "StartSize")] == ["D/LC-512", "P/LC-256", 512]
+
+
 def test_upper_ends_of_the_rq1_gaps():
     numbers = {name: value for name, (value, source) in artifacts.seeds_and_bounds(artifacts.Inputs(artifacts.PROJECT))[1].items()}
     assert (numbers["RobBoundUpperMax"], numbers["RobSeedsUpperMax"]) == ("0.030", "0.040")

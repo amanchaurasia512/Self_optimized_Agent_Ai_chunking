@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-13 and T-14 are finished and wait for review and commit.
+None. T-15 and T-16 are finished and wait for review and commit.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -28,6 +28,8 @@ None. T-13 and T-14 are finished and wait for review and commit.
 3. Method must define when a setup fits a budget: its largest chunk in that scoring run, prefix included, has at most as many
    tokens as the budget (scripts/p3_score.py; spec note (gg) item 1). RQ1 at 750 tokens uses it (T-13).
 4. Abstract and conclusion must get the D-11 wording (ledger D2) when they are rewritten; they are not edited yet (T-14).
+5. The scanned-PDF answer paragraph of RQ4 has no ledger row of its own; it is tagged G1, which covers OCR recall only (T-16).
+6. Limitations still has the old C6 wording ("every computable gap", "does not fit on held-out set 2") (T-13).
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -46,5 +48,7 @@ Closed on 2026-12-22:
 | T-10 | RQ6 token and document macros, benchmark table, audit rows | d99e904 |
 | T-11 | Ledger check, fresh-clone rebuild, allowed names, compute table | c5891d9, 9a54cc6 |
 | T-12 | Results split into files; Benchmark and RQ1 written in strict mode | 722b648 |
-| T-13 | RQ1 corrections (C4, C5, C6, C9, closing) | not committed yet |
-| T-14 | RQ2 and RQ3 written in strict mode | not committed yet |
+| T-13 | RQ1 corrections (C4, C5, C6, C9, closing) | 1aecde5 |
+| T-14 | RQ2 and RQ3 written in strict mode; D-11 | 1aecde5 |
+| T-15 | Ledger row D4; erratum count as a macro | not committed yet |
+| T-16 | RQ4 and RQ5 written in strict mode | not committed yet |
