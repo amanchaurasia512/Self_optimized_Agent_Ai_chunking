@@ -55,13 +55,57 @@ Date & Kind & What \\
 2026-11-24 & deviation & RQ2 on held-out set 2 read per parser instead of over all setups together, before any score. \\
 2026-11-25 & disclosure & The RQ3 figure leaves out two questions without fixed-k rows; display only. \\
 2026-11-25 & disclosure & Tuning RQ2 is descriptive (per source, all in-scope settings, no test), as it was defined after the tuning scores; the confirmatory rule is tested on held-out set 2 only. \\
-2026-11-25 & deviation & Planned secondary RQ1 analyses at budgets 750 and 2,000 not run. \\
+2026-11-25 & deviation & Planned secondary RQ1 analyses at budgets 750 and 2,000 not run with the main analysis; run on 13 December, after the 1,250-token results were known. \\
 2026-11-25 & deviation & Planned measures of a per-document chooser (gap captured, cost ratio) not computed: none was built after NO-GO. \\
 2026-11-25 & deviation & Planned RQ1 reference loss of page and LangChain-default chunking not reported. \\
 2026-11-25 & deviation & Planned LlamaParse comparison dropped: extracted, never scored. \\
 2026-11-25 & deviation & Backup embedders not run. \\
 2026-11-25 & deviation & Planned Hit@B, Full@B, Hit@5 and Hit@10 computed but not analysed. \\
 2026-11-25 & correction & Erratum: a best chunk size of held-out CUAD given at the wrong budget. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[!t]
+\addtocounter{table}{-1}
+\centering
+\caption{Deviations, corrections and disclosures (continued): after 25 November 2026.}
+\scriptsize
+\begin{tabular}{llp{11cm}}
+\toprule
+Date & Kind & What \\
+\midrule
+2026-11-26 & disclosure & Agent test: the first run used the tree chunker, the tool's default until 24 November; repeated with the new default, both runs kept. \\
+2026-12-07 & deviation & RQ6 added after pre-registration; its design was fixed before any code or run. \\
+2026-12-07 & disclosure & Agent test, second run: answers stopped by a rate limit on 27 November and continued on 7 December; the hosted model may have changed in between. \\
+2026-12-07 & deviation & RQ6: the first freeze stopped on a drawn contract identical to a PDF already used; copies were then excluded by file hash and the contracts drawn from the smaller pool. \\
+2026-12-07 & deviation & RQ6: a second answer model (Claude Haiku 5.5) added as a check outside the Holm family, before any scoring run. \\
+2026-12-07 & deviation & RQ4 questions, held-out set 1 included, answered again by Claude Haiku 5.5: fourth use of held-out set 1; no locked result changed. \\
+2026-12-07 & deviation & Claude Haiku's output cap raised after a trial cut answers off; the shared not-found rule understates its refusals. \\
+2026-12-08 & correction & RQ6: an amendment splitting the run and closing its failure paths was written after the Kaggle run had started; it applies only to the later steps. \\
+2026-12-08 & deviation & RQ6: the code crashed on baseline PDFs without a text layer; fixed, and their contexts and answers made again with an empty context, before any result was looked at. \\
+2026-12-08 & disclosure & The RQ1 oracle breaks ties by setup name, and one random generator is shared between analyses; checked post hoc with \RobSeedsPerScope{} seeds and random ties. \\
+2026-12-08 & disclosure & Six run records behind paper numbers had uncommitted changes; clean re-runs gave identical outputs. \\
+2026-12-09 & disclosure & RQ6 laptop steps ran with an uncommitted notebook they do not use; the offline steps were re-run from a clean commit with identical outputs, the answers were not. \\
+2026-12-09 & disclosure & RQ6: two MMLongBench-Doc files are the same document and count as two; they never enter the same comparison. \\
+2026-12-09 & disclosure & RQ6: the Docling model weights used on Kaggle were not recorded; the parsed texts are locked. \\
+2026-12-13 & disclosure & The gold version recorded for held-out set 1 scoring is no longer on disk; later copies have identical rows, and re-scoring reproduces the locked scores. \\
+2026-12-13 & deviation & Post hoc analyses defined after the main results were known: RQ1 seeds, bounds, other budgets and RQ6 PDFs; RQ6 by document type; closed-book check. \\
+2026-12-13 & deviation & RQ1 at 750 tokens: the tuning winner does not fit on held-out set 2, so its gaps there and pooled are not computable; decided after the 750-token outputs were seen. \\
+2026-12-13 & disclosure & Closed-book check: the first run failed on an invalid key and gave no answer; run once more, the failed run kept. \\
+2026-12-17 & disclosure & The gold drop-rule threshold was fitted partly on placements from held-out set 1 and failed its check on pdfplumber; it defines the primary gold of held-out set 2 only. \\
+2026-12-17 & deviation & Gold placements of some held-out set 1 questions reviewed by hand on 29 October, after the split was locked, without recorded permission and before any score. \\
+2026-12-17 & correction & Erratum: a held-out Indian document called never used was chunked in development runs, and its text sent to Gemini, before the held-out guard; no score was computed. \\
+2026-12-17 & disclosure & The designs of RQ5(b) and the fixed-k diagnostic and the extension clarifications were first committed with their results, so git cannot show that they came first. \\
+2026-12-17 & correction & Erratum: RQ4 Gemini answers used the default thinking and output length, not the output cap of the later answer runs. \\
+2026-12-17 & deviation & All answer-model results come from a single run; the specification planned two to three. \\
+2026-12-17 & deviation & The planned rule of questions in proportion to document length not applied; questions are averaged within each document first. \\
+2026-12-17 & correction & Erratum: the exact revision of the judge model was not recorded, although a note says it was; the judge run has no run record. \\
+2026-12-17 & disclosure & Four known code limitations left unchanged; none affects a reported number. \\
+2026-12-17 & deviation & Memory check added after the closed-book check, which tests only whether the model follows the instruction. \\
+2026-12-17 & disclosure & Memory check: the answers ran with uncommitted audit documents (no code); the analysis was re-run from a clean commit with identical outputs. \\
+2026-12-20 & disclosure & Five steps whose records name no commit were re-run from a clean commit with identical outputs. \\
+2026-12-20 & disclosure & RQ6: the record of one Gemini answer session was never closed, so its answers are counted from the answers file only. \\
+2026-12-22 & correction & Erratum: the largest chunk of LangChain's splitter at 256 tokens has \ChunkSizeHeldOutTwoDoclingLargest{} tokens; an earlier note gave the next largest, \ChunkSizeHeldOutTwoDoclingNextLargest{}. \\
 \bottomrule
 \end{tabular}
 \end{table*}

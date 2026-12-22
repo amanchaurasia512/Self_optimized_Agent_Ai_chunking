@@ -131,6 +131,8 @@ LATER_INPUTS = {  # each must be listed in LATER_LISTS (spec v1.2 notes (bb), (i
     "exclusion_2000": "data/results/h2/P4-H2-20261213-14_exclusion.csv",
     "pooled_2000": "data/results/h2/P4-H2-20261213-15_pooled.csv",
     "chunk_shares": "data/results/chunk_shares/P2-SHARES-20261222-2.csv",
+    "run_rq6_kaggle": "runs/A-LOCAL-20261208-1.json",  # RQ6 index of the tool, on Kaggle
+    "run_rq6_laptop": "runs/A-LOCAL-20261208-18.json",  # RQ6 baseline contexts, on the laptop
 }
 INPUTS |= LATER_INPUTS
 LOCK_EXTENDED = {"scores_h2", "sweep_tests", "sweep_crossover", "extension_versus", "extension_rules", "robustness_rq3", "run_sweep",
@@ -243,7 +245,8 @@ LATER_DISCLOSURES = [  # recorded after the tag, or named only later: anchored t
     ("disclosure", ["## RQ2 on tuning is descriptive (disclosure, 2026-11-25)"],
  "Tuning RQ2 is descriptive (per source, all in-scope settings, no test), as it was defined after the tuning scores; the "
      "confirmatory rule is tested on held-out set 2 only."),
-    ("deviation", ["## Planned RQ1 at budgets 750 and 2,000: not run (2026-11-25)"], "Planned secondary RQ1 analyses at budgets 750 and 2,000 not run."),
+    ("deviation", ["## Planned RQ1 at budgets 750 and 2,000: not run (2026-11-25)", "3. RQ1 at 750 and 2,000 tokens: spec v1 set the budgets"],
+     "Planned secondary RQ1 analyses at budgets 750 and 2,000 not run with the main analysis; run on 13 December, after the 1,250-token results were known."),
     ("deviation", ['## "Gap captured" and "Cost ratio" of the agent: not computed (2026-11-25)'],
      "Planned measures of a per-document chooser (gap captured, cost ratio) not computed: none was built after NO-GO."),
     ("deviation", ["## Page and langchain_default as reference loss: not reported for RQ1 (2026-11-25)"],
@@ -254,6 +257,67 @@ LATER_DISCLOSURES = [  # recorded after the tag, or named only later: anchored t
      "Planned Hit@B, Full@B, Hit@5 and Hit@10 computed but not analysed."),
     ("correction", ["## Erratum (2026-11-25): best size of held-out CUAD"], "Erratum: a best chunk size of held-out CUAD given at the wrong budget."),
 ]
+RQ6_NOTE, FF_NOTE, KK_NOTE = "RQ6 test, agent run 3 (specified 7 Dec 2026", "(ff) Analyses defined before they are run (13 Dec 2026)", "(kk) Errata and deviations (17 Dec 2026)"
+DECEMBER_ROWS = [  # spec notes after 25 November, second part of the table: same rules
+    ("disclosure", ["Note (26 Nov 2026): test4.py took the agent's default chunker"],
+     "Agent test: the first run used the tree chunker, the tool's default until 24 November; repeated with the new default, both runs kept."),
+    ("deviation", [RQ6_NOTE], "RQ6 added after pre-registration; its design was fixed before any code or run."),
+    ("disclosure", ["Note (7 Dec 2026): AT4 run 2 is complete"],
+     "Agent test, second run: answers stopped by a rate limit on 27 November and continued on 7 December; the hosted model may have changed in between."),
+    ("deviation", ["Clarification before any run (7 Dec 2026), RQ6 test: (i) the first freeze attempt stopped"],
+     "RQ6: the first freeze stopped on a drawn contract identical to a PDF already used; copies were then excluded by file hash and the contracts drawn from the smaller pool."),
+    ("deviation", ["Amendment before any scoring run (7 Dec 2026), RQ6 test: answer models", "(p) Second answer model: Claude Haiku 5.5"],
+     "RQ6: a second answer model (Claude Haiku 5.5) added as a check outside the Holm family, before any scoring run."),
+    ("deviation", ["Clarification before any run (7 Dec 2026), RQ6 test: (t) the Haiku RQ4 re-answer"],
+     "RQ4 questions, held-out set 1 included, answered again by Claude Haiku 5.5: fourth use of held-out set 1; no locked result changed."),
+    ("deviation", ["Clarification before any scoring run (7 Dec 2026), RQ6 test: (u) The Haiku trial"],
+     "Claude Haiku's output cap raised after a trial cut answers off; the shared not-found rule understates its refusals."),
+    ("correction", ["## Correction (8 Dec 2026), RQ6 test"],
+     "RQ6: an amendment splitting the run and closing its failure paths was written after the Kaggle run had started; it applies only to the later steps."),
+    ("deviation", ["Clarification before any re-run (8 Dec 2026), RQ6 test: (y)"],
+     "RQ6: the code crashed on baseline PDFs without a text layer; fixed, and their contexts and answers made again with an empty context, before any result was looked at."),
+    ("disclosure", ["## Post hoc Monte Carlo sensitivity check (8 Dec 2026), RQ1", "The code review found that p4_analyse.py shares one random generator"],
+     "The RQ1 oracle breaks ties by setup name, and one random generator is shared between analyses; checked post hoc with @RobSeedsPerScope@ seeds and random ties."),
+    ("disclosure", ["## Clean re-runs of six records with uncommitted changes (8 Dec 2026), reporting only", "- All 14 comparisons are IDENTICAL; no result changes."],
+     "Six run records behind paper numbers had uncommitted changes; clean re-runs gave identical outputs."),
+    ("disclosure", ["(aa) Note (9 Dec 2026), RQ6 test"],
+     "RQ6 laptop steps ran with an uncommitted notebook they do not use; the offline steps were re-run from a clean commit with identical outputs, the answers were not."),
+    ("disclosure", ["(cc) Note (9 Dec 2026), RQ6 test, disclosures found while locking", "1. Duplicate document: SAO-StudentSupport_Guidebook-Content.pdf"],
+     "RQ6: two MMLongBench-Doc files are the same document and count as two; they never enter the same comparison."),
+    ("disclosure", ["(dd) Note (9 Dec 2026), RQ6 test", "2. The Docling model weights used on Kaggle were not recorded"],
+     "RQ6: the Docling model weights used on Kaggle were not recorded; the parsed texts are locked."),
+    ("disclosure", ["(ee) Note (13 Dec 2026), checks after the RQ6 lock", "2. The gold files (data/gold, not in git) gained rows"],
+     "The gold version recorded for held-out set 1 scoring is no longer on disk; later copies have identical rows, and re-scoring reproduces the locked scores."),
+    ("deviation", [FF_NOTE], "Post hoc analyses defined after the main results were known: RQ1 seeds, bounds, other budgets and RQ6 PDFs; RQ6 by document type; closed-book check."),
+    ("deviation", ["(gg) Note (13 Dec 2026), note (ff) item 3", "1. At 750 a setup fits only if its largest chunk"],
+     "RQ1 at 750 tokens: the tuning winner does not fit on held-out set 2, so its gaps there and pooled are not computable; decided after the 750-token outputs were seen."),
+    ("disclosure", ["(hh) Note (13 Dec 2026), note (ff) item 8"], "Closed-book check: the first run failed on an invalid key and gave no answer; run once more, the failed run kept."),
+    ("disclosure", [KK_NOTE, "1. Gold drop-rule threshold (F01)."],
+     "The gold drop-rule threshold was fitted partly on placements from held-out set 1 and failed its check on pdfplumber; it defines the primary gold of held-out set 2 only."),
+    ("deviation", [KK_NOTE, "2. Hand review after the split lock (F02)."],
+     "Gold placements of some held-out set 1 questions reviewed by hand on 29 October, after the split was locked, without recorded permission and before any score."),
+    ("correction", [KK_NOTE, "3. Correction to X10 (F03)."],
+     "Erratum: a held-out Indian document called never used was chunked in development runs, and its text sent to Gemini, before the held-out guard; no score was computed."),
+    ("disclosure", [KK_NOTE, '4. "Written before" (F04).'],
+     "The designs of RQ5(b) and the fixed-k diagnostic and the extension clarifications were first committed with their results, so git cannot show that they came first."),
+    ("correction", [KK_NOTE, "8. Note (u) corrected (F15)."],
+     "Erratum: RQ4 Gemini answers used the default thinking and output length, not the output cap of the later answer runs."),
+    ("deviation", [KK_NOTE, "9. Single runs (F16), deviation from spec v1"], "All answer-model results come from a single run; the specification planned two to three."),
+    ("deviation", [KK_NOTE, "10. Questions per PDF (F17), spec v1"],
+     "The planned rule of questions in proportion to document length not applied; questions are averaged within each document first."),
+    ("correction", [KK_NOTE, "11. Judge revision (F18)."], "Erratum: the exact revision of the judge model was not recorded, although a note says it was; the judge run has no run record."),
+    ("disclosure", [KK_NOTE, "12. Known code limitations, not changed (F32-F35)"], "Four known code limitations left unchanged; none affects a reported number."),
+    ("deviation", [KK_NOTE, "13. Memory check (post hoc, descriptive)"], "Memory check added after the closed-book check, which tests only whether the model follows the instruction."),
+    ("disclosure", ["(ll) Note (17 Dec 2026), memory check"], "Memory check: the answers ran with uncommitted audit documents (no code); the analysis was re-run from a clean commit with identical outputs."),
+    ("disclosure", ["(mm) Note (20 Dec 2026), reporting only", "1. F06, clean re-runs of the five null-commit steps"], "Five steps whose records name no commit were re-run from a clean commit with identical outputs."),
+    ("disclosure", ["(mm) Note (20 Dec 2026), reporting only", "4. Run record A-LOCAL-20261208-19"],
+     "RQ6: the record of one Gemini answer session was never closed, so its answers are counted from the answers file only."),
+    ("correction", ["(oo) Note (22 Dec 2026), reporting only", '3. Correction of the wording: read alone, "max 602" is wrong.'],
+     "Erratum: the largest chunk of LangChain's splitter at 256 tokens has @ChunkSizeHeldOutTwoDoclingLargest@ tokens; an earlier note gave the next largest, @ChunkSizeHeldOutTwoDoclingNextLargest@."),
+]
+# The table is longer than a page: a second float with the same number.
+DEVIATIONS_CONTINUED = "\n".join([r"\end{table*}", r"\begin{table*}[!t]", r"\addtocounter{table}{-1}", r"\centering",
+                                  r"\caption{Deviations, corrections and disclosures (continued): after 25 November 2026.}", r"\scriptsize", ""])
 SIZE_FAMILIES = {"fixed_token": r"fixed_token_size(\d+)_overlap0_noprefix", "recursive": r"recursive_size(\d+)_overlap0_noprefix",
                  "langchain_recursive": r"langchain_recursive_size(\d+)_overlap0_noprefix", "method1_tree": r"method1_tree_T(\d+)_noprefix"}
 IST = timezone(timedelta(hours=5, minutes=30))  # the timeline (Appendix A3) reports Indian Standard Time
@@ -1269,24 +1333,33 @@ def anchor_lines(text, anchor):
     return [line for line in lines if (line == anchor if anchor.startswith("#") else anchor in line)]
 
 
+def note_date(line):
+    """The first date of a spec line as YYYY-MM-DD, written so or as '7 Dec 2026'; None without one."""
+    found = re.search(r"\d{4}-\d{2}-\d{2}|\d{1,2} [A-Z][a-z]{2} \d{4}", line)
+    if not found:
+        return None
+    return found[0] if "-" in found[0] else f"{datetime.strptime(found[0], '%d %b %Y'):%Y-%m-%d}"
+
+
 def deviations(read):
-    """The deviations table and its count, from the spec as tagged (rows anchored to its lines, see DEVIATIONS),
-    and the disclosures added to the spec after the tag (LATER_DISCLOSURES)."""
-    tagged, working, rows = read.tagged_file(SPEC), (read.root / SPEC).read_text(encoding="utf-8"), []
-    for text, (kind, anchors, summary) in [(tagged, row) for row in DEVIATIONS] + [(working, row) for row in LATER_DISCLOSURES]:
-        found = [anchor_lines(text, anchor) for anchor in anchors]
-        if any(len(lines) != 1 for lines in found):
-            raise ValueError(f"spec anchor not on exactly one line: {[anchor for anchor, lines in zip(anchors, found) if len(lines) != 1]}")
-        date = next(match.group(0) for lines in found if (match := re.search(r"\d{4}-\d{2}-\d{2}", lines[0])))
-        rows.append([date, kind, re.sub("@([A-Za-z]+)@", lambda match: f"\\{match[1]}{{}}", escape(summary))])
-    rows.sort(key=lambda row: row[0])
-    counts = {kind: sum(each == kind for each, anchors, summary in DEVIATIONS + LATER_DISCLOSURES)
-              for kind in ("deviation", "correction", "disclosure")}
+    """The deviations table (two parts, see DEVIATIONS_CONTINUED) and its counts: DEVIATIONS from the spec as tagged, the
+    rows added after the tag (LATER_DISCLOSURES, DECEMBER_ROWS) from the working spec; every row anchored to its lines."""
+    tagged, working = read.tagged_file(SPEC), (read.root / SPEC).read_text(encoding="utf-8")
+    def table_rows(text, entries):
+        rows = []
+        for kind, anchors, summary in entries:
+            found = [anchor_lines(text, anchor) for anchor in anchors]
+            if any(len(lines) != 1 for lines in found):
+                raise ValueError(f"spec anchor not on exactly one line: {[anchor for anchor, lines in zip(anchors, found) if len(lines) != 1]}")
+            date = next(date for lines in found if (date := note_date(lines[0])))
+            rows.append([date, kind, re.sub("@([A-Za-z]+)@", lambda match: f"\\{match[1]}{{}}", escape(summary))])
+        return rows
+    parts = [table_rows(tagged, DEVIATIONS) + table_rows(working, LATER_DISCLOSURES), table_rows(working, DECEMBER_ROWS)]
+    bodies = [tabular(r"llp{11cm}", ["Date", "Kind", "What"], sorted(rows, key=lambda row: row[0])) for rows in parts]
     source = f"{SPEC}, rows of kind {{}} in deviations.tex"
-    return ({"tables/deviations.tex": tabular(r"llp{11cm}", ["Date", "Kind", "What"], rows)},
-            {"DeviationCount": (counts["deviation"], source.format("deviation")),
-             "CorrectionCount": (counts["correction"], source.format("correction")),
-             "DisclosureCount": (counts["disclosure"], source.format("disclosure"))})
+    return ({"tables/deviations.tex": bodies[0].rstrip("\n") + "\n" + DEVIATIONS_CONTINUED + bodies[1]},
+            {f"{kind.capitalize()}Count": (sum(row[1] == kind for rows in parts for row in rows), source.format(kind))
+             for kind in ("deviation", "correction", "disclosure")})
 
 
 MANUAL_SHOWN_ELSEWHERE = {"judge_first_pass_disagreements": "JudgeDisagreements"}  # one macro per number
@@ -1516,7 +1589,14 @@ def seeds_and_bounds(read):
     detectable effect of the locked analysis (gain bounds)."""
     seeds, bounds = read.csv("mc_summary"), read.csv("gain_bounds")
     source, bound_source = INPUTS["mc_summary"], INPUTS["gain_bounds"]
-    numbers = {"RobSeedsScopes": (len(seeds), source), "RobSeedsPerScope": (one_value(seeds["seeds"]), source),
+    locked = seeds[seeds["locked_gap"].notna()]
+    moved = locked["gap_median"] - locked["locked_gap"]  # from ties by setup name (locked) to random ties (seeds)
+    outside = ~locked["locked_gap"].between(locked["gap_min"], locked["gap_max"])
+    tuning = locked.set_index("analysis").loc["tuning, all tuning / primary"]
+    numbers = {"RobSeedsLockedScopes": (len(locked), source), "RobSeedsShiftRange": (spread(moved), source), "RobSeedsLockedOutside": (int(outside.sum()), source),
+               "RobSeedsTuningLockedGap": (signed(tuning["locked_gap"]), source),
+               "RobSeedsTuningGapRange": (f"{signed(tuning['gap_min'])} to {signed(tuning['gap_max'])}", source)}
+    numbers |= {"RobSeedsScopes": (len(seeds), source), "RobSeedsPerScope": (one_value(seeds["seeds"]), source),
                "RobSeedsReproduced": (int(seeds["reproduced"].eq(True).sum()), source), "RobSeedsGoTotal": (int(seeds["go_seeds"].sum()), source),
                "RobSeedsGapRange": (f"{signed(seeds['gap_min'].min())} to {signed(seeds['gap_max'].max())}", source)}
     for row in seeds.to_dict("records"):
@@ -1528,6 +1608,12 @@ def seeds_and_bounds(read):
     smallest, largest = bounds["mde"].min(), bounds["mde"].max()
     return {}, numbers | {"RobBoundScopes": (len(bounds), bound_source), "RobBoundMDEMin": (fixed(smallest), bound_source), "RobBoundMDEMax": (fixed(largest), bound_source),
                           "RobBoundMDERange": (f"{fixed(smallest, 2)} to {fixed(largest, 2)}", bound_source)}  # two decimals: for the text
+
+
+def torch_versions(read):
+    """The torch version of the RQ6 runs, as recorded on each machine."""
+    return {}, {f"Torch{place}": (one_value(re.findall(r'"torch": "([^"]+)"', json.dumps(read.json(key)))), INPUTS[key])
+                for place, key in (("Kaggle", "run_rq6_kaggle"), ("Laptop", "run_rq6_laptop"))}
 
 
 def one_value(series):
@@ -1721,6 +1807,7 @@ BUILDERS = {
     rq1_robust: {"mc_summary", "gain_bounds", "rob_rq1", "rq6_oracle"} | {f"{part}_{key}" for key in BUDGET_KEYS.values() for part in ("side", "pooled")} | set(H2_SETS),
     closed_memory: {"closed_book", "memory", "memory_rows"},
     chunk_shares: {"chunk_shares"},
+    torch_versions: {"run_rq6_kaggle", "run_rq6_laptop"},
     timeline: {"github_page1", "github_page2", "pdfplumber_record", "chunking_final_record", "p3_final_record", "p4_final", "run_rq5b", "fixedk_record", "run_sweep", "run_h2_pdfplumber", "run_h2_docling", "run_h2_gold", "run_h2_droprule", "run_h2_scores", "h2_drop"},
 }
 

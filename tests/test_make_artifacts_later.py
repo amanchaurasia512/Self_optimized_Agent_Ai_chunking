@@ -74,7 +74,7 @@ def test_scope_names_and_missing_winner():
 
 
 BUILDERS = (artifacts.rq6, artifacts.rq6_types, artifacts.seeds_and_bounds, artifacts.rq1_budgets, artifacts.rq6_oracle, artifacts.rq1_robust,
-            artifacts.closed_memory, artifacts.chunk_shares)
+            artifacts.closed_memory, artifacts.chunk_shares, artifacts.torch_versions)
 
 
 @pytest.fixture(scope="module")
@@ -93,7 +93,8 @@ def built():
     "RQsixTopRecursiveMMLongBenchEvidencePageHitMean": "0.881", "RQsixBaselineMixedGoldContainedMean": "0.233",
     "RQsixHaikuMMLongBenchFOneDiff": "+0.060", "RQsixHaikuMMLongBenchNotFoundDiff": "$-$0.180",
     "RQsixTypeNoTextLayerMMLongBenchEvidencePageHitDiff": "+0.917", "RQsixTypePdfplumberMMLongBenchFOneCI": "[$-$0.023, 0.034]",
-    "RobSeedsScopes": "29", "RobSeedsReproduced": "27", "RobSeedsGoTotal": "0", "RobSeedsGapRange": "$-$0.057 to +0.040",
+    "RobSeedsScopes": "29", "RobSeedsLockedScopes": "27", "RobSeedsLockedOutside": "23", "RobSeedsShiftRange": "$-$0.021 to +0.026",
+    "RobSeedsTuningLockedGap": "$-$0.001", "RobSeedsTuningGapRange": "+0.003 to +0.011", "TorchKaggle": "2.11.0+cu130", "TorchLaptop": "2.15.0", "RobSeedsReproduced": "27", "RobSeedsGoTotal": "0", "RobSeedsGapRange": "$-$0.057 to +0.040",
     "RobBoundHeldOutOnePrimaryUpper": "0.023", "RobBoundHeldOutOnePrimaryMDE": "0.049", "RobBoundHeldOutTwoDropRulePrimaryMDE": "0.070", "RobBoundTuningAllTuningPrimaryMDE": "0.045",
     "RobBoundScopes": "27", "RobBoundMDEMin": "0.042", "RobBoundMDEMax": "0.076", "RobBoundMDERange": "0.04 to 0.08",
     "RobBudgetSevenFiveZeroHeldOutOneGapCI": "[$-$0.106, 0.028]", "RobBudgetSevenFiveZeroHTwoDropRuleTuningWinnerRecall": "does not fit at 750",
@@ -105,3 +106,24 @@ def built():
     "ChunkSizeShareRangeWithRQsix": r"8.4\% to 16.4\%", "ChunkSizeOthersLargest": "458", "ChunkSizeOthersLargestWithPrefix": "478"}.items())
 def test_macros_equal_the_recorded_values(built, name, value):
     assert built[name] == value
+
+
+def test_note_dates_in_both_forms():
+    assert artifacts.note_date("## Erratum (2026-11-25): best size") == "2026-11-25"
+    assert artifacts.note_date("Note (7 Dec 2026): run 2, stopped on 27 Nov") == "2026-12-07"
+    assert artifacts.note_date("1. Gold drop-rule threshold (F01).") is None
+
+
+def test_deviations_table_counts_dates_and_the_corrected_budget_row():
+    tables, numbers = artifacts.deviations(artifacts.Inputs(artifacts.PROJECT))
+    first, later = tables["tables/deviations.tex"].split(artifacts.DEVIATIONS_CONTINUED)
+    dates = [[line[:10] for line in part.splitlines() if line.startswith("2026-")] for part in (first, later)]
+    assert all(part == sorted(part) for part in dates) and max(dates[0]) == "2026-11-25" < min(dates[1])
+    assert sum(value for value, source in numbers.values()) == len(dates[0]) + len(dates[1])
+    assert "at budgets 750 and 2,000 not run with the main analysis; run on 13 December" in first
+
+
+def test_a_deviation_row_needs_its_spec_line(monkeypatch):
+    monkeypatch.setattr(artifacts, "DECEMBER_ROWS", [("deviation", ["no such note (1 Dec 2026)"], "x")])
+    with pytest.raises(ValueError, match="not on exactly one line"):
+        artifacts.deviations(artifacts.Inputs(artifacts.PROJECT))
