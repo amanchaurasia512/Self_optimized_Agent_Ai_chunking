@@ -62,7 +62,8 @@
 6. Acknowledgments contains the AI disclosure (section 7 below).
 
 ## 6. Style
-1. Plain English, short sentences, active voice with "we" (single author: "we" is accepted; be consistent).
+1. Plain English, short sentences, active voice with "we" (single author: "we" is accepted; be consistent). "I" only in the
+   Acknowledgment.
 2. One term per concept, defined once in Method's glossary (setup, budget, oracle, gap, tool, baseline,
    held-out set 1, held-out set 2) and never varied.
 3. Results pattern per RQ: question -> bold one-sentence answer -> table/figure -> status + limits.
@@ -73,6 +74,8 @@
    check is meant), seamless, pivotal, landscape, "it is worth noting", "in conclusion".
    No hype ("state-of-the-art", "groundbreaking"). Few dashes; no rhetorical questions.
 7. No claim stronger than its evidence; every limitation stated once, plainly, in Limitations.
+8. Counts from zero to ten are words in running text, with the word form of the count macro (\RQfourSetupsWord prints
+   "seven"; larger values stay digits). Digits stay in tables and captions, and for budgets, sizes, settings, ranks and measures.
 
 ## 7. Disclosures that must appear (check all before submission)
 1. AI use (Acknowledgments): which systems (Claude via Claude.ai, and Claude Code), which sections, what level (drafting

@@ -189,11 +189,18 @@ def test_method_dates_facts_and_answer_settings():
                for name, (value, source) in builder(read)[1].items()}
     assert numbers.items() >= {
         "DateHTwoGoldRule": "23 November 2026", "DateHTwoScored": "24 November 2026", "DateRQsixGemini": "8 December 2026", "DateMemory": "17 December 2026",
+        "DateGoldReview": "29 October 2026", "GoldReviewHeldOut": "51", "GoldReviewRows": "150", "GoldReviewLabelled": "45",
+        "IndianDevelopmentRuns": "35", "IndianGeminiRuns": "3",  # spec note (kk) items 2 and 3
         "GoldRuleFitted": "50", "GoldRuleFittedHeldOut": "16", "GoldRuleMisclassified": "13", "MDEFactor": "2.8", "MDELevel": r"5\%", "MDEPower": r"80\%",
         "LangChainDefaultSize": "4,000", "GeminiOutputCap": "256", "HaikuOutputCap": "1,024", "RQsixToolAnswersAtCap": "4", "RQsixBaselineAnswersAtCap": "4",
         "RQsixGeminiFailures": "1", "ClosedBookPool": "561", "HaikuRequestsRQsix": "3,340", "HaikuRequestsRQfour": "2,051", "HaikuRequestsAgentTest": "600"}.items()
     requests = [int(numbers[f"HaikuRequests{part}"].replace(",", "")) for part in ("RQsix", "RQfour", "AgentTest")]
     assert sum(requests) == int(numbers["HaikuFirstBatch"].replace(",", "")) + int(numbers["HaikuRerunBatch"]) == 5991  # compute table
+
+
+def test_word_forms_of_whole_numbers_only():
+    numbers = {"None": (0, "a"), "Some": ("7", "a"), "Ten": (10, "a"), "Many": (11, "a"), "Thousands": ("1,250", "a"), "Share": (r"5\%", "a"), "Gap": ("$-$0.007", "a"), "Recall": ("0.8", "a")}
+    assert artifacts.word_forms(numbers) == {"NoneWord": ("zero", "a"), "SomeWord": ("seven", "a"), "TenWord": ("ten", "a"), "ManyWord": ("11", "a"), "ThousandsWord": ("1,250", "a")}
 
 
 def test_haiku_results_and_hardware_repeat_the_locked_values():

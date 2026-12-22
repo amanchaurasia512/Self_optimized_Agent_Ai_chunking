@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-30 is finished and waits for review and commit.
+None. T-31 is finished and waits for review and commit.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -19,18 +19,19 @@ None. T-30 is finished and waits for review and commit.
 | D-9 | 2026-12-22 | The length of paper_conf is settled when the conference version is cut from the final full version. |
 | D-10 | 2026-12-22 | The benchmark table opens Results. |
 | D-11 | 2026-12-22 | Ledger D2: the sign rule holds on held-out set 2; under the primary gold the intervals exclude zero at 750 tokens for both parsers, at 1,250 for Docling only, at 2,000 for neither. |
+| D-12 | 2026-12-22 | Counts from zero to ten are words in running text, through the \<Name>Word macros (rule 6.8, T-31). |
+| D-13 | 2026-12-22 | NO-GO in the abstract: "the rule we set in advance recommends the fixed setup" (T-31). |
 
 ## Open questions
-1. Ledger C7 covers only the NO-GO of the four checks. The text under it also compares the extension chunkers with the best
-   single setup and gives the RQ2 and RQ3 readings with nomic (T-20).
-2. Fix list F15 says the RQ6 Gemini answers span 8-9 December 2026. The five run records place all of them on 8 December
+1. Fix list F15 says the RQ6 Gemini answers span 8-9 December 2026. The five run records place all of them on 8 December
    (17:03 to 23:37 IST). Method uses the records (T-22).
-3. Ledger I1 calls the ViDoRe V3 questions "human-written or verified". RESULTS.md 8.4 says some are synthetic and people
+2. Ledger I1 calls the ViDoRe V3 questions "human-written or verified". RESULTS.md 8.4 says some are synthetic and people
    verified the relevant pages. The data table follows RESULTS.md (T-21).
-4. Before submission: the author creates tag paper-v2.0, which the availability statement names (T-29).
-5. Before submission: the Acknowledgment says the author checked every number, sentence and reference. This must be true when the
+3. Before submission: the author creates tag paper-v2.0, which the availability statement names (T-29).
+4. Before submission: the Acknowledgment says the author checked every number, sentence and reference. This must be true when the
    paper is submitted (T-29; writing rules, section 8).
-6. paper_conf still has the old abstract, conclusion, acknowledgment and tag; it is cut from the full version later (D-9).
+5. paper_conf still has the old abstract, conclusion, acknowledgment and tag; it is cut from the full version later (D-9).
+   Its Method also still says that only one exposure of held-out set 1 came before scoring; there were three (T-31).
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -50,6 +51,7 @@ Closed on 2026-12-22:
 15. Abstract and conclusion have the D-11 wording (T-28).
 16. The Acknowledgment covers October to December 2026 (T-29).
 17. Writing rule 2.13: future work goes in Discussion, never in the Conclusion (T-27).
+18. Ledger rows for the text that C7, C1 and F1 did not cover: C11, C12, C13 and F7 (T-31).
 
 ## Done tasks
 | ID | What | Commit |
@@ -78,4 +80,6 @@ Closed on 2026-12-22:
 | T-27 | Discussion: C9 paragraph, wording of the control; writing rule 2.13 | 7b7f810 |
 | T-28 | Abstract and Conclusion in strict mode; Index Terms | 7b7f810 |
 | T-29 | Acknowledgment and availability statement | 7b7f810 |
-| T-30 | Abstract (RQ1 and RQ2 wording), RQ4 in the Conclusion, NOTICE.md reason, report-name rule | not committed yet |
+| T-30 | Abstract (RQ1 and RQ2 wording), RQ4 in the Conclusion, NOTICE.md reason, report-name rule | 1b5d2dd |
+| S3 | Independent audit of the paper text (docs/audit/report_S3.md) | b769399 |
+| T-31 | Fixes from audit S3: exposures, bound, RQ4 answer, labels, ledger rows, word macros, references | not committed yet |

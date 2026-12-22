@@ -602,6 +602,15 @@ def macro(name, value, source=""):
     return f"\\newcommand{{\\{name}}}{{{value}}}" + (f"  % {source}" if source else "")
 
 
+COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+
+
+def word_forms(numbers):
+    """\\<Name>Word for every whole-number macro: zero to ten as a word, larger values as they are (writing rule 6.8)."""
+    whole = {name: (str(value), source) for name, (value, source) in numbers.items() if re.fullmatch(r"\d+|\d{1,3}(?:,\d{3})+", str(value))}
+    return {f"{name}Word": (COUNT_WORDS[int(value)] if len(value) < 3 and int(value) <= 10 else value, source) for name, (value, source) in whole.items()}
+
+
 def tabular(columns, header, rows):
     lines = [f"\\begin{{tabular}}{{{columns}}}", r"\toprule", " & ".join(header) + r" \\", r"\midrule"]
     lines += [" & ".join(str(cell) for cell in row) + r" \\" for row in rows]
@@ -804,7 +813,8 @@ def robustness(read):
         rows.append([label, split.replace("held-out 1", "held-out set 1"), f"{signed(row['gap'])} {interval(row['gap_low'], row['gap_high'])}",
                      "GO" if row["gap_low"] > 0 else "NO-GO"])
         name = f"Rob{'Extension' if key == 'ext_rq1' else letters(label)}{letters(split)}"
-        numbers |= {f"{name}Gap": (signed(row["gap"]), INPUTS[key]), f"{name}GapCI": (interval(row["gap_low"], row["gap_high"]), INPUTS[key])}
+        numbers |= {f"{name}Gap": (signed(row["gap"]), INPUTS[key]), f"{name}GapCI": (interval(row["gap_low"], row["gap_high"]), INPUTS[key]),
+                    f"{name}Upper": (fixed(row["gap_high"]), INPUTS[key])}
     return {"tables/ext_rob.tex": tabular("llll", ["Check", "Split", r"Gap [95\%]", "Rule"], rows)}, numbers
 
 
@@ -826,10 +836,12 @@ def rq2(read):
                         r" legend style={at={(0.5,-0.42)}, anchor=north, legend columns=-1,"
                         r" /tikz/every even column/.append style={column sep=0.3cm}}]", *plots, r"\end{groupplot}", r"\end{tikzpicture}", ""])
     tuning, final = read.csv("size_tuning_summary"), read.csv("size_final_summary")
-    ohr = final[final["source"] == "OHR-Bench"]
+    ohr, indian = (final[final["source"] == source] for source in ("OHR-Bench", "Indian"))
     numbers = {"RQtwoRhoRange": (f"{fixed(tuning['spearman_size_recall'].max(), 2)} to {fixed(tuning['spearman_size_recall'].min(), 2)}", INPUTS["size_tuning_summary"]),
                "RQtwoBestSizes": (f"{tuning['best_size'].min()}--{tuning['best_size'].max()}", INPUTS["size_tuning_summary"]),
                "RQtwoHeldOutOHRRhoRange": (f"{fixed(ohr['spearman_size_recall'].max(), 2)} to {fixed(ohr['spearman_size_recall'].min(), 2)}", INPUTS["size_final_summary"]),
+               "RQtwoHeldOutIndianRhoRange": (f"{fixed(indian['spearman_size_recall'].max(), 2)} to {fixed(indian['spearman_size_recall'].min(), 2)}", INPUTS["size_final_summary"]),
+               "RQtwoHeldOutIndianDocuments": (one_value(indian["documents"]), INPUTS["size_final_summary"]),
                "RQtwoHeldOutOHRBestSizes": (f"{ohr['best_size'].min()}--{ohr['best_size'].max()}", INPUTS["size_final_summary"])}
     return {"figures/rq2.tex": figure}, numbers
 
@@ -844,7 +856,7 @@ def rq3(read):
     frame = read.csv("fixedk", usecols=["parser", "setting", "doc_id", "chunk_tokens"] + MEASURES)
     kept = in_scope(frame["setting"].unique())  # spec Errata 2026-11-14 (fixed-k): superseded *_vNN and sanity left out
     superseded = [setting for setting in frame["setting"].unique() if re.search(r"_v\d\d$", setting)]
-    labels = {"recall5": "R@5", "recall10": "R@10", "hit1": "Hit@1", "mrr": "MRR", MEASURES[-1]: f"R@{MEASURES[-1][6:]}"}
+    labels = {"recall5": "R@5", "recall10": "R@10", "hit1": "Hit@1", "mrr": "MRR", MEASURES[-1]: f"R@{int(MEASURES[-1][6:]):,}"}
     numbers = {"RQthreeSettingsKept": (len(kept), INPUTS["fixedk"]),
                "RQthreeSupersededSettings": (len(superseded), INPUTS["fixedk"]),
                "RQthreeSanitySettings": (frame["setting"].nunique() - len(kept) - len(superseded), INPUTS["fixedk"])}
@@ -1075,7 +1087,11 @@ def rq4(read):
     numbers |= {"JudgeSecondAgreement": (f"{agreement * 100:.0f}", f"{INPUTS['judge_check']} (percent)"),
                 "JudgeSecondKappa": (fixed(kappa, 2), INPUTS["judge_check"]), "JudgeCases": (cases, INPUTS["judge_check"])}
     header = ["Setup", "F1 difference", r"95\% interval", "Holm $p$"]
-    return {"tables/rq4.tex": tabular("lrrr", header, rows)}, numbers
+    correlations = [[measure, *(f"\\RQfour{part.format(split)}{{}}" for split in ("Tuning", "HeldOut"))] for measure, part in (  # the macros of rq4 and haiku_results
+        ("Token F1, Gemini", "Spearman{}FOne"), ("Judge score, Gemini (secondary)", "Spearman{}Judge"),
+        ("Token F1, Claude Haiku", "Haiku{}SpearmanFOne"), ("Answer contained, Claude Haiku", "Haiku{}SpearmanAnswerContained"))]
+    return {"tables/rq4.tex": tabular("lrrr", header, rows),
+            "tables/rq4_correlation.tex": tabular("lrr", ["Answer measure", "Tuning", "Held-out set~1"], correlations)}, numbers
 
 
 def coverage(read):
@@ -1522,7 +1538,7 @@ def rq2_caveats(read):
     numbers |= {f"RQtwoHTwoPrimaryExcludeZero{letters(budget)}": (int(clear.get(budget, 0)), source) for budget in (750, 1250, 2000)}
     numbers["RQtwoHTwoParsers"] = (primary["parser"].nunique(), source)
     numbers |= {f"RQtwoHTwo{letters(row.corpus)}{letters(row.parser)}{letters(row.budget)}": (signed(row.spearman), source)
-                for row in frame[(frame["scores_run"] == run) & frame["corpus"].isin(["hr", "industrial"])].itertuples(index=False)}
+                for row in frame[(frame["scores_run"] == run) & frame["corpus"].isin(["hr", "industrial", "pharmaceuticals"])].itertuples(index=False)}
     numbers |= {f"RQtwoHTwoDropRule{letters(row.parser)}{letters(row.budget)}CI": (interval(row.low, row.high), source)
                 for row in primary[primary["budget"] == 2000].itertuples(index=False)}
     final, source = read.csv("size_final_summary"), INPUTS["size_final_summary"]
@@ -1724,11 +1740,14 @@ NOTE_DATES = {  # macro -> the start of the spec line whose first date it gives
     "DateReproduction": "## Reproduction check (", "DateHTwoSelection": "## Held-out set 2: ViDoRe V3 (replaces PeerQA)",
     "DateHTwoGoldRule": "## Held-out set 2: gold rule amendment", "DateHTwoAnalysis": "## Held-out set 2: step 4 analysis",
     "DateRQsixDesign": "RQ6 test, agent run 3 (specified", "DateHaikuReanswer": "Clarification before any run (7 Dec 2026), RQ6 test: (t)",
-    "DatePostHocAnalyses": "(ff) Analyses defined before they are run"}
+    "DatePostHocAnalyses": "(ff) Analyses defined before they are run", "DateGoldReview": "2. Hand review after the split lock (F02). On "}
 NOTE_FACTS = {  # macro -> the number in a spec note, one value in the whole text
     "GoldRuleFitted": r"was fitted on (\d+) hand-reviewed Docling placements", "GoldRuleFittedHeldOut": r"placements, (\d+) of them from held-out set 1",
     "GoldRuleChecked": r"second sheet of (\d+) pdfplumber placements", "GoldRuleMisclassified": r"it misclassified (\d+)\.",
-    "MDELevel": r"\((\d+)% two-sided, 80% power\)", "MDEPower": r"\(5% two-sided, (\d+)% power\)", "HRCheckShapeLimit": r"differ by more than (\d+)% \("}
+    "MDELevel": r"\((\d+)% two-sided, 80% power\)", "MDEPower": r"\(5% two-sided, (\d+)% power\)", "HRCheckShapeLimit": r"differ by more than (\d+)% \(",
+    "GoldReviewHeldOut": r"reviewed by hand \((\d+) of \d+ sheet rows", "GoldReviewRows": r"reviewed by hand \(\d+ of (\d+) sheet rows",
+    "GoldReviewLabelled": r"sheet rows, (\d+) labelled\)", "IndianDevelopmentRuns": r"it was chunked in (\d+) development runs",
+    "IndianGeminiRuns": r"its text was sent to Gemini in (\w+) of them"}  # a number word becomes a number
 
 
 def method_notes(read):
@@ -1743,7 +1762,8 @@ def method_notes(read):
         found = set(re.findall(pattern, text))
         if len(found) != 1:
             raise ValueError(f"{name}: {len(found)} values in the spec")
-        numbers[name] = (found.pop() + (r"\%" if name.startswith(("MDE", "HRCheck")) else ""), source)
+        value = found.pop()
+        numbers[name] = ((str(COUNT_WORDS.index(value)) if value in COUNT_WORDS else value) + (r"\%" if name.startswith(("MDE", "HRCheck")) else ""), source)
     numbers["DateHTwoScored"] = (long_date(datetime.fromisoformat(read.json("run_h2_scores")["created_at"])), INPUTS["run_h2_scores"])
     return {}, numbers
 
@@ -2211,6 +2231,7 @@ FLOATS = {  # table body -> (label, caption, wide)
     "ext_rob": ("tab:robust", r"Robustness of RQ1 (hybrid Recall@1,250 unless named; \RQoneSetups{} setups unless named). All rows are descriptive or "
                 r"post-hoc; the Rule column applies the pre-registered threshold for reference only.", True),
     "rq4": ("tab:rq4", "RQ4 on held-out set~1: token F1 of the best setup minus each setup.", False),
+    "rq4_correlation": ("tab:rq4corr", r"RQ4: Spearman's $\rho$ between hybrid Recall@1,250 and each answer measure across the \RQfourSetups{} digital setups (post hoc; no test).", False),
     "rq3_erratum": ("tab:rq3err", "RQ3 erratum: superseded and sanity settings removed.", True),
     "a1_index_cost": ("tab:cost", "Index cost at 384 tokens (mean per document).", True),
     "a2_retrievers": ("tab:retrievers", "RQ1 by retriever (primary choice set). Descriptive, run after the held-out result except the hybrid rows of held-out set~1. Tied counts include the best.", True),
@@ -2232,7 +2253,8 @@ FLOATS = {  # table body -> (label, caption, wide)
                    r"\RobSeedsPerScope{} further seeds with the oracle's ties broken at random (the locked gaps break them by setup name). Rule and Seeds GO apply the pre-registered threshold, for reference only outside "
                    r"the 1,250-token held-out rows. The upper end of an interval bounds the gain the data support; MDE: minimum detectable effect. $^\dagger$Secondary: oracle minus the tuning winner.", True),
     "closed_memory": ("tab:closedmemory", r"Closed-book and memory checks (post hoc, descriptive): document means of Gemini's answers to the same sampled "
-                      r"questions. Own knowledge allowed: no context, only the document's file name.", True),
+                      r"questions. Own knowledge allowed: no context, only the document's file name. No row measures the tool's gain, which Table~\ref{tab:rq6} gives: the first two rows of each set "
+                      r"have no retrieved context, and the sample leaves out questions for which the baseline had no text, where the tool gains most.", True),
     "haiku_results": ("tab:haiku", r"All answers of Claude Haiku~5.5 (post hoc, descriptive, outside every Holm family; single run): document means at 1,250 tokens. RQ4: \AQTuningQuestions{} tuning and "
                       r"\AQHeldOutQuestions{} held-out questions. Agent test: an earlier test of the tool, not a research claim, on unseen scanned documents (MP-DocVQA) and "
                       r"contracts (CUAD), \AgentTestQuestionsPerKind{} questions each, every PDF parsed with Docling. Not found counts only answers that start with those words.", True),
@@ -2330,7 +2352,8 @@ SHEET = [  # (heading, macro filter); a heading without a filter has no generate
 def macro_sheet(numbers):
     """MACROS_RESULTS.md: the macros the Results section uses, grouped by question, then the tables."""
     lines = ["# Macros for the Results section", "",
-             "Generated by paper_ieee/scripts/make_artifacts.py from numbers.tex and the table files. Values as typeset.", ""]
+             "Generated by paper_ieee/scripts/make_artifacts.py from numbers.tex and the table files. Values as typeset.",
+             "Every whole-number macro also has a form \\<Name>Word for running text: zero to ten as words, larger values unchanged.", ""]
     for heading, keep in SHEET:
         names = [name for name in sorted(numbers) if keep and keep(name)]
         lines += [f"## {heading}"] + ([f"\\{name} = {numbers[name][0]}" for name in names] or ["(no macro yet: not in the generated inputs)"]) + [""]
@@ -2353,9 +2376,12 @@ def build(root, out, builders=BUILDERS, tag_check=True):
         if clashes:
             raise ValueError(f"{builder.__name__}: duplicate outputs {sorted(clashes)}")
         files, numbers = files | built, numbers | named
+    words = word_forms(numbers)
+    if clashes := set(numbers) & set(words):
+        raise ValueError(f"word forms: duplicate macros {sorted(clashes)}")
     files["tables/key.tex"] = key_table()
     files["tables/numbers.tex"] = "\n".join(["% Generated by paper_ieee/scripts/make_artifacts.py; do not edit."]
-                                            + [macro(name, value, source) for name, (value, source) in sorted(numbers.items())]) + "\n"
+                                            + [macro(name, value, source) for name, (value, source) in sorted((numbers | words).items())]) + "\n"
     files = layout(files)
     files["MACROS_RESULTS.md"] = macro_sheet({name: (re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "{,}", str(value)), source)
                                               for name, (value, source) in numbers.items()})

@@ -45,9 +45,10 @@ Our contributions are:
 \item A pre-registered test of choosing a setup per document, on two sealed held-out sets. The
 oracle did not beat the best single setup on either set (Section~\ref{sec:rq1}).
 % ledger: C1, C2
-\item A comparison of chunk sizes at a fixed token budget. Small chunks tend to retrieve more, an
-effect that fades as the budget grows and is not established at \BudgetHigh{} tokens on held-out
-set~2. On tuning data, a fixed number of chunks reverses the ranking
+\item A comparison of chunk sizes at a fixed token budget. Small chunks tend to retrieve more, on
+tuning data (descriptive) and on held-out set~2 (pre-registered). Pooled over the corpora of that
+set, with the primary gold, the effect fades as the budget grows and is not established at
+\BudgetHigh{} tokens. On tuning data, a fixed number of chunks reverses the ranking (post hoc)
 (Sections~\ref{sec:rq2} and~\ref{sec:rq3}).
 % ledger: D1, D2, E1, E2
 \item A comparison of tuning with defaults (post hoc). LangChain's default chunk size loses
@@ -55,8 +56,8 @@ recall against a tuned size, while parser settings show no detectable gain
 (Section~\ref{sec:rq5}).
 % ledger: G1, G3
 \item A released tool, tested in its fast mode on unseen PDFs (post hoc). It finds more evidence
-and reaches a higher answer F1 than library defaults, mainly on PDFs with pages that have no text
-layer (Section~\ref{sec:tool}).
+and reaches a higher answer F1 than library defaults; the gains in F1 come mainly from PDFs with pages
+that have no text layer (Section~\ref{sec:tool}).
 % ledger: H1, H2, H3, H5
 \item A record that can be checked. Every reported number is generated from published,
 checksummed result files, and we list all deviations and every reuse of held-out data

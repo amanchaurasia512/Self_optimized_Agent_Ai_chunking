@@ -3,12 +3,14 @@
 
 RQ2 asks how chunk size affects retrieval when every setup may show the reader the
 same number of tokens. \textbf{Smaller chunks tend to retrieve more of the gold
-text. On held-out set~2, under the primary gold, the intervals of the correlation
-between size and recall exclude zero for both parsers at \BudgetLow{} tokens, for
-Docling only at \BudgetMain{}, and for neither at \BudgetHigh{}.} All results are for hybrid Recall@$B$ and use the
+text: on tuning data, the best setups have chunks of \RQtwoBestSizes{} tokens on average. On
+held-out set~2, under the primary gold, the intervals of the correlation between size and recall
+exclude zero for both parsers at \BudgetLow{} tokens, for Docling only at \BudgetMain{}, and for
+neither at \BudgetHigh{}. The direction does not hold in every source: at \BudgetHigh{} tokens, the
+correlation is positive for the HR and Industrial corpora.} All results are for hybrid Recall@$B$ and use the
 measured chunk size, not the target. Fig.~\ref{fig:rq2} shows the tuning data and
 Table~\ref{tab:rq2h2} the pre-registered test.
-% ledger: D1, D2
+% ledger: D1, D2, D3
 
 \input{generated/rq2_h2}
 \input{generated/figures/rq2_fig}
@@ -22,28 +24,27 @@ source, from \RQtwoRhoRange{}, and the best setups have chunks of
 
 Held-out set~1 shows the same direction, less clearly on contracts (also
 descriptive). On its OHR-Bench documents $\rho$ runs from
-\RQtwoHeldOutOHRRhoRange{}, with best sizes of \RQtwoHeldOutOHRBestSizes{} tokens.
-On its \RQtwoHeldOutCUADDocuments{} CUAD contracts $\rho$ weakens as the budget
+\RQtwoHeldOutOHRRhoRange{}, with best sizes of \RQtwoHeldOutOHRBestSizes{} tokens,
+and on its \RQtwoHeldOutIndianDocumentsWord{} Indian document from \RQtwoHeldOutIndianRhoRange{}.
+On its \RQtwoHeldOutCUADDocumentsWord{} CUAD contracts $\rho$ weakens as the budget
 grows: at \BudgetLow{}, \BudgetMain{} and \BudgetHigh{} tokens it is
 \RQtwoHeldOutCUADDoclingRhos{} on Docling and \RQtwoHeldOutCUADPdfplumberRhos{} on
 pdfplumber, where the best size at \BudgetHigh{} tokens is
 \RQtwoHeldOutCUADPdfplumberLargestBestSize{}. The single FinanceBench document has
-\FinanceBenchKept{} usable question and cannot be interpreted.
+\FinanceBenchKeptWord{} usable question and cannot be interpreted.
 % ledger: D4
 
-On held-out set~2 the pre-registered sign rule holds, but the effect fades as the
-budget grows. The rule asks for a negative $\rho$ for each parser and budget under
+On held-out set~2 the pre-registered sign rule holds, but pooled over corpora, with the
+primary gold, the effect fades as the budget grows. The rule asks for a negative $\rho$ for each parser and budget under
 the primary gold, over the \RQtwoHTwoSetupsPerParser{} primary setups of that parser.
 With the two other gold variants as sensitivity checks, \RQtwoHTwoNegative{} of
 \RQtwoHTwoValues{} values are negative. The intervals are less uniform. Under the primary gold they
-exclude zero for \RQtwoHTwoPrimaryExcludeZeroSevenFiveZero{} of
-\RQtwoHTwoParsers{} parsers at \BudgetLow{} tokens, for
-\RQtwoHTwoPrimaryExcludeZeroOneTwoFiveZero{} at \BudgetMain{} (Docling), and for
-\RQtwoHTwoPrimaryExcludeZeroTwoZeroZeroZero{} at \BudgetHigh{}. Over all gold
-variants, of \RQtwoHTwoLargestBudgetValues{} intervals per budget,
-\RQtwoHTwoIncludeZeroSevenFiveZero{} includes zero at \BudgetLow{} tokens,
-\RQtwoHTwoIncludeZeroOneTwoFiveZero{} at \BudgetMain{}, all on pdfplumber, and
-\RQtwoHTwoLargestBudgetIncludeZero{} at \BudgetHigh{}. With the primary gold at
+exclude zero for both parsers at \BudgetLow{} tokens, for Docling only at \BudgetMain{}, and for
+neither at \BudgetHigh{}. Over all gold
+variants, of \RQtwoHTwoLargestBudgetValuesWord{} intervals per budget,
+\RQtwoHTwoIncludeZeroSevenFiveZeroWord{} includes zero at \BudgetLow{} tokens,
+\RQtwoHTwoIncludeZeroOneTwoFiveZeroWord{} at \BudgetMain{}, all on pdfplumber, and
+\RQtwoHTwoLargestBudgetIncludeZeroWord{} at \BudgetHigh{}. With the primary gold at
 \BudgetHigh{} tokens,
 $\rho$ is \RQtwoHTwoDropRuleDoclingTwoZeroZeroZero{}
 \RQtwoHTwoDropRuleDoclingTwoZeroZeroZeroCI{} on Docling and
@@ -59,6 +60,9 @@ for HR (\RQtwoHTwoHrDoclingTwoZeroZeroZero{} on Docling,
 \RQtwoHTwoIndustrialPdfplumberTwoZeroZeroZero{}); for Industrial on pdfplumber it is
 already positive at \BudgetMain{} tokens
 (\RQtwoHTwoIndustrialPdfplumberOneTwoFiveZero{}). Pharmaceuticals is negative at
-every budget on both parsers.
+every budget on both parsers, and on pdfplumber it does not fade: at \BudgetLow{}, \BudgetMain{}
+and \BudgetHigh{} tokens it is \RQtwoHTwoPharmaceuticalsPdfplumberSevenFiveZero{},
+\RQtwoHTwoPharmaceuticalsPdfplumberOneTwoFiveZero{} and
+\RQtwoHTwoPharmaceuticalsPdfplumberTwoZeroZeroZero{}.
 % ledger: D3
 

@@ -11,18 +11,23 @@ chosen on the questions it is scored on. The gap is therefore no bound on every 
 % ledger: C1, C2, C3, C10
 
 \textbf{How large a missed gain could be.} For this oracle, a large gain is unlikely, but a
-small one could have been missed (post hoc, specified before running). Against the best single
-setup, on each set, and against the tuning winner over both held-out sets, the intervals rule
-out gains above about \RobBoundUpperMax{} in hybrid Recall@\BudgetMain{}. The design is likely
-to detect only gains of about \RobBoundMDERange{}. The bound has one exception. On held-out
-set~1 alone, the upper ends of the oracle's gap to the tuning winner are
+small one could have been missed (post hoc, specified before running). For the primary
+choice set, with bge-m3 and hybrid retrieval, the intervals rule out gains above about
+\RobBoundUpperMax{} in Recall@\BudgetMain{}, against the best single setup on each set and against
+the tuning winner over both held-out sets. The design is likely to detect only gains of about
+\RobBoundMDERange{}. Under other conditions more room is left. The upper end is
+\RobSeedsUpperMax{} with the oracle's ties broken at random, \RobExtensionTuningUpper{} with the
+extension chunkers, \RobNomicHybridTuningUpper{} and \RobNomicDenseTuningUpper{} with the second
+embedder (hybrid and dense), and \RobDenseOnlyHeldOutOneUpper{} for dense retrieval alone on
+held-out set~1. On held-out set~1 alone, the upper ends of the oracle's gap to the tuning winner are
 \RobSeedsHeldOutOneOracleMinusTuningWinnerHighRange{} over the seeds, although no seed gives
 GO.
-% ledger: C4
+% ledger: C4, C5, C7
 
-\textbf{Fixed chunker or choice per document.} On MMLongBench-Doc, the room for improvement lies in
-the tool's fixed chunker rather than in per-document choice (post hoc, specified before running).
-The oracle found slightly more evidence pages than the tool
+
+\textbf{Fixed chunker or choice per document.} On MMLongBench-Doc, the results point to
+the tool's fixed chunker, rather than to per-document choice, as the place for improvement
+(descriptive). In a post hoc analysis, specified before running, the oracle found slightly more evidence pages than the tool
 (\RobRQsixEvidencePageHitOracleMinusToolGap{}
 \RobRQsixEvidencePageHitOracleMinusToolGapCI{}), so a small gain over the tool cannot be
 excluded. It scored lower, however, than
@@ -37,12 +42,11 @@ also scored lower than the tool.
 \textbf{The measure decides the best size.} Which chunk size looks best depends on whether the
 number of tokens or the number of chunks is fixed. At a fixed token budget, recall falls as
 chunks grow: every $\rho$ is negative on tuning data (descriptive) and on held-out set~2 as a
-whole, where the sign rule was pre-registered. The effect fades with the budget. On held-out set~2, with the
-primary gold, the intervals exclude zero for \RQtwoHTwoPrimaryExcludeZeroSevenFiveZero{} of
-\RQtwoHTwoParsers{} parsers at \BudgetLow{} tokens, for
-\RQtwoHTwoPrimaryExcludeZeroOneTwoFiveZero{} at \BudgetMain{} and for
-\RQtwoHTwoPrimaryExcludeZeroTwoZeroZeroZero{} at \BudgetHigh{}. The direction also differs
-between sources: at \BudgetHigh{} tokens $\rho$ is positive for the HR and Industrial corpora,
+whole, where the sign rule was pre-registered. Pooled over the corpora of that set, with the
+primary gold, the effect fades with the budget: the intervals exclude zero for both parsers at
+\BudgetLow{} tokens, for Docling only at \BudgetMain{} and for neither at \BudgetHigh{}.
+Pharmaceuticals on pdfplumber is an exception, where the effect does not fade. The direction also
+differs between sources: at \BudgetHigh{} tokens $\rho$ is positive for the HR and Industrial corpora,
 and on the CUAD contracts of held-out set~1 it weakens as the budget grows.
 % ledger: D1, D2, D3, D4
 
@@ -54,23 +58,22 @@ a fixed number of chunks therefore mixes the quality of the chunks with the amou
 read. We recommend that such comparisons report the token budget, or both measures.
 % ledger: E1, E2
 
-\textbf{What the tool's gain is made of.} Most of the tool's gain over library defaults comes
-from reading pages that pdfplumber cannot read (RQ6, post hoc). pdfplumber placed the gold of
-\ManualScannedPlacementPdfplumber{} scanned questions in RQ5. In RQ6, the F1 gain comes from
-PDFs with some or all pages lacking a text layer. On the mixed PDFs, F1 rises by
+\textbf{What the tool's gain is made of.} The tool's gains in F1 over library defaults come mainly
+from PDFs with pages that have no text layer (RQ6, post hoc). pdfplumber placed the gold of
+\ManualScannedPlacementPdfplumberWord{} scanned questions in RQ5. On the mixed PDFs of RQ6, F1 rises by
 \RQsixMixedReplacedPageFOneDiff{} \RQsixMixedReplacedPageFOneCI{} where the answer lies on a
 page we turned into an image; where it lies only on pages with text, F1 shows no detectable gain
 (\RQsixMixedImageFreePageFOneDiff{} \RQsixMixedImageFreePageFOneCI{}). For scans, the check of
 the parser is thus what matters.
 % ledger: G2, H5, H10
 
-\textbf{What chunk size adds.} On digital PDFs, a suitable chunk size improves retrieval, but
-answer F1 did not follow (post hoc). Tuning LangChain's default size raised recall on both
-parsers on held-out set~1; for the other chunkers, tuning showed no detectable gain. On the
-MMLongBench-Doc documents with text on every page, tool and baseline differ only in chunk size.
-There, evidence-page hits rise by \RQsixTypePdfplumberMMLongBenchEvidencePageHitDiff{}
+\textbf{What chunk size adds.} A suitable chunk size improves retrieval, but on the
+MMLongBench-Doc documents with text on every page, answer F1 did not follow (post hoc). On these
+documents, tool and baseline differ only in chunk size. Evidence-page hits rise by \RQsixTypePdfplumberMMLongBenchEvidencePageHitDiff{}
 \RQsixTypePdfplumberMMLongBenchEvidencePageHitCI{}, while the F1 difference is
-\RQsixTypePdfplumberMMLongBenchFOneDiff{} \RQsixTypePdfplumberMMLongBenchFOneCI{}.
+\RQsixTypePdfplumberMMLongBenchFOneDiff{} \RQsixTypePdfplumberMMLongBenchFOneCI{}. In RQ5, tuning
+LangChain's default size raised recall on both parsers on held-out set~1; for the other chunkers,
+tuning showed no detectable gain.
 % ledger: G3, H5
 
 \textbf{Practical checks.} Two checks follow for similar PDFs. First, find the pages without a
@@ -78,14 +81,15 @@ text layer before choosing a parser, and send such documents to one with OCR. Se
 library's default chunk size with the token budget in use.
 % ledger: G2, G3, H5
 
-\textbf{Answers and retrieval.} Answers follow retrieval in part, and the evidence is weak (post
-hoc). With both answering models, F1 and recall are positively correlated across the
-\RQfourSetups{} digital setups, without a test. With both, the setup with the largest chunks has
+\textbf{Answers and retrieval.} Answers follow retrieval only in part, and the evidence is weak
+(post hoc; no test of the link). With both answering models, F1 and recall are positively correlated across the
+\RQfourSetupsWord{} digital setups. With both, the setup with the largest chunks has
 the lowest F1 on held-out set~1. With Gemini it lost significantly to the best setup, but the
 two also differ in chunker. Three results do not fit a simple link. Two M1 sizes that are tied
 on recall differ in F1 with Gemini. With Claude Haiku~5.5, containment does not follow recall on
 tuning data. On scanned PDFs, one F1 difference between setups with different OCR survives
-correction, although recall shows no difference between the OCR settings. F1 and containment
+correction, but that pair also differs in chunker, and we detect no difference in recall between the
+OCR settings. F1 and containment
 were also chosen after the Gemini answers existed.
 % ledger: F1, F2, F3, F4, F5, F6
 

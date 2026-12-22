@@ -21,9 +21,10 @@ exclude zero at \BudgetLow{} tokens for both parsers, at \BudgetMain{} for Docli
 The ranking reversed, and large chunks reached the highest Recall@5 and Recall@10.
 % ledger: E1, E2
 
-\textbf{RQ4} (post hoc). We had two language models answer from the retrieved text. Across setups,
-answer F1 rose with recall for both models (without a test), and the setup with the largest chunks had the lowest F1
-on held-out set~1.
+\textbf{RQ4} (post hoc). We had two language models answer from the retrieved text. Answers
+followed retrieval only in part, and the evidence is weak. Across setups, answer F1 rose with recall
+for both models (no test), but with Claude Haiku~5.5 answer containment did not on tuning data. On
+held-out set~1, the setup with the largest chunks had the lowest F1 with both models.
 % ledger: F1, F3, F6
 
 \textbf{RQ5} (post hoc). We compared tuned settings with defaults. LangChain's default chunk size

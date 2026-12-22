@@ -28,15 +28,14 @@ scored. We compare \RQoneSetups{} setups on two sealed held-out sets with \RQone
 \RQoneHTwoDropRuleDocuments{} scorable PDFs, and each setup reads its ranked chunks up to the same
 budget of \BudgetMain{} tokens. A per-document oracle, which picks a setup on one half of a
 document's questions and is scored on the other, did not beat the best single setup on either set,
-so by the rule we set in advance, a per-document chooser is not worth building. At an equal token
-budget, small chunks tend to retrieve more. On the second held-out set the pre-registered rule,
-which concerns the direction only, holds; the effect is clear at \BudgetLow{} tokens for both
-parsers, at \BudgetMain{} for Docling only, and at \BudgetHigh{} for neither. On tuning data,
-fixing the number of chunks instead reverses the ranking. In post hoc comparisons, LangChain's
+so the rule we set in advance recommends the fixed setup. At equal token budgets, small chunks
+retrieved more on tuning data (descriptive). On the second held-out set the pre-registered rule on
+the direction holds; with the primary gold, the intervals exclude zero at \BudgetLow{} tokens for
+both parsers, at \BudgetMain{} for Docling only, at \BudgetHigh{} for neither. On tuning data,
+fixing the number of chunks reverses the ranking (post hoc). Also post hoc, LangChain's
 default chunk size lost recall against a tuned size, while tuned parser settings showed no
 detectable gain. The released tool, tested post hoc in fast mode on unseen PDFs, found more
-evidence and reached higher answer F1 than library defaults, mainly on PDFs with pages that lack a
-text layer. We release code, specifications, run records and checksummed results.
+evidence and reached higher answer F1 than library defaults; the F1 gains came mainly from PDFs with pages lacking a text layer. We release code, specifications, run records and checksummed results.
 % ledger: A1, A2, C1, C2, D1, D2, E1, G1, G3, H1, H2, H3, H5, I3
 \end{abstract}
 
@@ -59,6 +58,7 @@ pre-registration, retrieval-augmented generation
 
 \input{sections/conclusion}
 \input{sections/appendix}
+\clearpage
 \input{sections/availability}
 \section*{Acknowledgment}
 Following IEEE policy, I disclose the use of AI in this work. I used Claude (Anthropic), through the

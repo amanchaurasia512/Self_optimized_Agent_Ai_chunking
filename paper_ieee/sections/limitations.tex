@@ -10,9 +10,9 @@ tuning winner does not fit that budget on held-out set~2 (Section~\ref{sec:rq1})
 
 \textbf{Few questions per document.} The gap is not an upper bound on what a better chooser
 could gain. The oracle chooses from half of a document's questions, so its choice is weak. On
-held-out set~2 the median document has \RQoneHTwoMedianQuestions{} questions;
+held-out set~2 the median document has \RQoneHTwoMedianQuestionsWord{} questions;
 \RQoneHTwoTwoQuestionDocuments{} of \RQoneHTwoDropRuleDocuments{} documents have two, and
-\RQoneHTwoOneQuestionDocuments{} have one, where the gap is zero by construction. The best
+\RQoneHTwoOneQuestionDocumentsWord{} have one, where the gap is zero by construction. The best
 single setup is chosen on the questions it is scored on. Both effects push the gap toward
 NO-GO. Held-out set~1 has more questions per document but only \RQoneDocuments{} scorable
 documents.
@@ -35,15 +35,17 @@ for RQ1, is confirmatory. It was used again for RQ5(b), for the answers of RQ4, 
 second answers to the RQ4 questions by Claude Haiku~5.5. It also served the reports of gold
 drop rate and chunk size and the analyses by retriever and without the Indian documents. RQ2
 on tuning data was defined after the tuning scores, RQ5(b) after the held-out scores, and
-token F1 and containment after the answers existed. When M1 was designed, we had seen the tree
-structure of most documents in the first part of held-out set~1. RQ6 was specified before
+token F1 and containment after the answers existed. Held-out set~1 was also not fully unseen when it was first scored. We had seen the tree structure of
+most documents in its first part, reviewed \GoldReviewHeldOut{} gold placements of its questions by
+hand, and chunked its Indian document in \IndianDevelopmentRuns{} development runs,
+\IndianGeminiRunsWord{} of which sent the text to Gemini. No retrieval score existed at any of these
+times (Section~\ref{sec:prereg}). RQ6 was specified before
 running, but after the results of RQ1 to RQ5.
 
 \textbf{Weaker evidence.} Three results carry less weight than the rest. First, the RQ2 effect
-is not established at \BudgetHigh{} tokens on held-out set~2: under the primary gold the
-interval excludes zero for \RQtwoHTwoPrimaryExcludeZeroTwoZeroZeroZero{} of
-\RQtwoHTwoParsers{} parsers, and $\rho$ is positive for the HR and Industrial corpora. Second,
-RQ4 covers \RQfourSetups{} digital setups; \AQUnrecordedAnswers{} of its \AQAnswers{} Gemini
+is not established at \BudgetHigh{} tokens on held-out set~2: under the primary gold the interval
+excludes zero for neither parser, and $\rho$ is positive for the HR and Industrial corpora. Second,
+RQ4 covers \RQfourSetupsWord{} digital setups; \AQUnrecordedAnswers{} of its \AQAnswers{} Gemini
 answers have no run record, and its judge failed the check, which one person labelled. Third,
 the scanned results of RQ5 and RQ4 rest on \RQfiveAScannedQuestions{} shared questions for
 recall and \AQScannedQuestions{} for answers. In addition, the HybridChunker result includes our

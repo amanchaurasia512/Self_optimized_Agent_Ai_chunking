@@ -1,13 +1,13 @@
 % rules: strict
 \subsection{Extension and robustness}\label{sec:extension}
 
-Does the NO-GO verdict of RQ1 depend on the retriever, the documents, the chunkers or the
-embedder? \textbf{It does not in these checks: the lower end of every gap's interval is
+We checked whether the NO-GO verdict of RQ1 depends on the retriever, the documents, the chunkers or
+the embedder. \textbf{It does not in these checks: the lower end of every gap's interval is
 below zero (Table~\ref{tab:robust}).} The checks are descriptive and at \BudgetMain{}
 tokens; those with other chunkers and another embedder use tuning data only.
 Table~\ref{tab:rq1robust} adds the seeds, budgets and RQ6 PDFs of Section~\ref{sec:rq1}.
 Its one exception is the oracle against the released tool on evidence pages, where
-\RobRQsixEvidencePageHitOracleMinusToolSeedsDetected{} of
+\RobRQsixEvidencePageHitOracleMinusToolSeedsDetectedWord{} of
 \RobRQsixEvidencePageHitOracleMinusToolSeeds{} seeds put the lower end above zero.
 % ledger: C4, C5, C6, C7, C9
 
@@ -24,16 +24,17 @@ documents.
 
 Adding more chunkers does not change it either (descriptive; tuning data only). We built
 the four chunkers that the specification had planned: paragraph groups, dynamic token size,
-section- and table-aware chunking, and Docling's HybridChunker. With their \ExtSetups{}
+section- and table-aware chunking, and Docling's HybridChunker. With their \ExtSetupsWord{}
 setups in the choice set, the gap is \RobExtensionTuningGap{} \RobExtensionTuningGapCI{}.
-None of them beats the best single setup on tuning, and \ExtLower{} scored lower after Holm
+None of them beats the best single setup on tuning, and \ExtLowerWord{} scored lower after Holm
 correction: HybridChunker (\ExtHybridDiff{} \ExtHybridCI{}) and section- and table-aware
 chunking on Docling (\ExtSectionDoclingDiff{} \ExtSectionDoclingCI{}) and on pdfplumber
 (\ExtSectionPdfplumberDiff{} \ExtSectionPdfplumberCI{}). The HybridChunker result includes
 our span mapping, so it does not test HybridChunker as used directly:
 \ExtHybridUnlocated{} of its \ExtHybridChunks{} chunks could not be located in the frozen
 extraction, and their text was joined to neighbouring chunks.
-% ledger: C7
+% ledger: C7, C12
+
 
 A second embedder gives the same verdict (descriptive; tuning data only). With
 nomic-embed-text-v1.5 the gap is \RobNomicHybridTuningGap{} \RobNomicHybridTuningGapCI{}
@@ -41,7 +42,8 @@ for hybrid retrieval, \RobNomicDenseTuningGap{} \RobNomicDenseTuningGapCI{} for 
 retrieval alone, and \RobNomicHybridWOIndianTuningGap{}
 \RobNomicHybridWOIndianTuningGapCI{} for hybrid retrieval without the Indian documents. The
 pre-stated readings of RQ2 and RQ3, which concern signs only, also hold with this embedder.
-Without the Indian documents, however, \RobNomicAboveHolm{} of its \RobNomicTests{} RQ3
+Without the Indian documents, however, \RobNomicAboveHolmWord{} of its \RobNomicTests{} RQ3
 comparisons are not significant after Holm correction.
-% ledger: C7
+% ledger: C7, C13
+
 

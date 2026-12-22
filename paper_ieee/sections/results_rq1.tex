@@ -19,7 +19,8 @@ hence \RQoneDecision{}. Larger choice sets do not change the verdict: the gap is
 lower than the best single setup. On cost, which plays no part in the rule, the
 Pareto front of recall and index tokens is \RQoneParetoTokens{}, and that of
 recall and chunk count \RQoneParetoChunks{}.
-% ledger: C1
+% ledger: C1, C11
+
 
 Held-out set~2 replicates this result under all three gold variants. With the
 primary gold (\RQoneHTwoDropRuleDocuments{} documents,
@@ -34,7 +35,7 @@ second set did not narrow the estimate: its primary interval is
 \RQoneHTwoDropRuleGapWidth{} wide, against \RQonePrimaryGapWidth{} on held-out
 set~1. The pre-stated check on HR pages whose image and PDF shapes differ
 (Section~\ref{sec:stats}) is also \RQoneHRCheckWithoutDecision{}: without their
-\RQoneHRCheckExcludedQuestions{} questions the gap is \RQoneHRCheckWithoutGap{}
+\RQoneHRCheckExcludedQuestionsWord{} questions the gap is \RQoneHRCheckWithoutGap{}
 \RQoneHRCheckWithoutGapCI{}, and with them \RQoneHRCheckWithGap{}
 \RQoneHRCheckWithGapCI{} in the check's own run, which draws its own splits.
 % ledger: C2
@@ -58,21 +59,26 @@ winner, so it is a different quantity from the gaps per set.
 % ledger: C8
 
 The intervals also limit how large a missed gain could be (post hoc, specified
-before running). Over \RobBoundScopes{} analyses at \BudgetMain{} tokens, on
-tuning, on each held-out set and pooled, they rule out gains above about
-\RobBoundUpperMax{} for this oracle. The design is not sensitive to small gains:
+before running). For the primary choice set, with bge-m3, hybrid
+retrieval and \BudgetMain{} tokens, they rule out gains above about \RobBoundUpperMax{} for this
+oracle on tuning, on each held-out set and pooled. The two larger grids do not exceed this value
+(\RobBoundScopes{} analyses in all). The design is not sensitive to small gains:
 the smallest gain it is likely to detect (minimum detectable effect) is about
-\RobBoundMDERange{}. The bound does not cover the
-oracle's gap to the tuning winner on held-out set~1 alone, which over
+\RobBoundMDERange{}. The bound does not hold under other conditions. At
+\BudgetMain{} tokens, the upper ends are \RobExtensionTuningUpper{} with the extension chunkers in
+the choice set, \RobNomicHybridTuningUpper{} (hybrid) and \RobNomicDenseTuningUpper{} (dense) with
+the second embedder, all on tuning, and \RobDenseOnlyHeldOutOneUpper{} for dense retrieval alone on
+held-out set~1 (descriptive; Table~\ref{tab:robust}). Nor does it cover the oracle's gap to the
+tuning winner on held-out set~1 alone, which over
 \RobSeedsPerScope{} seeds is \RobSeedsHeldOutOneOracleMinusTuningWinnerGapRange{}
 with upper ends of \RobSeedsHeldOutOneOracleMinusTuningWinnerHighRange{}; there,
 too, no seed gives GO.
 % ledger: C4
 
 The verdict does not depend on how the oracle breaks ties (post hoc, specified
-before running). With the oracle's ties broken at random, \RobSeedsGoTotal{} of
+before running). With the oracle's ties broken at random, \RobSeedsGoTotalWord{} of
 \RobSeedsPerScope{} seeds give GO in any of \RobSeedsScopes{} analyses at
-\BudgetMain{} tokens. The gaps themselves do move, because the locked analysis
+\BudgetMain{} tokens (Table~\ref{tab:rq1robust}). The gaps themselves do move, because the locked analysis
 breaks ties by setup name: in \RobSeedsLockedOutside{} of \RobSeedsLockedScopes{}
 analyses the locked gap lies outside the range of the seeds, and the median seed
 differs from it by \RobSeedsShiftRange{}. On tuning, for example, the locked gap is
@@ -82,7 +88,7 @@ above the bound given for the locked gaps.
 % ledger: C5
 
 The verdict is the same at the two other budgets, which our first specification planned but which
-we analysed only after the \BudgetMain{}-token results were known (post hoc). At
+we analysed only after the \BudgetMain{}-token results were known (post hoc; Table~\ref{tab:rq1robust}). At
 \BudgetLow{} tokens, the gap in hybrid recall is \RobBudgetSevenFiveZeroHeldOutOneGap{}
 \RobBudgetSevenFiveZeroHeldOutOneGapCI{} on held-out set~1 and
 \RobBudgetSevenFiveZeroHTwoDropRuleGap{}
@@ -91,9 +97,9 @@ at \BudgetHigh{} tokens it is \RobBudgetTwoZeroZeroZeroHeldOutOneGap{}
 \RobBudgetTwoZeroZeroZeroHeldOutOneGapCI{} and
 \RobBudgetTwoZeroZeroZeroHTwoDropRuleGap{}
 \RobBudgetTwoZeroZeroZeroHTwoDropRuleGapCI{}. Counting every gold variant, both runs of
-the HR check and the pooled gap, \RobBudgetSevenFiveZeroNoGo{} of
-\RobBudgetSevenFiveZeroComputable{} computable gaps are NO-GO at \BudgetLow{} tokens
-and \RobBudgetTwoZeroZeroZeroNoGo{} of \RobBudgetTwoZeroZeroZeroComputable{} at
+the HR check and the pooled gap, \RobBudgetSevenFiveZeroNoGoWord{} of
+\RobBudgetSevenFiveZeroComputableWord{} computable gaps are NO-GO at \BudgetLow{} tokens
+and \RobBudgetTwoZeroZeroZeroNoGoWord{} of \RobBudgetTwoZeroZeroZeroComputableWord{} at
 \BudgetHigh{}. At \BudgetLow{} tokens the pooled gap is
 \RobBudgetSevenFiveZeroPooledDecision{}: the tuning winner
 \RobBudgetSevenFiveZeroTuningWinner{} does not fit within \BudgetLow{} tokens on
@@ -102,13 +108,13 @@ the rule for this case after seeing the \BudgetLow{}-token outputs.
 % ledger: C6
 
 On the PDFs of RQ6, a small gain over the released tool cannot be excluded (post
-hoc, specified before running). There the oracle chooses among four setups with the
+hoc, specified before running; Table~\ref{tab:rq1robust}). There the oracle chooses among four setups with the
 same parsed text, and the measures are not Recall@\BudgetMain{}. On
 MMLongBench-Doc (\RobRQsixEvidencePageHitOracleMinusToolDocuments{} documents), its
 rate of evidence pages found differs from the tool's by
 \RobRQsixEvidencePageHitOracleMinusToolGap{}
 \RobRQsixEvidencePageHitOracleMinusToolGapCI{}, and in
-\RobRQsixEvidencePageHitOracleMinusToolSeedsDetected{} of
+\RobRQsixEvidencePageHitOracleMinusToolSeedsDetectedWord{} of
 \RobRQsixEvidencePageHitOracleMinusToolSeeds{} seeds the lower end is
 above zero, which under the RQ1 rule would read as GO against the tool. Choosing per
 document may therefore slightly beat the tool's fixed chunker on these evidence pages,

@@ -1,16 +1,21 @@
 % rules: strict
 \subsection{RQ4: retrieval quality versus answer quality}\label{sec:rq4}
 
-RQ4 asks whether answer quality follows retrieval quality. \textbf{Only in part: the
-setup with the largest chunks scored lowest in answer F1 as well as in recall, but
-answers do not rank the small-chunk setups as recall does.} All results are post hoc, at
+RQ4 asks whether answer quality follows retrieval quality. \textbf{Only in part, and the
+evidence is weak, without a test of the link. On held-out set~1, the setup with the largest chunks,
+\RQfourDoclingFixedTokenSizeOneZeroTwoFourSetup{}, is lowest in recall and in answer F1 with both
+Gemini~3.5 Flash-Lite and Claude Haiku~5.5, but neither model's answers rank the other setups as
+recall does.} All results are post hoc, at
 \BudgetMain{} tokens; the digital ones use tuning data and, for the third time,
 held-out set~1 (\AQHeldOutQuestions{} sampled questions). Table~\ref{tab:rq4} compares the setup with
 the highest mean token F1, \RQfourBest{} (\RQfourBestFOne{}), with the
-\RQfourComparisons{} others.
-% ledger: F1, F2, F3
+\RQfourComparisonsWord{} others for Gemini, and Table~\ref{tab:rq4corr} the correlations with recall for
+both models.
+% ledger: F1, F2, F3, F6
 
 \input{generated/rq4}
+\input{generated/rq4_correlation}
+
 
 Large chunks go with lower answer F1, but this rests on one setup (post hoc; held-out
 set~1). \RQfourBest{} beats \RQfourDoclingFixedTokenSizeOneZeroTwoFourSetup{} by
@@ -28,7 +33,8 @@ containment, for which we ran no tests, is also highest with
 (lowest: \RQfourContainedHeldOutLowest{}, \RQfourContainedHeldOutLowestValue{}) and
 \RQfourContainedTuningBestValue{} on tuning (lowest: \RQfourContainedTuningLowest{},
 \RQfourContainedTuningLowestValue{}).
-% ledger: F1
+% ledger: F1, F7
+
 
 One F1 difference has no counterpart in recall, so we report it as open and do not
 claim it (post hoc; held-out set~1). \RQfourBest{} also beats
@@ -42,8 +48,8 @@ difference is only \RQfourDoclingLangchainRecursiveSizeFiveOneTwoDiff{} to
 \RQfourDoclingLangchainRecursiveSizeFiveOneTwoHolm{} for each).
 % ledger: F2
 
-Across setups, F1 and recall rise together, but the evidence is weak (post hoc). With
-only \RQfourSetups{} setups and no test, Spearman's $\rho$ between F1 and hybrid
+Across setups, F1 and recall rise together, but the evidence is weak (post hoc; Gemini's answers; Table~\ref{tab:rq4corr}). With
+only \RQfourSetupsWord{} setups and no test, Spearman's $\rho$ between F1 and hybrid
 Recall@\BudgetMain{} is \RQfourSpearmanTuningFOne{} on tuning and
 \RQfourSpearmanHeldOutFOne{} on held-out set~1; with the scores of the judge model,
 a secondary measure only, it is \RQfourSpearmanTuningJudge{} and
@@ -67,8 +73,8 @@ Table~\ref{tab:haiku} gives every setup.
 On scanned PDFs the best setup used Docling's default OCR, but this is weak evidence on
 OCR (post hoc; a separate scanned set, \AQScannedQuestions{} questions). That setup is
 \RQfourScannedBest{} (F1 \RQfourScannedBestFOne{}; containment, also the highest,
-\RQfourContainedScannedBestValue{}). Of its \RQfourScannedComparisons{} comparisons, only
-\RQfourScannedSignificant{} is significant after Holm correction:
+\RQfourContainedScannedBestValue{}). Of its \RQfourScannedComparisonsWord{} comparisons, only
+\RQfourScannedSignificantWord{} is significant after Holm correction:
 \RQfourScannedTopDiff{} \RQfourScannedTopCI{} against \RQfourScannedTopSetup{} (Holm
 $p$ = \RQfourScannedTopHolm{}). That pair differs in chunker as well as OCR, and in
 recall we detect no difference between the two OCR settings

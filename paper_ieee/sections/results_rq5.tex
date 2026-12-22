@@ -11,19 +11,19 @@ detectable gain.} All results are post hoc and in hybrid Recall@\BudgetMain{}
 \input{generated/figures/rq5_fig}
 
 \textbf{(a) Parser settings.} Tuning a parser's settings gave no detectable gain (post
-hoc; small samples). On \RQfiveADigitalDocuments{} digital tuning documents
+hoc; small samples). On \RQfiveADigitalDocumentsWord{} digital tuning documents
 (\RQfiveADigitalQuestions{} shared questions), no variant differs from its default by
 more than \RQfiveADigitalMaxAbsDiff{}, and no difference is significant (smallest Holm
 $p$ = \RQfiveADigitalMinHolm{}; Fig.~\ref{fig:rq5}a). The defaults reach
 \RQfiveADigitalDoclingRecall{} for Docling and \RQfiveADigitalPdfplumberRecall{} for
 pdfplumber, a range because each variant is compared on its own shared questions. On
-\RQfiveAScannedDocuments{} scanned documents (\RQfiveAScannedQuestions{} shared
+\RQfiveAScannedDocumentsWord{} scanned documents (\RQfiveAScannedQuestions{} shared
 questions), Tesseract minus Docling's default OCR is \RQfiveAScannedDiff{}
 \RQfiveAScannedCI{} (Holm $p$ = \RQfiveAScannedHolm{}): we detect no difference.
 % ledger: G1
 
 Scanned pages have to be detected in the first place (fact, not a test): pdfplumber reads
-no text from them and places the gold of \ManualScannedPlacementPdfplumber{} of the
+no text from them and places the gold of \ManualScannedPlacementPdfplumberWord{} of the
 \ScannedQuestions{} scanned questions.
 % ledger: G2
 
@@ -31,7 +31,7 @@ no text from them and places the gold of \ManualScannedPlacementPdfplumber{} of 
 This is a second use of held-out set~1: the design was written after its scores existed
 and first committed together with the results, so git cannot show which came first. Sizes
 were chosen on tuning data and compared on \RQfiveBDocuments{} documents of held-out
-set~1, with Holm correction over \RQfiveBComparisons{} comparisons
+set~1, with Holm correction over \RQfiveBComparisonsWord{} comparisons
 (Fig.~\ref{fig:rq5}b). For LangChain,
 tuning the library default adds
 \RQfiveBLangchainRecursiveDoclingDiff{} \RQfiveBLangchainRecursiveDoclingCI{} on

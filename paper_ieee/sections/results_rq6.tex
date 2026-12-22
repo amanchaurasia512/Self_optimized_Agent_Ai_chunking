@@ -3,8 +3,8 @@
 
 RQ6 asks whether the released tool retrieves and answers better than library defaults on
 PDFs of other kinds. \textbf{On MMLongBench-Doc and on mixed PDFs, the tool found more
-evidence and gave better answers (higher F1) than the baseline. The gains come mainly from
-PDFs in which some or all pages have no text layer; on PDFs that both parsers read,
+evidence and gave better answers (higher F1) than the baseline. The gains in F1 come mainly
+from PDFs with pages that have no text layer; on the MMLongBench-Doc PDFs with text on every page,
 retrieval improved but answer F1 did not detectably.} RQ6 is post hoc but was specified
 before running; the answers come from hosted models in single runs.
 Table~\ref{tab:rq6} gives the comparisons, Table~\ref{tab:rq6types} the document types
@@ -28,7 +28,7 @@ context reaches an annotated evidence page rises by
 \RQsixMMLongBenchEvidencePageHitHolm{}; \RQsixMMLongBenchEvidencePageHitDocuments{}
 documents), and with Gemini~3.5 Flash-Lite F1 rises by \RQsixMMLongBenchFOneDiff{}
 \RQsixMMLongBenchFOneCI{} (Holm $p$ \RQsixMMLongBenchFOneHolm{}). Not every measure moves.
-After Holm correction over all \RQsixComparisons{} comparisons, the changes in answer
+After Holm correction over all \RQsixComparisonsWord{} comparisons, the changes in answer
 containment (\RQsixMMLongBenchAnswerContainedDiff{}, Holm $p$ =
 \RQsixMMLongBenchAnswerContainedHolm{}) and in ``not found'' replies
 (\RQsixMMLongBenchNotFoundDiff{}, Holm $p$ = \RQsixMMLongBenchNotFoundHolm{}) are not
@@ -76,7 +76,7 @@ correction; small groups). On the
 \RQsixTypeNoTextLayerMMLongBenchFOneDocuments{} answerable MMLongBench-Doc documents
 without any text layer, F1 rises by \RQsixTypeNoTextLayerMMLongBenchFOneDiff{}
 \RQsixTypeNoTextLayerMMLongBenchFOneCI{}; only
-\RQsixTypeNoTextLayerMixedFOneDocuments{} mixed PDFs are of this type. On partly scanned
+\RQsixTypeNoTextLayerMixedFOneDocumentsWord{} mixed PDFs are of this type. On partly scanned
 PDFs it rises by \RQsixTypeDoclingSomeTextMixedFOneDiff{}
 \RQsixTypeDoclingSomeTextMixedFOneCI{} in \RQsixTypeDoclingSomeTextMixedFOneDocuments{}
 mixed PDFs and by \RQsixTypeDoclingSomeTextMMLongBenchFOneDiff{}
@@ -102,7 +102,7 @@ highest gold containment (\RQsixToolMixedGoldContainedMean{}).
 The baseline reads fewer tokens because some of its contexts are empty (fact, not a test).
 pdfplumber returns no text for \RQsixMMLongBenchEmptyContextFiles{} MMLongBench-Doc files
 (\RQsixMMLongBenchEmptyContextQuestions{} questions) and
-\RQsixMixedEmptyContextFiles{} mixed PDFs (\RQsixMixedEmptyContextQuestions{} questions).
+\RQsixMixedEmptyContextFilesWord{} mixed PDFs (\RQsixMixedEmptyContextQuestionsWord{} questions).
 On MMLongBench-Doc the baseline reads \RQsixBaselineMMLongBenchTokensReadMean{} tokens on
 average and the tool \RQsixToolMMLongBenchTokensReadMean{}; without these files the two are
 nearly level (\RQsixBaselineMMLongBenchTokensReadNonEmptyMean{} and
@@ -121,7 +121,7 @@ only that the model follows instructions. The evidence is the memory check, whic
 the document's file name and allows own knowledge. No answer contained the gold
 (containment \MemoryMMLongBenchAnswerableAnswerContained{} on MMLongBench-Doc and
 \MemoryMixedAnswerContained{} on the mixed PDFs, where F1 is \MemoryMixedFOne{}). The model
-answered \MemoryMMLongBenchUnanswerableAnswered{} of the unanswerable questions instead of
+answered \MemoryMMLongBenchUnanswerableAnsweredWord{} of the unanswerable questions instead of
 declining. The check was not run for Claude Haiku~5.5. The tool and baseline rows of Table~\ref{tab:closedmemory} do not measure the tool's gain:
 the sample leaves out questions for which the baseline had no text, and these are the
 ones where the tool gains most.
