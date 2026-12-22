@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-23 and T-24 are finished and wait for review and commit.
+None. T-25 and T-26 are finished and wait for review and commit.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -28,6 +28,8 @@ None. T-23 and T-24 are finished and wait for review and commit.
    (17:03 to 23:37 IST). Method uses the records (T-22).
 4. Ledger I1 calls the ViDoRe V3 questions "human-written or verified". RESULTS.md 8.4 says some are synthetic and people
    verified the relevant pages. The data table follows RESULTS.md (T-21).
+5. The Acknowledgment says Claude was used "between October and November 2026"; the work went on in December. Not edited (T-26).
+6. Writing rule 2.13 puts future work in Limitations; T-25 puts it in Discussion, as asked. The rule needs the new place.
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -65,5 +67,7 @@ Closed on 2026-12-22:
 | T-20 | Robustness section in strict mode, with the RQ1 robustness table | cddadf4 |
 | T-21 | Method, first half in strict mode: design, terms, data table, gold, setups, scoring, statistics | 165535f |
 | T-22 | Method, second half in strict mode: RQ5, RQ4, answer models, tool and RQ6, compute | 165535f |
-| T-23 | All Claude Haiku results: macros, RQ4 paragraph, appendix table, ledger row F6 | not committed yet |
-| T-24 | Limitations in strict mode; measured time and memory per parser and chunker (table, lock v1.12) | not committed yet |
+| T-23 | All Claude Haiku results: macros, RQ4 paragraph, appendix table, ledger row F6 | 1f1c1e5 |
+| T-24 | Limitations in strict mode; measured time and memory per parser and chunker (table, lock v1.12) | 1f1c1e5, b7cfb18 |
+| T-25 | Discussion in strict mode, with ledger comments | not committed yet |
+| T-26 | Introduction and Related Work in strict mode; gap table; every cited abstract checked | not committed yet |

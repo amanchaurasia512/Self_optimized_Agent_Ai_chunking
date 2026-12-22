@@ -1,43 +1,97 @@
+% rules: strict
 \section{Discussion}\label{sec:discussion}
 
-\textbf{What the NO-GO means.} The decision rule asks for evidence that a
-choice per document beats the best single setup, and neither held-out set
-gives it. This is not proof that a better chooser can never help: the best
-single setup is selected on the same questions it is scored on, and the
-oracle chooses from only half of a document's few questions. In this
-design, many setups are statistically tied (on held-out set~1 the tied recalls
-run from \RQoneTiedLowestRecall{} to \RQoneBestRecall{}), and the oracle selects
-on a handful of questions. On held-out set~1 the gap is lower in the larger
-choice sets; on tuning data, adding the extension setups leaves it unchanged. Within the cases tested (English PDFs, two
-parsers, 1,250 tokens), this supports a simple default: one small-chunk setup
-rather than a per-document selector.
+\textbf{What the NO-GO means.} NO-GO means that we found no evidence for choosing a setup per
+document, not that no chooser can succeed. On both held-out sets, the oracle did not beat the
+best single setup at \BudgetMain{} tokens (pre-registered). The apparent gain of
+\RQoneRawGap{} on held-out set~1, for an oracle that picks and scores on the same questions,
+is a selection effect that the split-half oracle removes. Two features of the design push the
+gap toward NO-GO: the oracle has few questions per document, and the best single setup is
+chosen on the questions it is scored on. The gap is therefore no bound on every chooser.
+% ledger: C1, C2, C3, C10
 
-\textbf{The measure decides the answer.} RQ2 and RQ3 (the latter on tuning data) together suggest that the best chunk size is not a property of the chunker alone. Under a fixed number
-of chunks, a larger chunk shows the reader more text, so Recall@$k$ rewards
-size itself; under a fixed budget of 750 or 1,250 tokens that advantage disappears and
-small chunks tend to win. Comparisons of chunk sizes that fix the number of
-retrieved chunks therefore mix the quality of the chunks with the amount of
-text read. We suggest that such comparisons report the token budget, or both
-measures. Our size effect also weakens as the budget grows and is not
-established at 2,000 tokens on held-out set 2; a larger budget leaves room
-for larger chunks, but we did not test this explanation.
+\textbf{How large a missed gain could be.} For this oracle, a large gain is unlikely, but a
+small one could have been missed (post hoc, specified before running). Against the best single
+setup, on each set, and against the tuning winner over both held-out sets, the intervals rule
+out gains above about \RobBoundUpperMax{} in hybrid Recall@\BudgetMain{}. The design is likely
+to detect only gains of about \RobBoundMDERange{}. The bound has one exception. On held-out
+set~1 alone, the upper ends of the oracle's gap to the tuning winner are
+\RobSeedsHeldOutOneOracleMinusTuningWinnerHighRange{} over the seeds, although no seed gives
+GO.
+% ledger: C4
 
-\textbf{Defaults and tuning.} In a post-hoc comparison on held-out set~1, tuning paid off in one
-place: LangChain's default chunk size was far from the best size for this budget. Where our
-starting size was already close, tuning brought no detectable gain, and
-parser settings changed recall very little. For scanned PDFs, the parser
-choice that mattered was whether text was extracted at all. For settings like those tested, a
-practical check is to compare a library's default chunk size with the token
-budget in use and, when a parser without OCR is used, to detect scanned pages.
+\textbf{Fixed chunker or choice per document.} On the MMLongBench-Doc PDFs, what an oracle could
+improve on is the tool's fixed chunker, not the lack of a choice per document (post hoc,
+specified before running). The oracle found slightly more evidence pages than the tool
+(\RobRQsixEvidencePageHitOracleMinusToolGap{}
+\RobRQsixEvidencePageHitOracleMinusToolGapCI{}), so a small gain over the tool cannot be
+excluded. It scored lower, however, than the best single setup there,
+\RobRQsixEvidencePageHitOracleMinusBestSingleBaseline{}
+(\RobRQsixEvidencePageHitOracleMinusBestSingleGap{}
+\RobRQsixEvidencePageHitOracleMinusBestSingleGapCI{}). On the mixed PDFs it also scored lower
+than the tool.
+% ledger: C9
 
-\textbf{Answers and retrieval.} Answer quality is consistent with a large-chunk
-penalty but disagrees with recall on two M1 sizes, and the evidence is weak: it rests on few setups, one
-answering model and a measure chosen after the answers existed. Whether
-retrieval gains of the size we measure change answers in practice needs a
-larger, pre-registered answer study.
+\textbf{The measure decides the best size.} Which chunk size looks best depends on whether the
+number of tokens or the number of chunks is fixed. At a fixed token budget, recall falls as
+chunks grow: every $\rho$ is negative on tuning data (descriptive) and on held-out set~2 as a
+whole, where the sign rule was pre-registered. The effect fades with the budget. On held-out set~2, with the
+primary gold, the intervals exclude zero for \RQtwoHTwoPrimaryExcludeZeroSevenFiveZero{} of
+\RQtwoHTwoParsers{} parsers at \BudgetLow{} tokens, for
+\RQtwoHTwoPrimaryExcludeZeroOneTwoFiveZero{} at \BudgetMain{} and for
+\RQtwoHTwoPrimaryExcludeZeroTwoZeroZeroZero{} at \BudgetHigh{}. The direction also differs
+between sources: at \BudgetHigh{} tokens $\rho$ is positive for the HR and Industrial corpora,
+and on the CUAD contracts of held-out set~1 it weakens as the budget grows.
+% ledger: D1, D2, D3, D4
 
-\textbf{Future work.} A chooser could still help with more questions per
-document, other selection signals, other languages or more varied parsers. A
-fair test of such a chooser should keep the conditions used here: a fixed
-token budget, sealed held-out documents, and an oracle that cannot profit from
-selection luck.
+\textbf{Report the token budget.} With a fixed number of chunks, the ranking reverses on tuning
+data, and Recall@5 and Recall@10 are highest for large chunks (post hoc). The control explains
+why: large chunks win when they put more text in front of the reader, and lose once the amount
+of text is equal or the recall of a random order is subtracted. A comparison of chunk sizes at
+a fixed number of chunks therefore mixes the quality of the chunks with the amount of text
+read. We recommend that such comparisons report the token budget, or both measures.
+% ledger: E1, E2
+
+\textbf{What the tool's gain is made of.} Most of the tool's gain over library defaults comes
+from reading pages that pdfplumber cannot read (RQ6, post hoc). pdfplumber placed the gold of
+\ManualScannedPlacementPdfplumber{} scanned questions in RQ5. In RQ6, the F1 gain comes from
+PDFs with some or all pages lacking a text layer. On the mixed PDFs, F1 rises by
+\RQsixMixedReplacedPageFOneDiff{} \RQsixMixedReplacedPageFOneCI{} where the answer lies on a
+page we turned into an image; where it lies only on pages with text, F1 shows no detectable gain
+(\RQsixMixedImageFreePageFOneDiff{} \RQsixMixedImageFreePageFOneCI{}). For scans, the check of
+the parser is thus what matters.
+% ledger: G2, H5, H10
+
+\textbf{What chunk size adds.} On digital PDFs, a suitable chunk size improves retrieval, but
+answer F1 did not follow (post hoc). Tuning LangChain's default size raised recall on both
+parsers on held-out set~1; for the other chunkers, tuning showed no detectable gain. On the
+MMLongBench-Doc documents with text on every page, tool and baseline differ only in chunk size.
+There, evidence-page hits rise by \RQsixTypePdfplumberMMLongBenchEvidencePageHitDiff{}
+\RQsixTypePdfplumberMMLongBenchEvidencePageHitCI{}, while the F1 difference is
+\RQsixTypePdfplumberMMLongBenchFOneDiff{} \RQsixTypePdfplumberMMLongBenchFOneCI{}.
+% ledger: G3, H5
+
+\textbf{Practical checks.} Two checks follow for similar PDFs. First, find the pages without a
+text layer before choosing a parser, and send such documents to one with OCR. Second, compare a
+library's default chunk size with the token budget in use.
+% ledger: G2, G3, H5
+
+\textbf{Answers and retrieval.} Answers follow retrieval in part, and the evidence is weak (post
+hoc). With both answering models, F1 and recall are positively correlated across the
+\RQfourSetups{} digital setups, without a test. With both, the setup with the largest chunks has
+the lowest F1 on held-out set~1. With Gemini it lost significantly to the best setup, but the
+two also differ in chunker. Three results do not fit a simple link. Two M1 sizes that are tied
+on recall differ in F1 with Gemini. With Claude Haiku~5.5, containment does not follow recall on
+tuning data. On scanned PDFs, one F1 difference between setups with different OCR survives
+correction, although recall shows no difference between the OCR settings. F1 and containment
+were also chosen after the Gemini answers existed.
+% ledger: F1, F2, F3, F4, F5, F6
+
+\textbf{Future work.} Four studies would test what this one leaves open. The first is a chooser
+that uses signals available without questions, or many more questions per document, tested under
+the same conditions: a fixed token budget, sealed documents and an oracle that does not profit
+from selection luck. The second is a larger, pre-registered study of answers, to see whether
+retrieval gains of this size change them. The third is a test of the tool's default mode, which
+sends every PDF to Docling, on real documents that mix digital and scanned pages. The fourth is
+a repetition with other languages, parsers and embedders.
+% ledger: C10, F4, H1, H3
