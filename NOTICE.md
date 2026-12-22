@@ -64,6 +64,7 @@ question text or model answer:
 - data/rq6/posthoc/A-LOCAL-20261217-3_memory_rows.csv
 - data/rq6/mmlb_document_counts.json (document counts, dataset revision and two SHA-256 values)
 - data/results/compute/compute_20261222.csv (hours and call counts of all run records)
+- data/results/compute/hardware_20261222.csv (time and peak memory per parser and chunker)
 
 The memory rows and the measures file have one row per question and setup: question id, PDF file name, set, and scores;
 the measures file also has the parser, tokens read, and the document type as MMLongBench-Doc names it. The haiku summary names

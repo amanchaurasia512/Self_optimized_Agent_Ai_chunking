@@ -1,0 +1,28 @@
+kind,name,version,machine,records,documents,timed,median_seconds,max_seconds,peak_ram_mb,gpu_peak_mb,failed
+chunker,docling_hybrid,,kaggle gpu,1,25,25,0.214,3.618,1057.9,0.0,0
+chunker,dynamic_token,,kaggle gpu,1,25,50,0.199,7.352,1165.6,0.0,0
+chunker,fixed_token,,kaggle gpu,23,66,849,0.169,4.363,1190.6,0.0,0
+chunker,fixed_token,,laptop,10,57,374,0.072,438.069,1157.1,0.0,0
+chunker,langchain_default,,kaggle gpu,2,56,112,0.131,2.784,1041.1,0.0,0
+chunker,langchain_default,,laptop,2,4,16,0.133,0.741,994.2,0.0,0
+chunker,langchain_recursive,,kaggle gpu,23,66,849,0.222,5.889,1141.8,0.0,0
+chunker,langchain_recursive,,laptop,7,57,350,0.092,2.361,1126.4,0.0,0
+chunker,llm_regex,,kaggle gpu,6,56,336,5.744,100.771,1192.4,0.0,0
+chunker,llm_regex,,laptop,3,4,24,2.923,21.956,1051.5,0.0,0
+chunker,method1_tree,,kaggle gpu,57,66,2148,0.249,14.053,1414.0,0.0,0
+chunker,method1_tree,,laptop,3,53,318,0.08,2.628,1335.6,0.0,0
+chunker,page,,kaggle gpu,2,56,112,0.138,3.175,1043.0,0.0,0
+chunker,page,,laptop,2,4,16,0.136,0.792,457.0,0.0,0
+chunker,paragraph_group,,kaggle gpu,1,25,25,0.587,9.46,1074.4,0.0,0
+chunker,recursive,,kaggle gpu,35,66,1521,0.348,9.85,1280.2,0.0,0
+chunker,recursive,,laptop,15,57,414,0.156,6.704,1256.9,0.0,0
+chunker,section_table,,kaggle gpu,1,25,50,0.24,5.543,1076.6,0.0,0
+chunker,semantic,,kaggle gpu,3,26,66,28.273,466.138,4495.1,6606.7,0
+chunker,semantic,,laptop,1,1,2,1555.421,1774.708,2792.8,0.0,0
+chunker,sentence,,kaggle gpu,6,56,336,2.677,29.486,1551.7,0.0,0
+chunker,sentence,,laptop,3,57,122,0.732,9.332,1668.6,0.0,0
+parser,docling,2.143.0,kaggle cpu,2,9,18,731.157,3237.29,9839.6,0.0,0
+parser,docling,2.143.0,kaggle gpu,6,119,151,19.242,301.599,8426.6,3946.6,0
+parser,docling,2.144.0,kaggle gpu,1,15,15,26.634,295.369,7817.3,2977.0,0
+parser,llamaparse,,laptop,3,3,5,20.905,32.87,210.6,0.0,0
+parser,pdfplumber,0.11.10,laptop,7,107,117,1.169,58.772,2866.2,0.0,0

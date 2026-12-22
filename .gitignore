@@ -83,6 +83,8 @@
 !/data/rq6/mmlb_document_counts.json
 !/data/results/compute/
 !/data/results/compute/compute_20261222.csv
+# T-24 (2026-12-22): time and peak memory per parser and chunker: numbers only
+!/data/results/compute/hardware_20261222.csv
 .venv/
 .env
 __pycache__/
