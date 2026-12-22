@@ -2,7 +2,8 @@
 generated from locked result files only (data/results/, runs/, and the manual facts as tagged); nothing is re-run.
 Based on the paper-v1.2 generator (paper/scripts/make_artifacts.py). Inputs frozen at paper-v1.2 are checked against
 docs/paper_checksums.txt as tagged; inputs made after the tag (held-out 2, extension, second embedder) are checked
-against docs/paper_checksums_v1.3.txt (paper-v1.3 lock) or by a checksummed run record. Outputs go to paper_ieee/generated/ only and are byte-identical
+against docs/paper_checksums_v1.3.txt (paper-v1.3 lock), and those of RQ6, Phase 3 and the chunk-size shares against
+docs/paper_checksums_v1.5.txt to v1.9.txt; an input that no list covers is refused. Outputs go to paper_ieee/generated/ only and are byte-identical
 between runs. --no-tag-check skips the tag checks (tests on fake data only)."""
 import argparse
 import hashlib
@@ -14,6 +15,7 @@ import shutil
 import subprocess
 import tempfile
 from datetime import datetime, timedelta, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pandas as pd
@@ -29,6 +31,7 @@ from src.eval.stats import LEVEL, RESAMPLES
 PROJECT = Path(__file__).resolve().parents[2]
 TAG, CHECKSUMS, OUTPUT = "paper-v1.2", "docs/paper_checksums.txt", "paper_ieee/generated"
 CHECKSUMS_LOCK = "docs/paper_checksums_v1.3.txt"  # paper-v1.3 lock (spec v1.2, 2026-11-24): the inputs made after TAG
+LATER_LISTS = [f"docs/paper_checksums_v1.{number}.txt" for number in range(5, 10)]  # RQ6, Phase 3, memory check, chunk-size shares
 KEYS = ["parser", "setting", "doc_id", "question_id"]
 DIGITS = dict(zip("0123456789", ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]))
 MARKS = ["*", "square*", "triangle*", "diamond*", "o", "square", "triangle"]
@@ -96,7 +99,6 @@ INPUTS = {
     "extension_versus": "data/results/ext/P4-EXT-20261119-2_versus_reference.csv",
     "extension_rules": "data/results/ext/diagnostics/rules_summary.csv",
     "robustness_rq3": "data/results/rob/P4-ROB-20261120-1_rq3.csv",
-    # not tracked: its SHA-256 is the recorded input of the checksummed record h2_drop (RECORD_LOCKED)
     "scores_h2": "data/results/p3/P3-H2-20261124-1.csv.gz",
     "aq_tuning": "data/results/aq/analysis_tuning.csv",
     "run_rq5b": "runs/P5-LOCAL-20261110-2.json",
@@ -108,9 +110,31 @@ INPUTS = {
     "run_h2_scores": "runs/P3-H2-20261124-1.json",
     "run_docling_headings": "runs/P1-RQ5-KN01-20261109-3.json",  # a variant that leaves the table mode at its default
 }
-LOCK_EXTENDED = {"sweep_tests", "sweep_crossover", "extension_versus", "extension_rules", "robustness_rq3", "run_sweep",
+LATER_INPUTS = {  # each must be listed in LATER_LISTS (spec v1.2 notes (bb), (ii), (kk) 5, (ll), (mm))
+    "rq6_comparisons": "data/rq6/A-LOCAL-20261209-5_analysis_comparisons.csv",
+    "rq6_analysis": "data/rq6/A-LOCAL-20261209-5_analysis.json",
+    "rq6_haiku": "data/haiku/A-LOCAL-20261209-6_haiku_summary.json",
+    "rq6_type_comparisons": "data/rq6/posthoc/A-LOCAL-20261213-3_doc_types_comparisons.csv",
+    "rq6_type_groups": "data/rq6/posthoc/A-LOCAL-20261213-3_doc_types_groups.csv",
+    "rq6_oracle": "data/rq6/posthoc/A-LOCAL-20261213-2_oracle.csv",
+    "closed_book": "data/rq6/posthoc/A-LOCAL-20261216-2_closed_book.csv",
+    "memory": "data/rq6/posthoc/A-LOCAL-20261217-3_memory.csv",
+    "memory_rows": "data/rq6/posthoc/A-LOCAL-20261217-3_memory_rows.csv",
+    "mc_summary": "data/results/rq1_mc/P4-MC-20261213-1_summary.csv",
+    "gain_bounds": "data/results/rq1_mc/P4-BOUND-20261213-1_gain_bounds.csv",
+    "side_750": "data/results/h2/P4-H2-20261213-7_side.csv",
+    "side_750_record": "runs/P4-H2-20261213-7.json",  # names the tuning winner at this budget
+    "exclusion_750": "data/results/h2/P4-H2-20261213-8_exclusion.csv",
+    "pooled_750": "data/results/h2/P4-H2-20261213-9_pooled.csv",
+    "side_2000": "data/results/h2/P4-H2-20261213-13_side.csv",
+    "side_2000_record": "runs/P4-H2-20261213-13.json",
+    "exclusion_2000": "data/results/h2/P4-H2-20261213-14_exclusion.csv",
+    "pooled_2000": "data/results/h2/P4-H2-20261213-15_pooled.csv",
+    "chunk_shares": "data/results/chunk_shares/P2-SHARES-20261222-2.csv",
+}
+INPUTS |= LATER_INPUTS
+LOCK_EXTENDED = {"scores_h2", "sweep_tests", "sweep_crossover", "extension_versus", "extension_rules", "robustness_rq3", "run_sweep",
                  "run_h2_pdfplumber", "run_h2_docling", "run_h2_gold", "run_h2_droprule", "run_h2_scores", "run_docling_headings"}
-RECORD_LOCKED = {"scores_h2": "h2_drop"}
 TAGGED_INPUTS = {"manual", "split"}  # removed or extended (held-out 2 rows) since the tag: read with git show <TAG>:<path>, checked against the tagged checksum file
 AFTER_TAG = LOCK_EXTENDED | {key for key in INPUTS if key.startswith(("h2_", "ext_", "rob_"))}  # checked against CHECKSUMS_LOCK
 H2_SETS = {"h2_drop": "Drop rule", "h2_sensitivity": "Sensitivity", "h2_certain": "Certain-only"}  # gold variants, spec v1.2
@@ -307,26 +331,30 @@ def listed_checksums(text):
     return {path.lstrip("*").strip(): digest for digest, path in entries}
 
 
+def checksum_lists(root, key, tag_check=True):
+    """{list: its entries} an input is checked against: CHECKSUMS as tagged (frozen at TAG), CHECKSUMS_LOCK (AFTER_TAG), or
+    every list of LATER_LISTS that names it (LATER_INPUTS; {} if none does)."""
+    def listing(path):
+        text = Inputs(root).git("show", f"{TAG}:{path}") if tag_check and path == CHECKSUMS else (Path(root) / path).read_text(encoding="utf-8")
+        return listed_checksums(text)
+    paths = LATER_LISTS if key in LATER_INPUTS else [CHECKSUMS_LOCK if key in AFTER_TAG else CHECKSUMS]
+    return {path: listed for path in paths if INPUTS[key] in (listed := listing(path))}
+
+
 def verify(root, keys, tag_check=True):
-    """Exit with every problem listed if an input is not in its checksum file, is missing, or differs from it: inputs
-    frozen at TAG against CHECKSUMS as tagged, inputs made after it (AFTER_TAG) against CHECKSUMS_LOCK."""
-    read = Inputs(root)
-    listing = read.git("show", f"{TAG}:{CHECKSUMS}") if tag_check else (Path(root) / CHECKSUMS).read_text(encoding="utf-8")
-    lists = {CHECKSUMS: listed_checksums(listing),
-             CHECKSUMS_LOCK: listed_checksums((Path(root) / CHECKSUMS_LOCK).read_text(encoding="utf-8"))}
-    problems = []
+    """Exit with every problem listed if an input is in no checksum list it may be checked against, is missing, or
+    differs from a list that names it."""
+    read, problems = Inputs(root), []
     for key in sorted(keys):
-        relative, checksums = INPUTS[key], CHECKSUMS_LOCK if key in AFTER_TAG else CHECKSUMS
-        listed = lists[checksums]
-        if key in RECORD_LOCKED:
-            record = INPUTS[RECORD_LOCKED[key]]
-            checksums, listed = record, {each["path"]: each["sha256"] for each in read.json(RECORD_LOCKED[key])["inputs"]}
-        if relative not in listed:
-            problems.append(f"not in {checksums}: {relative}")
+        relative, lists = INPUTS[key], checksum_lists(root, key, tag_check)
+        if not lists:
+            problems.append(f"not covered by any checksum list: {relative}")
         elif not (key in TAGGED_INPUTS or read.path(key).exists()):
             problems.append(f"missing: {relative}")
-        elif (actual := hashlib.sha256(read.raw(key)).hexdigest()) != listed[relative]:
-            problems.append(f"checksum mismatch: {relative}\n  listed {listed[relative]}\n  actual {actual}")
+        else:
+            actual = hashlib.sha256(read.raw(key)).hexdigest()
+            problems += [f"checksum mismatch: {relative}\n  listed {listed[relative]} ({path})\n  actual {actual}"
+                         for path, listed in lists.items() if listed[relative] != actual]
     if problems:
         raise SystemExit("inputs failed verification; nothing written:\n" + "\n".join(problems))
 
@@ -1389,6 +1417,270 @@ def spec_facts(read):
     return {}, numbers
 
 
+# --- RQ6, Phase 3, closed-book and memory checks, chunk-size shares (post hoc; spec v1.2 notes (u) to (mm)) ----------
+
+KIND_NAMES = {"mmlb": "MMLongBench", "mixed": "Mixed"}
+MEASURE_NAMES = {"evidence_page_hit": "evidence page hit", "word_for_word": "word for word", "gold_contained": "gold contained",
+                 "f1": "token F1", "answer_contained": "answer contained", "not_found": "not found",
+                 "unanswerable_not_found": "unanswerable, not found"}
+RETRIEVAL_MEASURES = ("evidence_page_hit", "word_for_word", "gold_contained")
+RQ6_SETUPS = {"tool": "Tool (LC-256)", "baseline": "Baseline (LC-def)", "top_method1_tree": "M1-256", "top_recursive": "Rec-256o64",
+              "top_fixed_token": "FT-256"}  # settings: src/agent/rq6.py SETUPS
+TYPE_NAMES = {"no_text_layer": "No text layer (Docling)", "docling_some_text": "Some pages without text (Docling)",
+              "pdfplumber": "Text layer on every page (pdfplumber)"}
+HAIKU = "claude-haiku-5-5"
+SET_NAMES = {"mmlb_answerable": "MMLongBench, answerable", "mmlb_unanswerable": "MMLongBench, unanswerable", "mixed": "Mixed"}
+BUDGET_KEYS = {750: "750", 2000: "2000"}
+SHARE_SETS = {"tuning": "Tuning", "held-out 1": "HeldOutOne", "held-out 2": "HeldOutTwo", "RQ6 mmlb": "RQsixMMLongBench", "RQ6 mixed": "RQsixMixed"}
+
+
+def half_up(row):
+    """An RQ6 comparison with its values, locked at 4 decimals, rounded half up to 3 as in RESULTS.md (0.0595 -> 0.060;
+    binary rounding gives 0.059); -0.0 becomes 0."""
+    return {**row, **{key: float(Decimal(str(row[key])).quantize(Decimal("0.001"), ROUND_HALF_UP)) + 0.0 for key in ("difference", "low", "high")}}
+
+
+def difference(row, low="low", high="high", value="difference"):
+    return f"{signed(row[value])} {interval(row[low], row[high])}"
+
+
+def comparison_numbers(name, row, source):
+    """Difference, interval, documents and questions of one tool-minus-baseline comparison."""
+    return {f"{name}Diff": (signed(row["difference"]), source), f"{name}CI": (interval(row["low"], row["high"]), source),
+            f"{name}Documents": (int(row["documents"]), source), f"{name}Questions": (int(row["questions"]), source)}
+
+
+def sizes(row, other=None):
+    """'95 / 286', with the other model's questions in parentheses where they differ."""
+    note = f" ({int(other['questions'])})" if other is not None and other["questions"] != row["questions"] else ""
+    return f"{int(row['documents'])} / {int(row['questions'])}{note}"
+
+
+def rq6(read):
+    """RQ6 main result: the Holm family of ten, the same answer measures with Claude Haiku (outside the family), and the
+    document means of every setup."""
+    family, haiku = read.csv("rq6_comparisons"), read.json("rq6_haiku")["rq6"]
+    claude = {(row["kind"], row["measure"]): half_up(row) for row in haiku["tool_minus_baseline_outside_holm"]}
+    source, haiku_source, means_source = INPUTS["rq6_comparisons"], INPUTS["rq6_haiku"], INPUTS["rq6_analysis"]
+    numbers, groups = {"RQsixComparisons": (len(family), source)}, {"Retrieval": [], "Answers": []}
+    for row in map(half_up, family.to_dict("records")):
+        kind, measure = KIND_NAMES[row["kind"]], row["measure"]
+        name, other, holm_p = f"{kind}{letters(measure)}", claude.get((row["kind"], measure)), holm_text(row["holm_p"], len(family))
+        numbers |= comparison_numbers(f"RQsix{name}", row, source) | {f"RQsix{name}Holm": (holm_p, source)}
+        if other:
+            numbers |= comparison_numbers(f"RQsixHaiku{name}", other, haiku_source) | {f"RQsixHaiku{name}P": (holm_text(other["p"], 1), haiku_source)}
+        groups["Retrieval" if measure in RETRIEVAL_MEASURES else "Answers"].append(
+            [f"{kind}, {MEASURE_NAMES[measure]}", sizes(row, other), difference(row), holm_p,
+             *((difference(other), holm_text(other["p"], 1)) if other else ("--", "--"))])
+    if len(family) != 10 or len(claude) != len(groups["Answers"]):
+        raise ValueError("RQ6: the Holm family is not the ten comparisons, or Haiku's differ from the answer measures")
+    means = read.json("rq6_analysis")["retrieval_document_means_all_setups"]
+    numbers |= {f"RQsix{letters(setup)}{KIND_NAMES[kind]}{letters(measure)}Mean":
+                (f"{value:,.0f}" if measure == "tokens_read" else fixed(value), means_source)
+                for setup in RQ6_SETUPS for kind, values in means[setup].items() for measure, value in values.items()}
+    numbers |= {f"RQsixHaiku{letters(setup)}{KIND_NAMES[kind]}{letters(measure)}Mean": (fixed(value), haiku_source)
+                for setup in ("tool", "baseline") for kind, values in haiku["document_means"][setup].items() for measure, value in values.items()}
+    main = grouped_tabular("lrllll", ["Tool minus baseline", "Docs / questions", r"Gemini [95\%]", "Holm $p$", r"Haiku [95\%]", "$p$"], groups)
+    columns = [("mmlb", "evidence_page_hit"), ("mmlb", "word_for_word"), ("mixed", "gold_contained")]
+    setups = tabular("lrrr", ["Document means", *(f"{KIND_NAMES[kind]}, {MEASURE_NAMES[measure]}" for kind, measure in columns)],
+                     [[label, *(fixed(means[setup][kind][measure]) for kind, measure in columns)] for setup, label in RQ6_SETUPS.items()])
+    return {"tables/rq6.tex": f"{main}\n\\vspace{{6pt}}\n\n{setups}"}, numbers
+
+
+def rq6_types(read):
+    """RQ6 by document type: tool minus baseline per type; comparisons without a paired question are left out."""
+    frame, counts = read.csv("rq6_type_comparisons"), read.csv("rq6_type_groups").set_index(["group", "kind"])["documents"]
+    frame, source = frame[frame["difference"].notna()], INPUTS["rq6_type_comparisons"]
+    numbers = {f"RQsixType{letters(group)}{KIND_NAMES[kind]}Files": (int(count), INPUTS["rq6_type_groups"]) for (group, kind), count in counts.items()}
+    numbers |= {f"RQsix{KIND_NAMES[kind]}Files": (int(count), INPUTS["rq6_type_groups"]) for kind, count in counts.groupby(level="kind").sum().items()}
+    groups = {}
+    for group, label in TYPE_NAMES.items():
+        part = frame[frame["group"] == group]
+        claude = {(row["kind"], row["measure"]): half_up(row) for row in part[part["llm"] == HAIKU].to_dict("records")}
+        rows = groups.setdefault(f"{label}: " + ", ".join(f"{count} {KIND_NAMES[kind]}" for kind, count in counts[group].sort_index(ascending=False).items()) + " files", [])
+        for row in map(half_up, part[part["llm"] != HAIKU].to_dict("records")):
+            name, other = f"{letters(group)}{KIND_NAMES[row['kind']]}{letters(row['measure'])}", claude.get((row["kind"], row["measure"]))
+            numbers |= comparison_numbers(f"RQsixType{name}", row, source) | (comparison_numbers(f"RQsixHaikuType{name}", other, source) if other else {})
+            rows.append([f"{KIND_NAMES[row['kind']]}, {MEASURE_NAMES[row['measure']]}", sizes(row, other), difference(row),
+                         difference(other) if other else "--"])
+    return {"tables/rq6_types.tex": grouped_tabular("lrll", ["Tool minus baseline", "Docs / questions", r"Gemini [95\%]", r"Haiku [95\%]"], groups)}, numbers
+
+
+def scope_name(analysis):
+    """'held-out 2, drop rule / primary' -> 'HeldOutTwoDropRulePrimary'; a closing remark in brackets is dropped."""
+    return letters(re.sub(r"\s\((?:added|secondary).*$", "", analysis))
+
+
+def seeds_and_bounds(read):
+    """RQ1 per scope: the lower ends over the seeds and the seeds with GO (Monte Carlo), the upper end and the minimum
+    detectable effect of the locked analysis (gain bounds)."""
+    seeds, bounds = read.csv("mc_summary"), read.csv("gain_bounds")
+    source, bound_source = INPUTS["mc_summary"], INPUTS["gain_bounds"]
+    numbers = {"RobSeedsScopes": (len(seeds), source), "RobSeedsPerScope": (one_value(seeds["seeds"]), source),
+               "RobSeedsReproduced": (int(seeds["reproduced"].eq(True).sum()), source), "RobSeedsGoTotal": (int(seeds["go_seeds"].sum()), source),
+               "RobSeedsGapRange": (f"{signed(seeds['gap_min'].min())} to {signed(seeds['gap_max'].max())}", source)}
+    for row in seeds.to_dict("records"):
+        numbers |= {f"RobSeeds{scope_name(row['analysis'])}LowRange": (low_range(row), source),
+                    f"RobSeeds{scope_name(row['analysis'])}Go": (int(row["go_seeds"]), source)}
+    for row in bounds.to_dict("records"):
+        numbers |= {f"RobBound{scope_name(row['analysis'])}Upper": (fixed(row["high"]), bound_source),
+                    f"RobBound{scope_name(row['analysis'])}MDE": (fixed(row["mde"]), bound_source)}
+    return {}, numbers
+
+
+def one_value(series):
+    values = set(series)
+    if len(values) != 1:
+        raise ValueError(f"expected one value, found {sorted(values)}")
+    return values.pop()
+
+
+def low_range(row):
+    return f"{fixed(row['low_min'])} to {fixed(row['low_max'])}"
+
+
+def budget_sets(read, side):
+    """Side-table rows with their set: held-out set 1, or the gold variant of the row's scores run (H2_SETS records)."""
+    variants = {read.json(key)["stack"]["scores_run"]: label for key, label in H2_SETS.items()}
+    return [(variants.get(row["scores_run"]), row) for row in side.to_dict("records")]
+
+
+def winner_recall(row, column="tuning_winner_recall"):
+    """The tuning winner's recall, or the note why it has none ('does not fit at 750')."""
+    note = row.get("tuning_winner_note")
+    if pd.isna(row[column]) != isinstance(note, str):
+        raise ValueError("a tuning winner needs either a recall or a note")
+    return note if isinstance(note, str) else fixed(row[column])
+
+
+def rq1_budgets(read):
+    """RQ1 at 750 and 2,000 tokens: held-out sets, the HR-page check and the pooled secondary gap."""
+    numbers = {}
+    for budget, key in BUDGET_KEYS.items():
+        name, stack = f"RobBudget{letters(budget)}", read.json(f"side_{key}_record")["stack"]
+        if stack["budget"] != budget:
+            raise ValueError(f"side_{key} was not run at {budget}")
+        numbers[f"{name}TuningWinner"] = (short(stack["tuning_winner"]), INPUTS[f"side_{key}_record"])
+        for variant, row in budget_sets(read, read.csv(f"side_{key}")):
+            place = f"{name}{'HTwo' + letters(variant) if variant else 'HeldOutOne'}"
+            numbers |= {f"{place}{part}": (value, INPUTS[f"side_{key}"]) for part, value in {
+                "Setups": row["setups"], "Documents": row["documents"], "Questions": row["questions"], "Best": short(row["best_single"]),
+                "BestRecall": fixed(row["best_single_recall"]), "Tied": row["tied_with_best"], "Oracle": fixed(row["oracle"]),
+                "Gap": signed(row["gap"]), "GapCI": interval(row["gap_low"], row["gap_high"]), "Decision": row["decision"],
+                "TuningWinnerRecall": winner_recall(row)}.items()}
+        checks = read.csv(f"exclusion_{key}").set_index("questions_set")
+        for label, row in zip(("With", "Without"), (checks.loc["all"], checks.drop("all").iloc[0])):
+            numbers |= {f"{name}HRCheck{label}{part}": (value, INPUTS[f"exclusion_{key}"]) for part, value in {
+                "Questions": row["questions"], "Gap": signed(row["gap"]), "GapCI": interval(row["gap_low"], row["gap_high"]),
+                "Decision": row["decision"]}.items()}
+        pooled = read.csv(f"pooled_{key}").iloc[0]
+        parts = {"Documents": pooled["documents"], "Questions": pooled["questions"], "TuningWinnerRecall": winner_recall(pooled, "tuning_winner"),
+                 "Decision": pooled["decision_secondary"]}
+        if pd.notna(pooled["gap_low"]):
+            parts |= {"Oracle": fixed(pooled["oracle"]), "Gap": signed(pooled["gap_oracle_minus_tuning_winner"]),
+                      "GapCI": interval(pooled["gap_low"], pooled["gap_high"])}
+        numbers |= {f"{name}Pooled{part}": (value, INPUTS[f"pooled_{key}"]) for part, value in parts.items()}
+    return {}, numbers
+
+
+def rq6_oracle(read):
+    """RQ1's cross-fitted oracle over the four RQ6 setups with the same parsed text."""
+    numbers, source = {}, INPUTS["rq6_oracle"]
+    for row in read.csv("rq6_oracle").to_dict("records"):
+        name = f"RobRQsix{letters(row['measure'])}{letters(row['gap'])}"
+        numbers |= {f"{name}{part}": (value, source) for part, value in {
+            "Baseline": RQ6_SETUPS[row["baseline"]], "Documents": row["documents"], "Questions": row["questions"], "Gap": signed(row["gap_mean"]),
+            "GapCI": interval(row["low"], row["high"]), "GapRange": f"{signed(row['gap_min'])} to {signed(row['gap_max'])}",
+            "LowRange": low_range(row), "SeedsDetected": row["seeds_gain_detected"], "Seeds": row["seeds"]}.items()}
+    return {}, numbers
+
+
+def rq1_robust(read):
+    """RQ1 robustness table: seeds, bounds and MDE at 1,250 tokens, the other budgets, the second embedder, the RQ6 PDFs."""
+    seeds, bounds = (read.csv(key).set_index("analysis") for key in ("mc_summary", "gain_bounds"))
+    rule = lambda low: "GO" if low > 0 else "NO-GO"
+    main = {"Held-out set~1": "held-out 1 / primary", **{f"Held-out set~2, {label.lower()}": f"held-out 2, {label.lower()} / primary" for label in H2_SETS.values()},
+            r"Pooled$^\dagger$": "pooled held-out 1 + 2 (secondary)", "Tuning": "tuning, all tuning / primary"}
+    groups = {"1,250 tokens, primary choice set": [
+        [label, difference(bounds.loc[scope], value="gap"), rule(bounds.loc[scope, "low"]), low_range(seeds.loc[scope]),
+         f"{seeds.loc[scope, 'go_seeds']} / {seeds.loc[scope, 'seeds']}", fixed(bounds.loc[scope, "mde"])]
+        for label, scope in main.items()]}
+    for budget, key in BUDGET_KEYS.items():
+        rows = groups.setdefault(f"{budget:,} tokens, primary choice set", [])
+        for variant, row in budget_sets(read, read.csv(f"side_{key}")):
+            rows.append([f"Held-out set~2, {variant.lower()}" if variant else "Held-out set~1", difference(row, "gap_low", "gap_high", "gap"),
+                         row["decision"], "--", "--", "--"])
+        pooled = read.csv(f"pooled_{key}").iloc[0]
+        found = pd.notna(pooled["gap_low"])
+        rows.append([r"Pooled$^\dagger$", difference(pooled, "gap_low", "gap_high", "gap_oracle_minus_tuning_winner") if found else pooled["decision_secondary"],
+                     pooled["decision_secondary"] if found else "--", "--", "--", "--"])
+    nomic = read.csv("rob_rq1").query("embedder == 'nomic'")
+    groups["Second embedder (nomic), tuning, 1,250 tokens"] = [
+        [display(row["retriever"]) + (", without Indian" if row["variant"] == "without Indian" else ""), difference(row, "gap_low", "gap_high", "gap"),
+         rule(row["gap_low"]), "--", "--", "--"] for row in nomic.to_dict("records")]
+    groups["RQ6 PDFs, four setups with the same parsed text, 1,250 tokens"] = [
+        [f"{MEASURE_NAMES[row['measure']].capitalize()}, oracle minus " + ("tool" if row["gap"] == "oracle_minus_tool" else f"best single, {RQ6_SETUPS[row['baseline']]}"),
+         difference(row, value="gap_mean"), rule(row["low"]), low_range(row), f"{row['seeds_gain_detected']} / {row['seeds']}", "--"]
+        for row in read.csv("rq6_oracle").to_dict("records")]
+    header = ["Check", r"Gap [95\%]", "Rule", "Lower end over seeds", "Seeds GO", "MDE"]
+    return {"tables/rq1_robust.tex": grouped_tabular("lllllr", header, groups)}, {}
+
+
+ANSWER_COLUMNS = ("f1", "answer_contained", "not_found", "unanswerable_not_found")
+
+
+def closed_memory(read):
+    """Closed-book and memory checks on the same sampled questions, per question set and document-name group."""
+    closed, memory = read.csv("closed_book"), read.csv("memory")
+    everything = memory[(memory["name_group"] == "all") & (memory["setup"] != "memory")].drop(columns="name_group")
+    if not everything.sort_values(["set", "setup"]).reset_index(drop=True).equals(closed.sort_values(["set", "setup"]).reset_index(drop=True)):
+        raise ValueError("the memory table repeats the closed-book table with other values")
+    prefixes = {"closed_book": ("ClosedBook", ""), "memory": ("Memory", ""), "tool": ("ClosedBook", "Tool"), "baseline": ("ClosedBook", "Baseline")}
+    numbers = {}
+    for row in memory.to_dict("records"):
+        prefix, setup = prefixes[row["setup"]]
+        source = INPUTS["memory" if row["setup"] == "memory" or row["name_group"] != "all" else "closed_book"]
+        place = ("" if row["name_group"] == "all" else letters(row["name_group"])) + letters(SET_NAMES[row["set"]])
+        measures = {"NotFound" if column == "unanswerable_not_found" else letters(column): (fixed(row[column]), source)
+                    for column in ANSWER_COLUMNS if pd.notna(row[column])}
+        numbers |= {f"{prefix}{place}{setup}{part}": value for part, value in measures.items()}
+        numbers |= {f"{prefix}{place}{part}": (row[part.lower()], source) for part in ("Documents", "Questions") if not setup}
+    answered = read.csv("memory_rows").query("setup == 'memory' and set == 'mmlb_unanswerable'")["unanswerable_not_found"]
+    numbers["MemoryMMLongBenchUnanswerableAnswered"] = (int((answered == 0).sum()), INPUTS["memory_rows"])
+    labels = [("closed_book", "all", "Empty context"), ("memory", "all", "Own knowledge allowed"),
+              ("memory", "descriptive_name", "\\quad descriptive file names"), ("memory", "hex_name", "\\quad hexadecimal file names"),
+              ("tool", "all", "Tool's context"), ("baseline", "all", "Baseline's context")]
+    cell, groups = memory.set_index(["set", "setup", "name_group"]), {}
+    for name, label in SET_NAMES.items():
+        present = [(text, cell.loc[(name, setup, group)]) for setup, group, text in labels if (name, setup, group) in cell.index]
+        if (name, "memory", "hex_name") not in cell.index:  # every name is descriptive: that row would repeat the one above
+            present = [(text, row) for text, row in present if "descriptive" not in text]
+        groups[label] = [[text, sizes(row), *("--" if pd.isna(row[column]) else fixed(row[column]) for column in ("f1", "answer_contained")),
+                          fixed(row["not_found"] if pd.notna(row["not_found"]) else row["unanswerable_not_found"])] for text, row in present]
+    return {"tables/closed_memory.tex": grouped_tabular("lrrrr", ["Gemini answers with", "Docs / questions", "Token F1", "Answer contained", "Not found"], groups)}, numbers
+
+
+def chunk_shares(read):
+    """Share of langchain_recursive 256 chunks above their 256-token target per set and parser, and the largest chunk of
+    the other size-256 primary chunkers (superseded *_v11 prefix outputs left out)."""
+    frame, source = read.csv("chunk_shares"), INPUTS["chunk_shares"]
+    langchain = frame["setting"] == "langchain_recursive_size256_overlap0_noprefix"
+    percent = lambda share: f"{100 * share:.1f}\\%"
+    numbers = {}
+    for row in frame[langchain].to_dict("records"):
+        numbers |= {f"ChunkSize{SHARE_SETS[row['set']]}{letters(row['parser'])}{part}": (value, source) for part, value in {
+            "Documents": row["documents"], "Chunks": f"{row['chunks']:,}", "Above": f"{row['above_256']:,}", "Share": percent(row["share_above_256"]),
+            "Largest": row["largest_chunk"], "NextLargest": int(row["next_largest_chunk"])}.items()}
+    scored = frame[langchain & ~frame["set"].str.startswith("RQ6")]["share_above_256"]
+    every = frame[langchain]["share_above_256"]
+    others = frame[~langchain & ~frame["setting"].str.contains(r"_v\d+$")]
+    plain = others[others["setting"].str.endswith("_noprefix")]
+    return {}, numbers | {"ChunkSizeShareRange": (f"{percent(scored.min())} to {percent(scored.max())}", source),
+                          "ChunkSizeShareRangeWithRQsix": (f"{percent(every.min())} to {percent(every.max())}", source),
+                          "ChunkSizeOthersLargest": (int(plain["largest_chunk"].max()), source),
+                          "ChunkSizeOthersLargestWithPrefix": (int(others["largest_with_prefix"].max()), source)}
+
+
 BUILDERS = {
     spec_facts: set(),
     rq1: {"p4_final", "p4_primary", "tuning_p4", "h2_pooled"} | {key + part for key in H2_SETS for part in ("", "_setups")},
@@ -1419,6 +1711,14 @@ BUILDERS = {
     rq3_controls: {"sweep_tests", "sweep_crossover"},
     disclosures: {"aq_held_out", "aq_tuning", "aq_scanned", "rq5_digital", "rq5_chunker", "extension_versus", "extension_rules",
                   "robustness_rq3", "tuning_p4", "held_out_no_indian"},
+    rq6: {"rq6_comparisons", "rq6_analysis", "rq6_haiku"},
+    rq6_types: {"rq6_type_comparisons", "rq6_type_groups"},
+    seeds_and_bounds: {"mc_summary", "gain_bounds"},
+    rq1_budgets: {f"{part}_{key}{end}" for key in BUDGET_KEYS.values() for part, end in (("side", ""), ("side", "_record"), ("exclusion", ""), ("pooled", ""))} | set(H2_SETS),
+    rq6_oracle: {"rq6_oracle"},
+    rq1_robust: {"mc_summary", "gain_bounds", "rob_rq1", "rq6_oracle"} | {f"{part}_{key}" for key in BUDGET_KEYS.values() for part in ("side", "pooled")} | set(H2_SETS),
+    closed_memory: {"closed_book", "memory", "memory_rows"},
+    chunk_shares: {"chunk_shares"},
     timeline: {"github_page1", "github_page2", "pdfplumber_record", "chunking_final_record", "p3_final_record", "p4_final", "run_rq5b", "fixedk_record", "run_sweep", "run_h2_pdfplumber", "run_h2_docling", "run_h2_gold", "run_h2_droprule", "run_h2_scores", "h2_drop"},
 }
 
@@ -1444,6 +1744,16 @@ FLOATS = {  # table body -> (label, caption, wide)
     "docling_settings": ("tab:docling", r"Docling settings; \texttt{table\_mode} as recorded in a variant run that leaves it at its default.", False),
     "grid": ("tab:chunkers", "Chunker grid (bold: primary choice set of RQ1).", True),
     "deviations": ("tab:deviations", "Deviations, corrections and disclosures recorded in the specification.", True),
+    "rq6": ("tab:rq6", r"RQ6, post hoc: the tool minus library defaults (baseline) on unseen PDFs (Mixed: contracts with part of their pages turned into images), hybrid retrieval at 1,250 tokens, with 95\% document "
+            r"bootstrap intervals. Holm's correction covers the \RQsixComparisons{} comparisons in the Gemini columns (retrieval uses no model); Haiku is a check "
+            r"outside it, its questions in parentheses where they differ. Below: document means of every setup.", True),
+    "rq6_types": ("tab:rq6types", r"RQ6 by document type (post hoc, descriptive, no correction): tool minus baseline with 95\% document bootstrap intervals. "
+                  r"Comparisons without a shared question are left out; Haiku's questions in parentheses where they differ.", True),
+    "rq1_robust": ("tab:rq1robust", r"RQ1 under other seeds, budgets, embedder and documents. All rows but the locked 1,250-token gaps are descriptive or post hoc. Lower end: range over "
+                   r"\RobSeedsPerScope{} further seeds with the oracle's ties broken at random (the locked gaps break them by setup name). Rule and Seeds GO apply the pre-registered threshold, for reference only outside "
+                   r"the 1,250-token held-out rows. The upper end of an interval bounds the gain the data support; MDE: minimum detectable effect. $^\dagger$Secondary: oracle minus the tuning winner.", True),
+    "closed_memory": ("tab:closedmemory", r"Closed-book and memory checks (post hoc, descriptive): document means of Gemini's answers to the same sampled "
+                      r"questions. Own knowledge allowed: no context, only the document's file name.", True),
     "key": ("tab:key", "Short names used in the tables.", True),
 }
 
@@ -1502,6 +1812,7 @@ def winner_rank(name):
     return "TuningWinner" in name and not name.startswith("RQonePooled")
 
 
+LATER_ROBUSTNESS = ("RobSeeds", "RobBound", "RobBudget", "RobRQsix")
 SHEET = [  # (heading, macro filter); a heading without a filter has no generated input yet
     ("RQ1: held-out 1", lambda name: name.startswith("RQone") and not name.startswith(("RQoneHTwo", "RQonePooled", "RQoneHRCheck"))
      and not winner_rank(name)),
@@ -1513,7 +1824,17 @@ SHEET = [  # (heading, macro filter); a heading without a filter has no generate
     ("RQ3", lambda name: name.startswith("RQthree")),
     ("RQ4 (answer quality)", lambda name: name.startswith(("RQfour", "Judge", "AQ"))),
     ("RQ5", lambda name: name.startswith("RQfive")),
-    ("Extension / robustness", lambda name: name.startswith("Rob")),
+    ("Extension / robustness", lambda name: name.startswith("Rob") and not name.startswith(LATER_ROBUSTNESS)),
+    ("RQ1: seeds (Monte Carlo)", lambda name: name.startswith("RobSeeds")),
+    ("RQ1: gain bounds and minimum detectable effect", lambda name: name.startswith("RobBound")),
+    ("RQ1 at 750 and 2,000 tokens", lambda name: name.startswith("RobBudget")),
+    ("RQ1 on the RQ6 PDFs", lambda name: name.startswith("RobRQsix")),
+    ("RQ6: tool minus baseline (Gemini, Holm) and setup means", lambda name: name.startswith("RQsix") and not name.startswith(("RQsixHaiku", "RQsixType"))),
+    ("RQ6: Haiku check (outside the Holm family)", lambda name: name.startswith("RQsixHaiku") and not name.startswith("RQsixHaikuType")),
+    ("RQ6: document types", lambda name: name.startswith(("RQsixType", "RQsixHaikuType"))),
+    ("Closed-book check", lambda name: name.startswith("ClosedBook")),
+    ("Memory check", lambda name: name.startswith("Memory")),
+    ("Chunk-size shares (LangChain recursive 256 unless named)", lambda name: name.startswith("ChunkSize")),
     ("Released tool", None),
 ]
 
@@ -1552,7 +1873,7 @@ def build(root, out, builders=BUILDERS, tag_check=True):
                                               for name, (value, source) in numbers.items()})
     manifest = [f"{hashlib.sha256(text.encode('utf-8')).hexdigest()}  {path}" for path, text in sorted(files.items())]
     manifest += ["", "inputs:"] + [f"{hashlib.sha256(read.raw(key)).hexdigest()}  {INPUTS[key]}" + (f" (as tagged {TAG})" if key in TAGGED_INPUTS else "")
-                                    + (f" ({CHECKSUMS_LOCK})" if key in AFTER_TAG else "") for key in sorted(keys)]
+                                    + (f" ({', '.join(checksum_lists(root, key))})" if key in AFTER_TAG | set(LATER_INPUTS) else "") for key in sorted(keys)]
     files["MANIFEST.txt"] = "\n".join(manifest) + "\n"
     out.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".generated-", dir=out.parent))
