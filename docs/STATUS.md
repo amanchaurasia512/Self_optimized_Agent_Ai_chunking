@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-34 is finished and waits for review and commit.
+None. T-34 is finished and committed.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -87,4 +87,4 @@ Closed on 2026-12-22:
 | S3 recheck | Recheck of audit S3 (docs/audit/recheck_S3.md); R1 to R10 fixed in T-32 and T-33; R11 stays for paper_conf | 08dccb8 |
 | T-32 | Upper end 0.100 (dense only, original grid) in Results and Discussion; ledger C4 | 1c1496d |
 | T-33 | Recheck fixes R1 to R10: bound examples, "sealed" defined, recall in the RQ4 table, RQ2 answer, appendix layout (25 pages) | 1c1496d |
-| T-34 | Gemini containment row in the RQ4 correlation table; ledger F3 | not committed yet |
+| T-34 | Gemini containment row in the RQ4 correlation table; ledger F3 | 610251a |
