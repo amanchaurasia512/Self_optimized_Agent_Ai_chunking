@@ -49,9 +49,9 @@ cutting documents. Shaukat et al.~\cite{shaukat2026systematic} test thirty-six s
 methods with five embedders and report that methods aware of content beat plain fixed-length
 splitting, with paragraph groups in first place overall. \'Smigielski et
 al.~\cite{smigielski2026chunking} note that new chunkers are often built for narrow use cases and
-are hard to compare with each other. Qu et al.~\cite{qu2025semantic} question one popular idea: over
-three retrieval tasks, the gains from semantic chunking were not consistent enough to justify its
-computational cost. Other work proposes new chunking methods. HiChunk~\cite{lu2025hichunk} uses
+are hard to compare with each other. Qu et al.~\cite{qu2025semantic} test semantic chunking on three
+retrieval tasks and find its gains too small and uneven to warrant the extra computation. Other work
+proposes new chunking methods. HiChunk~\cite{lu2025hichunk} uses
 fine-tuned language models to structure a document on several levels and merges units at retrieval
 time. MoC~\cite{zhao2025moc} guides chunkers to output regular expressions and introduces two
 direct measures of chunk quality. StrucChunk~\cite{singh2026strucchunk} represents legal texts as

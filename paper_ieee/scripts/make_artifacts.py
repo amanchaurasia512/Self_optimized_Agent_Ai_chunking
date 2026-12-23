@@ -230,7 +230,7 @@ LATER_DISCLOSURES = [  # recorded after the tag, or named only later: anchored t
     ("deviation", ["## AQ result (2026-11-12)", "- Primary measure token F1 (document means"],
      "Token F1 and containment, not in the frozen answer-quality design, used as primary measures; the judge was the design's only measure."),
     ("correction", ["## Errata (2026-11-15, distributed data)"],
-     "Erratum: some tracked files hold dataset text, and the repository then had no licence file."),
+     "Erratum: some tracked files hold dataset text, and the repository then had no license file."),
     ("correction", ["## Errata (2026-11-18)"], "Erratum: a duplicated selection rule; one answer-quality difference rounded wrongly."),
     ("deviation", ["- Amendment before running (2026-11-18): the Holm family"],
      "RQ3 control: the Holm family narrowed to the tested comparisons before running."),
@@ -277,7 +277,7 @@ LATER_DISCLOSURES = [  # recorded after the tag, or named only later: anchored t
     ("deviation", ["## LlamaParse comparison: dropped (2026-11-25)"], "Planned LlamaParse comparison dropped: extracted, never scored."),
     ("deviation", ["## Backup embedders (Cohere API, Qwen3-Embedding-0.6B): not run (2026-11-25)"], "Backup embedders not run."),
     ("deviation", ["## Hit@B, Full@B, Hit@5 and Hit@10: computed, not analysed (2026-11-25)"],
-     "Planned Hit@B, Full@B, Hit@5 and Hit@10 computed but not analysed."),
+     "Planned Hit@B, Full@B, Hit@5 and Hit@10 computed but not analyzed."),
     ("correction", ["## Erratum (2026-11-25): best size of held-out CUAD"], "Erratum: a best chunk size of held-out CUAD given at the wrong budget."),
 ]
 RQ6_NOTE, FF_NOTE, KK_NOTE = "RQ6 test, agent run 3 (specified 7 Dec 2026", "(ff) Analyses defined before they are run (13 Dec 2026)", "(kk) Errata and deviations (17 Dec 2026)"
@@ -1221,7 +1221,7 @@ def a7_golden(read):
         numbers |= {f"{name}Invalid": (invalid, INPUTS["golden_labels"]), f"{name}Labelled": (total, INPUTS["golden_labels"]),
                     f"{name}Rate": (fixed(invalid / total), INPUTS["golden_labels"]), f"{name}RateCI": (interval(*wilson(invalid, total)), INPUTS["golden_labels"]),
                     f"{name}Unsure": (unsure, INPUTS["golden_labels"])}
-    header = ["Document", "Labelled", "Invalid", r"Rate [95\%]", "Unsure", r"Invalid or unsure [95\%]"]
+    header = ["Document", "Labeled", "Invalid", r"Rate [95\%]", "Unsure", r"Invalid or unsure [95\%]"]
     return {"tables/a7_golden.tex": tabular("lrrlrl", header, rows)}, numbers
 
 
@@ -1908,7 +1908,7 @@ def answer_settings(read):
 
 
 # Source -> (how the questions were made: RESULTS.md 8.4; licence of questions and annotations, which must stand in its row of NOTICE.md)
-SOURCES = {"CUAD": ("Contract clauses labelled by hand", "CC BY 4.0", "CUAD v1 |"), "QASPER": ("Written by people", "CC BY 4.0", "QASPER"),
+SOURCES = {"CUAD": ("Contract clauses labeled by hand", "CC BY 4.0", "CUAD v1 |"), "QASPER": ("Written by people", "CC BY 4.0", "QASPER"),
            "OHR-Bench": ("LLM-generated, then filtered", "CC BY 4.0", "OHR-Bench v2"),
            "Indian": ("LLM-generated, partly spot-checked", "Apache-2.0", "Indian regulatory documents"),
            "UniDoc": ("LLM-generated, checked by people", "CC BY-NC 4.0", "UniDoc-Bench"), "FinanceBench": ("Written by people", "CC BY-NC 4.0", "FinanceBench"),
@@ -1958,7 +1958,7 @@ def data_sets(read):
     if sum(line[1] for line in held_out) != split["split"].str.startswith("held_out").sum():
         raise ValueError("data_sets: a held-out set 1 document is in no row")
     unanswerable, source = int((mmlb["answerable"].astype(str) == "False").sum()), INPUTS["rq6_measures"]
-    return ({"tables/data_sets.tex": grouped_tabular("lrrll", ["Source", "Documents", "Questions", "Origin of the questions", "Licence"], groups)},
+    return ({"tables/data_sets.tex": grouped_tabular("lrrll", ["Source", "Documents", "Questions", "Origin of the questions", "License"], groups)},
             {"RQsixMMLongBenchQuestions": (listed["mmlb"], INPUTS["rq6_manifest"]), "RQsixMixedQuestions": (listed["mixed"], INPUTS["rq6_manifest"]),
              "RQsixMMLongBenchUnanswerable": (unanswerable, source), "RQsixMMLongBenchAnswerable": (listed["mmlb"] - unanswerable, source)})
 

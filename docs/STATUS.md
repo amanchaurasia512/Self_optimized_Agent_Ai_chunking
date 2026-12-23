@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. L1a is finished and waits for review and commit. Next: the open points of L1a, then fix the C1 findings when paper_conf is cut again.
+None. L1a-2 is finished and waits for review and commit. Next: fix the C1 findings when paper_conf is cut again.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -35,8 +35,6 @@ None. L1a is finished and waits for review and commit. Next: the open points of 
 
 6. LaTeX Workshop in VS Code probably rebuilds on save and can damage a build that runs at the same time; build the final PDF with it off (T-36).
 7. paper_conf still uses the old abstract and introduction and the word "chooser" until it is cut again (T-36).
-8. L1a: A1, M1 and M2 were stopped (they would change a claim); the abstract has 266 words, over 250; British spelling is left in
-   table text of make_artifacts; R5 is close to the cited abstract. The report has a proposal for the first three.
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -59,6 +57,7 @@ Closed on 2026-12-22:
 18. Ledger rows for the text that C7, C1 and F1 did not cover: C11, C12, C13 and F7 (T-31).
 19. RQ4 correlation for containment with Gemini: reported in the table (T-34, closed on 2026-12-23).
 20. paper_conf is rebuilt from the full version; the old exposure sentence is gone (T-35, closed on 2026-12-23; D-9, R11).
+21. Open points of L1a: A1, M1, M2, abstract length, R5, I4, I6 and American spelling in tables (L1a-2, closed on 2026-12-23).
 
 ## Done tasks
 | ID | What | Commit |
@@ -97,4 +96,5 @@ Closed on 2026-12-22:
 | T-35 | paper_conf rebuilt: 6 pages, strict mode, anonymous switch; check_paper covers both papers | f2ca749 |
 | C1 | Review of paper_conf (docs/audit/report_C1.md): M1, M2 and S1 to S11 are open until paper_conf is cut again | b477230 |
 | T-36 | Term "per-document selection", new abstract and introduction in paper_ieee, D-14 | 22359c0 |
-| L1a | Language pass, batch (a), on paper_ieee: 42 of 45 items and American spelling | not committed yet |
+| L1a | Language pass, batch (a), on paper_ieee: 42 of 45 items and American spelling | 89087f2 |
+| L1a-2 | Open points of L1a settled; abstract 250 words; American spelling in table text | not committed yet |

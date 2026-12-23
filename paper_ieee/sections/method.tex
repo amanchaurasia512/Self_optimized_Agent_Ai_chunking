@@ -10,7 +10,8 @@ much text they let the reader see, not by how many chunks they return.
 
 Every finding carries one of four status labels. \emph{Pre-registered}: the measure and the
 decision rule were fixed before the held-out set was scored. This holds for RQ1 on both
-held-out sets and for the sign rule of RQ2 on held-out set~2. \emph{Descriptive}: reported
+held-out sets and for the sign rule of RQ2 on held-out set~2: for each parser, chunk size and recall
+are negatively correlated at every budget. \emph{Descriptive}: reported
 without a confirmatory rule. \emph{Post hoc}: designed after related results were known.
 \emph{Post hoc, specified before running}: designed after the main results, but written
 down before its own results existed. RQ3 to RQ6 are post hoc.
@@ -23,8 +24,8 @@ Held-out set~1 was exposed in three ways before that; no retrieval score for it 
 these times. First, while designing M1, we saw the parsed tree structure of most documents in its
 first part, but no questions or answers. Second, on \DateGoldReview{}, after the split was locked,
 we reviewed gold placements of some of its questions by hand: \GoldReviewHeldOut{} of the
-\GoldReviewRows{} rows of a review sheet, of which \GoldReviewLabelled{} were labeled. This review
-had no recorded permission. Third, the Indian document of the set was chunked in
+\GoldReviewRows{} rows of a review sheet, of which \GoldReviewLabelled{} were labeled. No permission
+for this review was recorded. Third, the Indian document of the set was chunked in
 \IndianDevelopmentRuns{} development runs, before our code blocked held-out files, and its text was
 sent to Gemini in \IndianGeminiRunsWord{} of them.
 

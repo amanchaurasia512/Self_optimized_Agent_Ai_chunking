@@ -19,11 +19,12 @@ on the document itself and reports better answers. Singh~\cite{singh2026parser} 
 chunkers and embedders together on Indian regulatory documents and finds that parser and chunker
 interact and that no retriever family is best on all documents.
 
-Before building a selection method, we measure how much it could gain over one fixed setup. We chose
+Before building a selection method, we ask whether it can gain anything over one fixed setup. We
+chose
 all
 settings on tuning documents and kept two held-out sets sealed: no score for either set existed
 before its planned scoring. Held-out set~1 has \RQoneDocuments{} scorable documents, mostly from
-sources also used for tuning, and was exposed three times before it was scored
+sources also used for tuning, and was exposed in three ways before it was scored
 (Section~\ref{sec:prereg}). Held-out set~2 has \RQoneHTwoDropRuleDocuments{} scorable documents from
 a source the study had not used before.
 % ledger: A2, C1
