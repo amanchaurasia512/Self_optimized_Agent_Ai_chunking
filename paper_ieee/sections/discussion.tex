@@ -1,13 +1,13 @@
 % rules: strict
 \section{Discussion}\label{sec:discussion}
 
-\textbf{What the NO-GO means.} NO-GO means that we found no evidence for choosing a setup per
-document, not that no chooser can succeed. On both held-out sets, the oracle did not beat the
+\textbf{What the NO-GO means.} NO-GO means that we found no evidence for per-document
+selection, not that no selection method can succeed. On both held-out sets, the oracle did not beat the
 best single setup at \BudgetMain{} tokens (pre-registered). The apparent gain of
 \RQoneRawGap{} on held-out set~1, for an oracle that picks and scores on the same questions,
 is a selection effect that the split-half oracle removes. Two features of the design push the
 gap toward NO-GO: the oracle has few questions per document, and the best single setup is
-chosen on the questions it is scored on. The gap is therefore no bound on every chooser.
+chosen on the questions it is scored on. The gap is therefore no bound on every selection method.
 % ledger: C1, C2, C3, C10
 
 \textbf{How large a missed gain could be.} For this oracle, a large gain is unlikely, but a
@@ -95,8 +95,8 @@ OCR settings. F1 and containment
 were also chosen after the Gemini answers existed.
 % ledger: F1, F2, F3, F4, F5, F6
 
-\textbf{Future work.} Four studies would test what this one leaves open. The first is a chooser
-that uses signals available without questions, or many more questions per document, tested under
+\textbf{Future work.} Four studies would test what this one leaves open. The first is a selection
+method that uses signals available without questions, or many more questions per document, tested under
 the same conditions: a fixed token budget, sealed documents and an oracle that does not profit
 from selection luck. The second is a larger, pre-registered study of answers, to see whether
 retrieval gains of this size change them. The third is a test of the tool's default mode, which

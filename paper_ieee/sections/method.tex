@@ -59,6 +59,8 @@ included, has at most $B$ tokens. At \BudgetLow{} tokens, only setups that fit a
 scored.
 \item \emph{Tuning winner}: the setup with the highest mean recall on tuning data, applied
 unchanged elsewhere. At \BudgetMain{} tokens it is \RQoneTuningWinner{}.
+\item \emph{Per-document selection}: choosing a setup separately for each document. A
+\emph{selection method} is any procedure that does so.
 \item \emph{Oracle}: a one-direction split-half oracle, which chooses a setup per document on
 one half of its questions and is scored on the other, with ties broken by setup name.
 \item \emph{Gap}: the oracle's recall minus that of the best single setup, averaged over
@@ -272,11 +274,11 @@ median document has \RQoneHTwoMedianQuestionsWord{} questions.
 
 This design is biased toward NO-GO. The best single setup is chosen on the same questions it is
 scored on, while the oracle chooses on half of a document's few questions. Both push the gap
-down, and the bootstrap repeats neither choice. The gap measures a chooser that selects on this
-many questions; it is not an upper bound on what any chooser could gain.
+down, and the bootstrap repeats neither choice. The gap measures a selection method that
+learns from this many questions; it is not an upper bound on what any selection method could gain.
 
 The decision rule is GO if the lower end of the gap's interval is above zero, and NO-GO
-otherwise. GO would mean that a per-document chooser is worth building; after NO-GO, the fixed setup is the
+otherwise. GO would mean that a method for per-document selection is worth building; after NO-GO, the fixed setup is the
 recommendation. For held-out set~2, we
 fixed three things before scoring: the same rule for each gold variant; a check without the
 questions on \RQoneHRCheckPages{} HR pages whose image and PDF shapes differ by more than

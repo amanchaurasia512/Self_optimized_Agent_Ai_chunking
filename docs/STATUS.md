@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-35 is finished and waits for review and commit.
+None. T-36 is finished and waits for review and commit. Next: fix the C1 findings when paper_conf is cut again.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -21,6 +21,7 @@ None. T-35 is finished and waits for review and commit.
 | D-11 | 2026-12-22 | Ledger D2: the sign rule holds on held-out set 2; under the primary gold the intervals exclude zero at 750 tokens for both parsers, at 1,250 for Docling only, at 2,000 for neither. |
 | D-12 | 2026-12-22 | Counts from zero to ten are words in running text, through the \<Name>Word macros (rule 6.8, T-31). |
 | D-13 | 2026-12-22 | NO-GO in the abstract: "the rule we set in advance recommends the fixed setup" (T-31). |
+| D-14 | 2026-12-23 | The paper's main message is "Under an equal token budget, choosing the parser and chunker per document did not beat one fixed small-chunk setup on two sealed held-out sets; what matters is chunk size relative to the token budget, and detecting pages without a text layer, which is where the released tool gains most." (T-36; the brief called it D-12, which was already in use.) |
 
 ## Open questions
 1. Fix list F15 says the RQ6 Gemini answers span 8-9 December 2026. The five run records place all of them on 8 December
@@ -31,6 +32,9 @@ None. T-35 is finished and waits for review and commit.
 4. Before submission: the Acknowledgment says the author checked every number, sentence and reference. This must be true when the
    paper is submitted (T-29; writing rules, section 8).
 5. Before submission of paper_conf: the extended version and tag paper-v2.0 must be in the repository it points to (T-35).
+
+6. LaTeX Workshop in VS Code probably rebuilds on save and can damage a build that runs at the same time; build the final PDF with it off (T-36).
+7. paper_conf still uses the old abstract and introduction and the word "chooser" until it is cut again (T-36).
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -88,4 +92,6 @@ Closed on 2026-12-22:
 | T-32 | Upper end 0.100 (dense only, original grid) in Results and Discussion; ledger C4 | 1c1496d |
 | T-33 | Recheck fixes R1 to R10: bound examples, "sealed" defined, recall in the RQ4 table, RQ2 answer, appendix layout (25 pages) | 1c1496d |
 | T-34 | Gemini containment row in the RQ4 correlation table; ledger F3 | 610251a |
-| T-35 | paper_conf rebuilt: 6 pages, strict mode, anonymous switch; check_paper covers both papers | not committed yet |
+| T-35 | paper_conf rebuilt: 6 pages, strict mode, anonymous switch; check_paper covers both papers | f2ca749 |
+| C1 | Review of paper_conf (docs/audit/report_C1.md): M1, M2 and S1 to S11 are open until paper_conf is cut again | b477230 |
+| T-36 | Term "per-document selection", new abstract and introduction in paper_ieee, D-14 | not committed yet |

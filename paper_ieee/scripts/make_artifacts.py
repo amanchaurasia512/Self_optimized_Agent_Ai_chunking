@@ -271,7 +271,7 @@ LATER_DISCLOSURES = [  # recorded after the tag, or named only later: anchored t
     ("deviation", ["## Planned RQ1 at budgets 750 and 2,000: not run (2026-11-25)", "3. RQ1 at 750 and 2,000 tokens: spec v1 set the budgets"],
      "Planned secondary RQ1 analyses at budgets 750 and 2,000 not run with the main analysis; run on 13 December, after the 1,250-token results were known."),
     ("deviation", ['## "Gap captured" and "Cost ratio" of the agent: not computed (2026-11-25)'],
-     "Planned measures of a per-document chooser (gap captured, cost ratio) not computed: none was built after NO-GO."),
+     "Planned measures of a per-document selection method (gap captured, cost ratio) not computed: none was built after NO-GO."),
     ("deviation", ["## Page and langchain_default as reference loss: not reported for RQ1 (2026-11-25)"],
      "Planned RQ1 reference loss of page and LangChain-default chunking not reported."),
     ("deviation", ["## LlamaParse comparison: dropped (2026-11-25)"], "Planned LlamaParse comparison dropped: extracted, never scored."),

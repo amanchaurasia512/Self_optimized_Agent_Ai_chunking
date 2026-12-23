@@ -65,7 +65,8 @@
 1. Plain English, short sentences, active voice with "we" (single author: "we" is accepted; be consistent). "I" only in the
    Acknowledgment.
 2. One term per concept, defined once in Method's glossary (setup, budget, oracle, gap, tool, baseline,
-   held-out set 1, held-out set 2) and never varied.
+   held-out set 1, held-out set 2) and never varied. The idea under test is "per-document selection"; where a noun for the
+   procedure is needed, "a selection method". Never "chooser" (T-36).
 3. Results pattern per RQ: question -> bold one-sentence answer -> table/figure -> status + limits.
 4. First sentence of each paragraph states its point (a reader skimming first sentences gets the story).
 5. Numbers: signs explicit for differences (+0.237, −0.007); intervals as [−0.045, 0.023]; 3 decimals for recall/F1;
