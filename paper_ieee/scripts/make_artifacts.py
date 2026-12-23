@@ -2237,7 +2237,7 @@ BUILDERS = {
 
 FLOATS = {  # table body -> (label, caption, wide)
     "data_sets": ("tab:data", r"Document sets by source. Questions are counted before any is dropped; the main analysis (documents / questions) keeps those that every "
-                  r"setup can be scored on. Licences are those of the questions and annotations; the documents keep their publishers' terms.", True),
+                  r"setup can be scored on. Licenses are those of the questions and annotations; the documents keep their publishers' terms.", True),
     "rq1": ("tab:rq1", r"RQ1: hybrid Recall@1,250, primary choice set unless named. Held-out set~2 rows give documents / "
             r"questions. $^\dagger$Secondary: oracle minus the tuning winner, not the per-set gap; bootstrap stratified by set. Tied counts include the best setup.", True),
     "benchmark": ("tab:benchmark", r"Benchmark (descriptive): the \RQoneSetups{} setups of the primary choice set by hybrid Recall@1,250, in tuning order. Second line: "
@@ -2288,7 +2288,7 @@ FIGURES = {  # figure body -> (label, caption, wide); the caption sits below the
             "Both series use the questions of the fixed-k run (QASPER excluded; each parser's own gold), so Recall@1,250 here differs (up to "
             r"\RQthreeFigureGap{}) from the tuning means on the questions kept for every setup; trend lines are least-squares "
             "fits for display only. "
-            r"Recall@4,000, a measure named in the diagnostic's design and outside the main budgets, also favours small chunks: best setups "
+            r"Recall@4,000, a measure named in the diagnostic's design and outside the main budgets, also favors small chunks: best setups "
             r"\RQthreeDoclingRecallFourZeroZeroZeroBest{} (\RQthreeDoclingRecallFourZeroZeroZeroSize{} tokens) on Docling and "
             r"\RQthreePdfplumberRecallFourZeroZeroZeroBest{} (\RQthreePdfplumberRecallFourZeroZeroZeroSize{} tokens) on pdfplumber.", False),
     "rq5": ("fig:rq5", r"RQ5: (a) parser variants minus default, \RQfiveADigitalDocuments{} digital tuning PDFs; (b) tuned size minus default, held-out set~1. "

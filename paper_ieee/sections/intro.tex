@@ -4,37 +4,41 @@
 In retrieval-augmented generation (RAG), a language model answers a question from passages that a
 retriever has found for it. When the sources are PDFs, a parser first extracts the text and a chunker
 then cuts it into the chunks that are indexed and retrieved. Both steps can lose information. A parser
-can miss text, above all on scanned pages that need optical character recognition (OCR), and a chunker can split the evidence for an answer. Whoever
-builds such a system has to pick a parser, a chunker and a chunk size. We call one parser combined with
+can miss text, above all on scanned pages that need optical character recognition (OCR), and a
+chunker can split the evidence for an answer. Anyone who builds such a pipeline must choose a
+parser, a chunker and a chunk size. We call one parser combined with
 one chunker setting a \emph{setup}, and we compare setups at an equal token budget: each reads its
 ranked chunks up to the same number of tokens, so setups are judged by the text they show a reader, not
 by the number of chunks.
 % ledger: A1
 
-As documents differ, a natural idea is per-document selection, that is, choosing the setup for each
-document separately. Two papers are the starting point of this study. Adaptive
+Because documents differ in layout and structure, a natural idea is per-document selection: choosing
+the setup for each document separately. This study starts from two papers. Adaptive
 Chunking~\cite{demourajunior2026adaptive} selects a chunking method per document from measures computed
 on the document itself and reports better answers. Singh~\cite{singh2026parser} studies parsers,
 chunkers and embedders together on Indian regulatory documents and finds that parser and chunker
 interact and that no retriever family is best on all documents.
 
-Before building a selection method, we ask what there is to gain over one fixed setup. We chose all
-settings on tuning documents and kept two held-out sets sealed, which means that no score for a set
-existed before its planned scoring. Held-out set~1 has \RQoneDocuments{} scorable documents, mostly from sources known from
-tuning, and had three earlier exposures (Section~\ref{sec:prereg}). Held-out set~2 has
-\RQoneHTwoDropRuleDocuments{}, from a source the study had never used.
+Before building a selection method, we measure how much it could gain over one fixed setup. We chose
+all
+settings on tuning documents and kept two held-out sets sealed: no score for either set existed
+before its planned scoring. Held-out set~1 has \RQoneDocuments{} scorable documents, mostly from
+sources also used for tuning, and was exposed three times before it was scored
+(Section~\ref{sec:prereg}). Held-out set~2 has \RQoneHTwoDropRuleDocuments{} scorable documents from
+a source the study had not used before.
 % ledger: A2, C1
 
-In place of a real selection method, we test an oracle. First, what it does: for each document, it picks the setup that
-scores best on one half of the questions and is scored on the other half. Second, why it has an
-advantage: it sees the document's own questions, which a real selection method cannot. Third, why it is
-still not an upper bound: it learns from few questions per document, so its pick can be poor, and a
-method with better signals may gain more (Section~\ref{sec:stats}).
+In place of a real selection method, we test an oracle. For each document, it picks the setup that
+scores best on one half of the document's questions and is scored on the other half. This gives it
+an advantage that a real selection method lacks: it sees the document's own questions. It is still
+not an upper bound, because it learns from only a few questions per document, so its pick can be
+poor, and a method with better signals might gain more (Section~\ref{sec:stats}).
 % ledger: C10
 
 We also release a tool built from the findings. It uses one fixed chunker for every PDF and decides only
-the parser. By default it parses every PDF with Docling. In its fast mode, the only one we tested on
-unseen PDFs, it uses the parser pdfplumber, but sends the whole PDF to Docling, with OCR, if any page has no text layer.
+the parser. In its default mode it parses every PDF with Docling. In its fast mode, the only mode we
+tested on unseen PDFs, it parses with pdfplumber but sends the whole PDF to Docling with OCR if any
+page has no text layer.
 % ledger: H1
 
 The study has six research questions:
@@ -52,8 +56,8 @@ retrieve and answer better than library defaults on unseen PDFs?
 \end{itemize}
 
 Only RQ1 and the test of RQ2 on held-out set~2 are pre-registered. Their rules were written into
-dated specifications before the scores they apply to; the other parts are descriptive or post
-hoc, and we label them so.
+dated specifications before the scores they apply to existed. The other parts are descriptive or
+post hoc, and we label them as such.
 % ledger: A2, D2
 
 Our contributions are:
@@ -61,11 +65,11 @@ Our contributions are:
 \item A pre-registered test of per-document selection on the two sealed held-out sets. The
 oracle did not beat the best single setup on either set (Section~\ref{sec:rq1}).
 % ledger: C1, C2
-\item A comparison of chunk sizes at a fixed token budget. Small chunks tend to retrieve more, on
-tuning data (descriptive) and on held-out set~2 (pre-registered). Pooled over the corpora of that
+\item A comparison of chunk sizes at a fixed token budget. Small chunks tend to retrieve more, both
+on tuning data (descriptive) and on held-out set~2 (pre-registered). Pooled over the corpora of that
 set, with the primary gold, the effect fades as the budget grows and is not established at
-\BudgetHigh{} tokens. On tuning data, a fixed number of chunks reverses the ranking (post hoc)
-(Sections~\ref{sec:rq2} and~\ref{sec:rq3}).
+\BudgetHigh{} tokens. On tuning data, a fixed number of chunks reverses the ranking (post hoc;
+Sections~\ref{sec:rq2} and~\ref{sec:rq3}).
 % ledger: D1, D2, E1, E2
 \item A comparison of tuning with defaults (post hoc). LangChain's default chunk size loses
 recall against a tuned size, while parser settings show no detectable gain
@@ -75,7 +79,7 @@ recall against a tuned size, while parser settings show no detectable gain
 and reaches a higher answer F1 than library defaults; the gains in F1 come mainly from PDFs with pages
 that have no text layer (Section~\ref{sec:tool}).
 % ledger: H1, H2, H3, H5
-\item A record that can be checked. Every reported number is generated from published,
+\item A verifiable record. Every reported number is generated from published,
 checksummed result files, and we list all deviations and every reuse of held-out data
 (Section~\ref{sec:prereg}).
 % ledger: I3, I4

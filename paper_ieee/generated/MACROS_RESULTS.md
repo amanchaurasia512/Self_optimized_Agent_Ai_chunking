@@ -1395,7 +1395,7 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 
 ## Tables
 
-tab:data | data_sets.tex | Document sets by source. Questions are counted before any is dropped; the main analysis (documents / questions) keeps those that every setup can be scored on. Licences are those of the questions and annotations; the documents keep their publishers' terms.
+tab:data | data_sets.tex | Document sets by source. Questions are counted before any is dropped; the main analysis (documents / questions) keeps those that every setup can be scored on. Licenses are those of the questions and annotations; the documents keep their publishers' terms.
 tab:rq1 | rq1.tex | RQ1: hybrid Recall@1,250, primary choice set unless named. Held-out set~2 rows give documents / questions. $^\dagger$Secondary: oracle minus the tuning winner, not the per-set gap; bootstrap stratified by set. Tied counts include the best setup.
 tab:benchmark | benchmark.tex | Benchmark (descriptive): the \RQoneSetups{} setups of the primary choice set by hybrid Recall@1,250, in tuning order. Second line: documents / questions; held-out set~2 with its primary gold (drop rule). $^{*}$Statistically tied with the best setup of that set, the best included.
 tab:rq2h2 | rq2_h2.tex | RQ2 on held-out set~2: Spearman's $\rho$ of chunk size against Recall@$B$ per parser, with 95\% document bootstrap intervals.

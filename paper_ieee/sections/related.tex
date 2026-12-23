@@ -1,14 +1,16 @@
 % rules: strict
 \section{Related Work}\label{sec:related}
 
-\textbf{The two source papers.} This study builds on two papers, and Table~\ref{tab:gap} shows
-where our questions start. Adaptive Chunking~\cite{demourajunior2026adaptive} selects a chunking
+\textbf{The two source papers.} This study builds on two papers; Table~\ref{tab:gap} shows how our
+research questions follow from them. Adaptive Chunking~\cite{demourajunior2026adaptive} selects a
+chunking
 method for each document with five measures computed from the document alone. On legal, technical
 and social science texts, it reports more correct answers and more answered questions without a
 change of model or prompt. It also introduces an LLM-regex splitter and a recursive splitter that
 splits and then merges. Its published code is the source of our recursive, sentence, semantic and
-LLM-regex chunkers. Singh~\cite{singh2026parser} crosses three parsers, three chunking strategies
-and five dense embedders, with BM25 as a sparse baseline, on four Indian regulatory documents. No
+LLM-regex chunkers. Singh~\cite{singh2026parser} combines three parsers, three chunking strategies
+and five dense embedders in a factorial design, with BM25 as a sparse baseline, on four Indian
+regulatory documents. No
 retriever family is best on all documents, and the choices of parser and chunker interact. The
 benchmark released with that paper is the only source of our Indian questions.
 
@@ -22,12 +24,13 @@ abstracts, not a claim of theirs.}
 \toprule
 They report & Left open for us & Our RQ \\
 \midrule
-Choosing a chunker per document improves answers~\cite{demourajunior2026adaptive} & Does a choice
-per document beat the best fixed setup at an equal token budget, on sealed documents? & RQ1 \\
+Choosing a chunker per document improves answers~\cite{demourajunior2026adaptive} & Does
+per-document selection beat the best fixed setup at an equal token budget, on sealed documents? &
+RQ1 \\
 \addlinespace
 Parser and chunker interact; no retriever family is best on every
-document~\cite{singh2026parser} & Do such differences make a choice of parser and chunker per
-document pay off on other PDFs? & RQ1 \\
+document~\cite{singh2026parser} & Do such differences make per-document selection of parser and
+chunker worthwhile on other PDFs? & RQ1 \\
 \addlinespace
 Ablations of chunk size and overlap~\cite{singh2026parser} & How does size relate to recall at a
 fixed token budget, and does the measure change the best size? & RQ2, RQ3 \\
@@ -46,9 +49,9 @@ cutting documents. Shaukat et al.~\cite{shaukat2026systematic} test thirty-six s
 methods with five embedders and report that methods aware of content beat plain fixed-length
 splitting, with paragraph groups in first place overall. \'Smigielski et
 al.~\cite{smigielski2026chunking} note that new chunkers are often built for narrow use cases and
-are hard to compare with each other. Qu et al.~\cite{qu2025semantic} reach a sober view of one
-popular idea: over three retrieval tasks, the gains from semantic chunking were not steady enough
-to pay for its computation. Other work proposes new cutters. HiChunk~\cite{lu2025hichunk} uses
+are hard to compare with each other. Qu et al.~\cite{qu2025semantic} question one popular idea: over
+three retrieval tasks, the gains from semantic chunking were not consistent enough to justify its
+computational cost. Other work proposes new chunking methods. HiChunk~\cite{lu2025hichunk} uses
 fine-tuned language models to structure a document on several levels and merges units at retrieval
 time. MoC~\cite{zhao2025moc} guides chunkers to output regular expressions and introduces two
 direct measures of chunk quality. StrucChunk~\cite{singh2026strucchunk} represents legal texts as
@@ -62,11 +65,11 @@ better retrieval than with passages; under a given computation budget, downstrea
 answering also improves. Bhat et al.~\cite{bhat2025chunksize} vary fixed chunk sizes and find that
 the best one depends on the data, small for short factual answers and large where wider context is
 needed, and that it also differs between embedding models. In a chemistry setting, Amiri and
-Bocklitz~\cite{amiri2025chunk} see the largest differences between embedders, and suggest medium
+Bocklitz~\cite{amiri2025chunk} find the largest differences between embedders and suggest medium
 to large chunks with low overlap as a starting point. These recommendations point in different
 directions. Our RQ3 offers one possible reason: on our tuning data, the preferred size changes when
-the number of chunks, rather than the number of tokens, is held fixed. Whether this explains the
-differences between those studies is not something we test.
+the number of chunks, rather than the number of tokens, is held fixed. We do not test whether this
+explains the differences between those studies.
 % ledger: E1
 
 \textbf{PDF parsing and OCR.} A second line of work asks what the parser contributes.
@@ -86,11 +89,11 @@ figures of real PDF pages and has them checked by people. ViDoRe~V3~\cite{loison
 visually rich documents with queries verified by people, and marks the evidence with bounding
 boxes, which we use as gold on held-out set~2. MMLongBench-Doc~\cite{mmlongbenchdoc} asks
 expert-annotated questions about long PDFs. Their evidence lies in text, tables, charts, images or
-the layout, and some questions are unanswerable by design. We use its questions on text and
-tables and its unanswerable ones in RQ6.
+the layout, and some questions are unanswerable by design. In RQ6 we use its questions whose
+evidence is text or tables, and its unanswerable questions.
 
-\textbf{This study.} We compare setups under a fixed token budget and evaluate a choice per
-document on two sealed held-out sets, with a one-direction split-half oracle and a decision rule
-written in advance. We find no evidence of a gain from that choice in this design. Studies with
+\textbf{This study.} We compare setups under a fixed token budget and evaluate per-document
+selection on two sealed held-out sets, with a one-direction split-half oracle and a decision rule
+written in advance. We find no evidence of a gain from it in this design. Studies with
 other data, measures or selection signals are not directly comparable.
 % ledger: A1, C1, C2, C10
