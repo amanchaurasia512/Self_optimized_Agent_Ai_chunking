@@ -280,3 +280,11 @@ def test_rq4_containment_correlation_of_gemini():
     tables, numbers = artifacts.rq4(artifacts.Inputs(artifacts.PROJECT))
     assert [numbers[f"RQfourSpearman{split}AnswerContained"][0] for split in ("Tuning", "HeldOut")] == ["0.50", "0.43"]
     assert "Answer contained, Gemini" in tables["tables/rq4_correlation.tex"]
+
+
+def test_the_compact_table_repeats_the_primary_rows_of_the_full_rq2_table():
+    tables = artifacts.rq2_held_out_2(artifacts.Inputs(artifacts.PROJECT))[0]
+    full = [line.removesuffix(r" \\").split(" & ") for line in tables["tables/rq2_h2.tex"].splitlines()]
+    start = next(index for index, cells in enumerate(full) if cells[0] == "Drop rule")
+    compact = [line.removesuffix(r" \\").split(" & ")[1:] for line in tables["tables/rq23_compact.tex"].splitlines() if line.startswith("Recall@") and "multicolumn" not in line]
+    assert compact == [list(pair) for pair in zip(full[start][3:], full[start + 1][3:])] and len(compact) == 3

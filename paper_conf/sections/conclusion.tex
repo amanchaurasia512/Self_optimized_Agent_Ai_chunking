@@ -1,9 +1,15 @@
+% rules: strict
 \section{Conclusion}\label{sec:conclusion}
 
-On two sealed held-out sets, at 1,250 tokens and under a decision rule written in
-advance, a one-direction split-half oracle (choose on one half, score on the other) did not beat the best single setup,
-and we find no evidence of a gain from per-document choice. This is not a bound
-on every chooser. Small chunks tend to retrieve best at a budget of 750 or 1,250
-tokens, which is not established at 2,000; on tuning data the ranking reverses
-when the number of chunks is fixed instead; and in a post-hoc comparison, tuning
-helps against LangChain's default chunk size.
+We asked what is lost when one fixed parse-and-chunk setup is used for every PDF, and compared setups within an
+equal token budget. \textbf{RQ1} (pre-registered): a one-direction split-half oracle did not beat the best single
+setup on either sealed held-out set at \BudgetMain{} tokens, and the decision rule gives NO-GO on both.
+\textbf{RQ2} (descriptive on tuning data, pre-registered on held-out set~2): small chunks retrieved more, and the
+sign rule holds; with the primary gold, the intervals exclude zero at \BudgetLow{} tokens for both parsers, at
+\BudgetMain{} for Docling only and at \BudgetHigh{} for neither. \textbf{RQ3} (post hoc): with a fixed number of
+chunks, the ranking reversed on tuning data. \textbf{RQ4} (post hoc): answers followed retrieval only in part, and
+the evidence is weak. \textbf{RQ5} (post hoc): LangChain's default chunk size lost recall against a tuned size on
+both parsers, while tuning the other chunkers and the parser settings showed no detectable gain. \textbf{RQ6} (post
+hoc, specified before running): the released tool, in its fast mode, found more evidence and reached a higher answer
+F1 than library defaults on unseen PDFs, and the gains in F1 came mainly from PDFs with pages that have no text layer.
+% ledger: A1, C1, C2, D1, D2, E1, F3, F6, G1, G3, H1, H2, H3, H5

@@ -31,11 +31,19 @@ P.~R. de~Moura~J{\'u}nior, J.~Lelong, and A.~Blangero, ``Adaptive chunking:
   [Online]. Available: \url{https://aclanthology.org/2026.lrec-1.903/}
 \BIBentrySTDinterwordspacing
 
+\bibitem{singh2026parser}
+\BIBentryALTinterwordspacing
+S.~K. Singh, ``Parser, chunking, and embedding interactions in
+  retrieval-augmented generation over {Indian} government regulatory
+  documents,'' 2026, arXiv:2609.31660. [Online]. Available:
+  \url{https://arxiv.org/abs/2609.31660}
+\BIBentrySTDinterwordspacing
+
 \bibitem{shaukat2026systematic}
 \BIBentryALTinterwordspacing
 M.~A. Shaukat, M.~Adnan, and C.~C.~N. Kuhn, ``A systematic investigation of
-  document chunking strategies and embedding sensitivity,'' 2026. [Online].
-  Available: \url{https://arxiv.org/abs/2603.06976}
+  document chunking strategies and embedding sensitivity,'' 2026,
+  arXiv:2603.06976. [Online]. Available: \url{https://arxiv.org/abs/2603.06976}
 \BIBentrySTDinterwordspacing
 
 \bibitem{qu2025semantic}
@@ -46,23 +54,6 @@ R.~Qu, R.~Tu, and F.~S. Bao, ``Is semantic chunking worth the computational
   1em plus 0.5em minus 0.4em\relax Albuquerque, New Mexico: Association for
   Computational Linguistics, Apr. 2025, pp. 2155--2177. [Online]. Available:
   \url{https://aclanthology.org/2025.findings-naacl.114/}
-\BIBentrySTDinterwordspacing
-
-\bibitem{lu2025hichunk}
-\BIBentryALTinterwordspacing
-W.~Lu \emph{et~al.}, ``{HiChunk}: Evaluating and enhancing retrieval-augmented
-  generation with hierarchical chunking,'' 2025. [Online]. Available:
-  \url{https://arxiv.org/abs/2509.11552}
-\BIBentrySTDinterwordspacing
-
-\bibitem{zhao2025moc}
-\BIBentryALTinterwordspacing
-J.~Zhao \emph{et~al.}, ``{M}o{C}: Mixtures of text chunking learners for
-  retrieval-augmented generation system,'' in \emph{Proceedings of the 63rd
-  Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume
-  1: Long Papers)}.\hskip 1em plus 0.5em minus 0.4em\relax Vienna, Austria:
-  Association for Computational Linguistics, Jul. 2025, pp. 5172--5189.
-  [Online]. Available: \url{https://aclanthology.org/2025.acl-long.258/}
 \BIBentrySTDinterwordspacing
 
 \bibitem{chen2024densex}
@@ -78,7 +69,7 @@ T.~Chen \emph{et~al.}, ``Dense {X} retrieval: What retrieval granularity should
 \bibitem{bhat2025chunksize}
 \BIBentryALTinterwordspacing
 S.~R. Bhat \emph{et~al.}, ``Rethinking chunk size for long-document retrieval:
-  A multi-dataset analysis,'' 2025. [Online]. Available:
+  A multi-dataset analysis,'' 2025, arXiv:2505.21700. [Online]. Available:
   \url{https://arxiv.org/abs/2505.21700}
 \BIBentrySTDinterwordspacing
 
@@ -91,32 +82,12 @@ J.~Zhang \emph{et~al.}, ``{OCR} hinders {RAG}: Evaluating the cascading impact
   \url{https://openaccess.thecvf.com/content/ICCV2025/html/Zhang_OCR_Hinders_RAG_Evaluating_the_Cascading_Impact_of_OCR_on_ICCV_2025_paper.html}
 \BIBentrySTDinterwordspacing
 
-\bibitem{santos2026pdf}
-J.~G. {Marques dos Santos} \emph{et~al.}, ``From {PDF} to {RAG}-ready:
-  Evaluating document conversion frameworks for domain-specific question
-  answering,'' \emph{Applied Sciences}, vol.~16, no.~10, p. 5069, May 2026.
-
 \bibitem{elbachyr2026empirical}
 O.~{El Bachyr} \emph{et~al.}, ``Empirical evaluation of {PDF} parsing and
   chunking for financial question answering with {RAG},'' in \emph{Proceedings
   of the IEEE/ACM 48th International Conference on Software Engineering:
   Software Engineering in Practice}.\hskip 1em plus 0.5em minus 0.4em\relax
   ACM, Apr. 2026, pp. 728--739.
-
-\bibitem{singh2026parser}
-\BIBentryALTinterwordspacing
-S.~K. Singh, ``Parser, chunking, and embedding interactions in
-  retrieval-augmented generation over {Indian} government regulatory
-  documents,'' 2026. [Online]. Available:
-  \url{https://arxiv.org/abs/2609.31660}
-\BIBentrySTDinterwordspacing
-
-\bibitem{peng2025unidoc}
-\BIBentryALTinterwordspacing
-X.~Peng \emph{et~al.}, ``{UNIDOC}-{BENCH}: A unified benchmark for
-  document-centric multimodal {RAG},'' 2026. [Online]. Available:
-  \url{https://arxiv.org/abs/2510.03663}
-\BIBentrySTDinterwordspacing
 
 \bibitem{loison2026vidore}
 \BIBentryALTinterwordspacing
@@ -130,6 +101,12 @@ A.~Loison \emph{et~al.}, ``{V}i{D}o{R}e {V}3: A comprehensive evaluation of
   \url{https://aclanthology.org/2026.acl-long.755/}
 \BIBentrySTDinterwordspacing
 
+\bibitem{mmlongbenchdoc}
+Y.~Ma \emph{et~al.}, ``{MMLongBench-Doc}: Benchmarking long-context document
+  understanding with visualizations,'' in \emph{Advances in Neural Information
+  Processing Systems (Datasets and Benchmarks Track)}, vol.~37, 2024, pp.
+  95\,963--96\,010, arXiv:2407.01523.
+
 \bibitem{hendrycks2021cuad}
 \BIBentryALTinterwordspacing
 D.~Hendrycks \emph{et~al.}, ``{CUAD}: An expert-annotated {NLP} dataset for
@@ -139,28 +116,17 @@ D.~Hendrycks \emph{et~al.}, ``{CUAD}: An expert-annotated {NLP} dataset for
   \url{https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/6ea9ab1baa0efb9e19094440c317e21b-Abstract-round1.html}
 \BIBentrySTDinterwordspacing
 
-\bibitem{dasigi2021qasper}
-\BIBentryALTinterwordspacing
-P.~Dasigi \emph{et~al.}, ``A dataset of information-seeking questions and
-  answers anchored in research papers,'' in \emph{Proceedings of the 2021
-  Conference of the {N}orth {A}merican Chapter of the {A}ssociation for
-  {C}omputational {L}inguistics: Human Language Technologies}, K.~Toutanova
-  \emph{et~al.}, Eds.\hskip 1em plus 0.5em minus 0.4em\relax Online:
-  Association for Computational Linguistics, Jun. 2021, pp. 4599--4610.
-  [Online]. Available: \url{https://aclanthology.org/2021.naacl-main.365/}
-\BIBentrySTDinterwordspacing
-
 \bibitem{islam2023financebench}
 \BIBentryALTinterwordspacing
 P.~Islam \emph{et~al.}, ``{FinanceBench}: A new benchmark for financial
-  question answering,'' 2023. [Online]. Available:
+  question answering,'' 2023, arXiv:2311.11944. [Online]. Available:
   \url{https://arxiv.org/abs/2311.11944}
 \BIBentrySTDinterwordspacing
 
 \bibitem{auer2024docling}
 \BIBentryALTinterwordspacing
-C.~Auer \emph{et~al.}, ``Docling technical report,'' 2024. [Online]. Available:
-  \url{https://arxiv.org/abs/2408.09869}
+C.~Auer \emph{et~al.}, ``Docling technical report,'' 2024, arXiv:2408.09869.
+  [Online]. Available: \url{https://arxiv.org/abs/2408.09869}
 \BIBentrySTDinterwordspacing
 
 \bibitem{pdfplumber}
@@ -175,27 +141,6 @@ J.~Singer-Vine and {The pdfplumber contributors}, ``pdfplumber,'' Version
 H.~Chase, ``{LangChain},'' 2022, langchain-text-splitters, version 1.1.3.
   Accessed: Nov. 25, 2026. [Online]. Available:
   \url{https://github.com/langchain-ai/langchain}
-\BIBentrySTDinterwordspacing
-
-\bibitem{stanza}
-P.~Qi \emph{et~al.}, ``{S}tanza: A python natural language processing toolkit
-  for many human languages,'' in \emph{Proceedings of the 58th Annual Meeting
-  of the {A}ssociation for {C}omputational {L}inguistics: System
-  Demonstrations}.\hskip 1em plus 0.5em minus 0.4em\relax Association for
-  Computational Linguistics, Jul. 2020, pp. 101--108.
-
-\bibitem{qwen3embedding}
-\BIBentryALTinterwordspacing
-Y.~Zhang \emph{et~al.}, ``{Qwen3} embedding: Advancing text embedding and
-  reranking through foundation models,'' 2025, arXiv:2506.05176. [Online].
-  Available: \url{https://arxiv.org/abs/2506.05176}
-\BIBentrySTDinterwordspacing
-
-\bibitem{gemini}
-\BIBentryALTinterwordspacing
-{Google}, ``Models: {Gemini} {API},'' Gemini API documentation, model
-  gemini-3.5-flash-lite. Accessed: Nov. 25, 2026. [Online]. Available:
-  \url{https://ai.google.dev/gemini-api/docs/models}
 \BIBentrySTDinterwordspacing
 
 \bibitem{bm25}
@@ -223,40 +168,22 @@ G.~V. Cormack, C.~L.~A. Clarke, and S.~Buettcher, ``Reciprocal rank fusion
 B.~Efron and R.~J. Tibshirani, \emph{An Introduction to the Bootstrap}.\hskip
   1em plus 0.5em minus 0.4em\relax Chapman and Hall/CRC, 1994.
 
-\bibitem{crossfitting}
-V.~Chernozhukov \emph{et~al.}, ``Double/debiased machine learning for treatment
-  and structural parameters,'' \emph{The Econometrics Journal}, vol.~21, no.~1,
-  pp. C1--C68, 2018.
-
 \bibitem{holm}
 S.~Holm, ``A simple sequentially rejective multiple test procedure,''
   \emph{Scandinavian Journal of Statistics}, vol.~6, pp. 65--70, 1979.
 
-\bibitem{spearman}
-C.~Spearman, ``The proof and measurement of association between two things,''
-  \emph{The American Journal of Psychology}, vol.~15, no.~1, p.~72, Jan. 1904.
-
-\bibitem{tito2023mpdocvqa}
-R.~Tito, D.~Karatzas, and E.~Valveny, ``Hierarchical multimodal transformers
-  for multipage {DocVQA},'' \emph{Pattern Recognition}, vol. 144, p. 109834,
-  Dec. 2023.
-
-\bibitem{qwen3}
+\bibitem{gemini}
 \BIBentryALTinterwordspacing
-A.~Yang \emph{et~al.}, ``{Qwen3} technical report,'' 2025, arXiv:2505.09388.
-  [Online]. Available: \url{https://arxiv.org/abs/2505.09388}
+{Google}, ``Models: {Gemini} {API},'' Gemini API documentation, model
+  gemini-3.5-flash-lite. Accessed: Nov. 25, 2026. [Online]. Available:
+  \url{https://ai.google.dev/gemini-api/docs/models}
 \BIBentrySTDinterwordspacing
 
-\bibitem{tesseract}
-R.~Smith, ``An overview of the {Tesseract} {OCR} engine,'' in \emph{Ninth
-  International Conference on Document Analysis and Recognition (ICDAR 2007)
-  Vol 2}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2007, pp. 629--633.
-
-\bibitem{hybridchunker}
+\bibitem{haiku}
 \BIBentryALTinterwordspacing
-{Docling Project}, ``Chunking: Hybrid chunker,'' Docling documentation,
-  accessed: Nov. 25, 2026. [Online]. Available:
-  \url{https://docling-project.github.io/docling/concepts/chunking/}
+{Anthropic}, ``{Claude Haiku} 5.5,'' Claude Platform documentation, model
+  claude-haiku-5-5. Accessed: Dec. 22, 2026. [Online]. Available:
+  \url{https://platform.claude.com/docs/en/models/haiku-5-5/overview}
 \BIBentrySTDinterwordspacing
 
 \bibitem{nomic}
@@ -264,6 +191,12 @@ R.~Smith, ``An overview of the {Tesseract} {OCR} engine,'' in \emph{Ninth
 Z.~Nussbaum \emph{et~al.}, ``Nomic embed: Training a reproducible long context
   text embedder,'' \emph{Transactions on Machine Learning Research}, 2025.
   [Online]. Available: \url{https://openreview.net/forum?id=IPmzyQSiQE}
+\BIBentrySTDinterwordspacing
+
+\bibitem{qwen3}
+\BIBentryALTinterwordspacing
+A.~Yang \emph{et~al.}, ``{Qwen3} technical report,'' 2025, arXiv:2505.09388.
+  [Online]. Available: \url{https://arxiv.org/abs/2505.09388}
 \BIBentrySTDinterwordspacing
 
 \end{thebibliography}

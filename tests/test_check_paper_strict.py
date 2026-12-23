@@ -101,3 +101,16 @@ def test_the_allowed_names_of_the_repository():
     names = check_paper.allowed_names((check_paper.PAPER.parent / "docs/writing_rules.md").read_text(encoding="utf-8"))
     text = "RQ6, Hit@1, Lift@5, Recall@10, bge-m3, ViDoRe~V3 and held-out set~2; Recall@1,250, 256 tokens"
     assert check_paper.re.findall(r"\d(?:[\d,]*\d)?", check_paper.re.sub(names, "", text)) == ["1,250", "256"]
+
+
+def test_anonymous_mode_keeps_only_the_true_branch():
+    text = "\\newif\\ifanonymous\nA \\ifanonymous hidden\\else Aman Chaurasia\\fi, \\ifanonymous\\else github.com\\fi end."
+    assert check_paper.anonymous_mode(text) == "\\newif\\ifanonymous\nA  hidden,  end."
+
+
+def test_the_conference_paper_hides_the_author_and_is_strict():
+    paper = check_paper.PAPERS["paper_conf"]
+    texts = [path.read_text(encoding="utf-8") for path in [paper / "main.tex", *(paper / "sections").glob("*.tex")]]
+    assert all(text.startswith(check_paper.STRICT + "\n") for text in texts)
+    named = [bool(check_paper.re.search(check_paper.IDENTITY, check_paper.load(paper / "main.tex"))), any(check_paper.re.search(check_paper.IDENTITY, check_paper.anonymous_mode(text)) for text in texts)]
+    assert named == [True, False]

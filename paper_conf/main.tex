@@ -1,105 +1,76 @@
+% rules: strict
 \documentclass[conference]{IEEEtran}
 \usepackage{cite}
 \usepackage{url}
 \usepackage{amsmath,amssymb}
-\usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{pgfplots}
-\usepgfplotslibrary{groupplots}
-\pgfplotsset{compat=1.18}
+\usepackage{tabularx}
+
+% Normal mode by default. Anonymous mode for double-blind review:
+% latexmk -pdf -jobname=main-anonymous -usepretex='\def\ANONYMOUS{}' main.tex
+\newif\ifanonymous
+\ifdefined\ANONYMOUS\anonymoustrue\fi
+\newcommand{\repository}{\ifanonymous an anonymous repository\else
+\url{https://github.com/amanchaurasia512/Self_optimized_Agent_Ai_chunking}\fi}
 
 \input{../paper_ieee/generated/numbers}
-% The generated figures keep their data; only their size and panel layout are set here.
-\makeatletter
-\newcommand{\FigHeight}{0.38\columnwidth}
-\newcommand{\CompactFigure}[2]{% panel width, horizontal separation
-  \pgfplotsset{
-    height/.code={\pgfkeyssetvalue{/pgfplots/height}{\FigHeight}},
-    width/.code={\pgfkeyssetvalue{/pgfplots/width}{#1}},
-    group/group size/.code={\def\pgfplots@group@columns{2}\def\pgfplots@group@rows{1}},
-    group/horizontal sep/.initial=#2,
-    every axis/.append style={label style={font=\scriptsize}, tick label style={font=\scriptsize},
-      title style={font=\scriptsize}, legend style={font=\scriptsize}}}}
-\newcommand{\sizefigure}{\begingroup\CompactFigure{0.5\columnwidth-1.3cm}{1.1cm}
-\pgfplotsset{legend style/.code={\pgfplotsset{every axis legend/.append style={##1, at={(-0.25,-0.38)}}}}}
-\input{../paper_ieee/generated/figures/rq2_fig}
-\endgroup}
-\newcommand{\tuningfigure}{\begingroup\CompactFigure{0.5\columnwidth-2.4cm}{1.3cm}
-\pgfplotsset{every axis/.append style={xlabel style={align=center, text width=2.6cm}, x tick label style={rotate=60, anchor=east}}}
-\input{../paper_ieee/generated/figures/rq5_fig}
-\endgroup}
-\makeatother
 \begin{document}
-\makeatletter\def\input@path{{../paper_ieee/}}\makeatother % the generated floats input generated/figures/*
 
 \title{What Matters When Chunking PDFs for Retrieval:\\Size, Budget, and Parser}
-\author{\IEEEauthorblockN{Aman Chaurasia}
+\author{\ifanonymous\IEEEauthorblockN{Anonymous Author}\else\IEEEauthorblockN{Aman Chaurasia}
 \IEEEauthorblockA{Independent Researcher\\
 New Delhi, India\\
-aman.1si17cs008@gmail.com}}
+aman.1si17cs008@gmail.com}\fi}
 \maketitle
 \bstctlcite{conf:control}
 
 \begin{abstract}
-Retrieval-augmented generation over PDFs depends on how each document is
-parsed and cut into chunks, and a common proposal is to choose the parser and
-chunker per document. We test whether this choice pays off; the
-design, scorer and decision rule of this test were fixed before the first
-held-out set was scored.
-We score \RQoneSetups{} parse-and-chunk setups (two parsers,
-\RQonePrimarySettings{} chunker settings) on two sealed held-out sets,
-\RQoneDocuments{} PDFs with \RQoneQuestions{} questions with located answer evidence and
-\RQoneHTwoDropRuleDocuments{} ViDoRe V3 PDFs with
-\RQoneHTwoDropRuleQuestions{} questions with human-drawn evidence boxes, reading ranked chunks up to
-a fixed budget of 1,250 tokens. A per-document, one-direction split-half oracle (choose on one half
-of a document's questions, score on the other) falls below the best single setup on both sets
-(gap \RQonePrimaryGap{} \RQonePrimaryGapCI{} and \RQoneHTwoDropRuleGap{}
-\RQoneHTwoDropRuleGapCI{}), and the pre-registered rule gives NO-GO (no per-document chooser) on both.
-We find no evidence of a gain from choosing a setup per document, although
-few questions per document limit what the oracle can learn, so the gap is not
-a bound on every chooser. At a budget of
-750 or 1,250 tokens, smaller chunks tend to retrieve more; on tuning data,
-a fixed number of chunks reverses this ranking, as large chunks put more text
-in front of the reader. In a post-hoc comparison on the first held-out set,
-tuned sizes beat LangChain's default chunk size by \RQfiveBLangchainRecursivePdfplumberDiff{}
-to \RQfiveBLangchainRecursiveDoclingDiff{} in recall, while parser settings
-show no detectable gain. We release the code, the checksummed results and a tool
-with fixed defaults.
+Systems that answer questions over PDFs parse each document and cut it into chunks. We
+test whether choosing parser and chunker per document pays off against one fixed setup. The design, scorer and decision rule were fixed before the first held-out set was
+scored. We compare \RQoneSetups{} setups on two sealed held-out sets at
+\BudgetMain{} tokens. A per-document oracle, picking a setup on one half of a document's questions
+and scored on the other, did not beat the best single setup on either set, so the rule we set in
+advance recommends the fixed setup. At equal budgets, small chunks retrieved more on tuning
+data (descriptive). On the second held-out set the pre-registered sign rule holds; with
+the primary gold, the intervals exclude zero at \BudgetLow{} tokens for both parsers, at
+\BudgetMain{} for Docling only, at \BudgetHigh{} for neither. Post hoc, a fixed number of chunks
+reverses the ranking on tuning data, and LangChain's default chunk size lost recall against a tuned
+size. The released tool, tested post hoc in fast mode on unseen PDFs, found more evidence and reached
+higher F1 than library defaults; the F1 gains came mainly from PDFs with pages lacking a text
+layer.
+% ledger: A1, A2, C1, C2, D1, D2, E1, G3, H1, H2, H3, H5
 \end{abstract}
 
 \begin{IEEEkeywords}
-retrieval-augmented generation, document chunking, PDF parsing, evaluation, pre-registration
+document chunking, document parsing, evaluation methodology, optical character recognition,
+pre-registration, retrieval-augmented generation
 \end{IEEEkeywords}
 
-\input{./sections/intro}
+\input{sections/intro}
 
-\input{./sections/related}
+\input{sections/related}
 
-\input{./sections/method}
+\input{sections/method}
 
-\input{./sections/results}
+\input{sections/results}
 
-\input{./sections/discussion}
+\input{sections/limitations}
 
-\input{./sections/limitations}
+\input{sections/conclusion}
 
-\input{./sections/conclusion}
-\input{./sections/availability}
+\input{sections/availability}
+
 \section*{Acknowledgment}
-Following IEEE policy, I disclose my use of AI in this work. I used Claude
-(Anthropic), through the Claude app and Claude Code, between October and
-November 2026. Claude drafted the text of the Abstract, Sections~I--VII and the data and code availability statement, working from my study
-design, my dated specifications and the locked results, and condensed the full
-paper into this six-page version, which I checked. For Related Work, it
-drafted from the abstracts of the cited papers, and each statement was
-checked against them. Claude Code wrote most of the analysis code and the
-script that produces every table, figure and reported number. No figure or
-image was made by an AI model. I designed the study, made every research
-decision and ran the experiments. I reviewed and edited every section,
-checked the outputs of all the code, and I take full responsibility for the
-content of this paper.
+Following IEEE policy, I disclose the use of AI in this work. I used Claude (Anthropic), through the
+Claude app and Claude Code, from October to December 2026. It was used for all of the text: the
+abstract, every section and the availability statement. Claude drafted this text from my study design,
+my specifications and the locked results. It also wrote the \LaTeX{}, the analysis code and the program
+that generates every number and table, reviewed code, and checked references.
+\ifanonymous\else I designed the study, made every decision and ran the experiments. \fi
+I checked every number, sentence and reference, and I take full responsibility for the content of this
+paper. Gemini, Claude Haiku and Qwen3-8B are components of the study. They were not used to write the
+paper.
 \bibliographystyle{IEEEtran}
-\makeatletter\let\input@path\undefined\makeatother % main.bbl is this paper's own
 \bibliography{bstcontrol,../paper_ieee/references}
 
 \end{document}

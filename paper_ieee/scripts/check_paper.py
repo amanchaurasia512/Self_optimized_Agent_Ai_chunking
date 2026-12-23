@@ -1,5 +1,7 @@
-"""Checks of the built IEEE paper: hand-typed numbers, log warnings, labels, macros, terms, caption places. Run after a
-build: python -m paper_ieee.scripts.check_paper (exit code 1 if any check fails). Reads only; changes nothing.
+"""Checks of the built IEEE papers: hand-typed numbers, log warnings, labels, macros, terms, caption places. Run after a
+build: python -m paper_ieee.scripts.check_paper [paper_ieee] [paper_conf] (default: both; exit code 1 if any check fails).
+Reads only; changes nothing. Both papers use the macros and references of paper_ieee. A paper with an anonymous mode
+(\\newif\\ifanonymous) must be built in both modes, and its anonymous text may not name the author.
 Section files whose first line is "% rules: strict" also get the strict checks (S1 to S5); so does the abstract if
 main.tex starts with that line. Without the marker nothing changes."""
 import csv
@@ -8,6 +10,8 @@ import sys
 from pathlib import Path
 
 PAPER = Path(__file__).resolve().parents[1]
+PAPERS = {"paper_ieee": PAPER, "paper_conf": PAPER.parent / "paper_conf"}
+IDENTITY = r"(?i)chaurasia|\baman\b|@gmail|github\.com|New Delhi|Independent Researcher"  # editable: what the anonymous mode must hide
 
 TERMS = {  # editable: pattern -> what is wrong
     r"(?i)\bheld-out[ ~-]\d": "held-out N without 'set'",
@@ -44,18 +48,22 @@ def load(path):
     return blank(r"(?<!\\)%[^\n]*", path.read_text(encoding="utf-8"))
 
 
-def included(path):
-    """The file and every file it inputs, as LaTeX sees them."""
+def included(path, paper):
+    """The file and every file it inputs, as LaTeX sees them (paths are relative to the paper's folder)."""
     found = {path: load(path)}
     for name in re.findall(r"\\input\{([^}]+)\}", found[path]):
-        child = PAPER / (name if name.endswith(".tex") else f"{name}.tex")
+        child = paper / (name if name.endswith(".tex") else f"{name}.tex")
         if child.exists():
-            found |= included(child)
+            found |= included(child, paper)
     return found
 
 
+def shown(path):
+    return f"{path.parent.name}/{path.name}"
+
+
 def hits(files, pattern, note=None):
-    return [f"{path.relative_to(PAPER)}:{text.count(chr(10), 0, match.start()) + 1}  {note or ''}{' ' if note else ''}"
+    return [f"{shown(path)}:{text.count(chr(10), 0, match.start()) + 1}  {note or ''}{' ' if note else ''}"
             f"[{text.splitlines()[text.count(chr(10), 0, match.start())].strip()[:90] if note else match[0]}]"
             for path, text in files.items() for match in re.finditer(pattern, text)]
 
@@ -95,10 +103,9 @@ def typed_numbers(sections):
     return hits({path: without_sourced(path, text) for path, text in bare.items()}, r"\d(?:[\d.,]|\{,\})*")
 
 
-def log_problems():
-    log = PAPER / "main.log"
+def log_problems(log):
     if not log.exists():
-        return ["main.log missing: build first"]
+        return [f"{log.name} missing: build first"]
     text = re.sub(r"(?m)^(.{79})\n", r"\1", log.read_text(encoding="utf-8", errors="replace"))  # TeX wraps log lines at 79
     found = re.findall(r"(?m)^(?:!.*|LaTeX Warning: (?:Reference|Citation) .*undefined.*|Overfull \\[hv]box.*)", text)
     return list(dict.fromkeys(line.replace("LaTeX Warning: ", "") for line in found))
@@ -126,8 +133,13 @@ def caption_problems(files):
         for kind, content in re.findall(r"\\begin\{(table|figure)\*?\}(.*?)\\end\{\1\*?\}", text, flags=re.S):
             caption, start = content.find(r"\caption"), re.search(body[kind], content)
             if caption < 0 or not start or (caption < start.start()) != (kind == "table"):
-                problems.append(f"{path.relative_to(PAPER)}  {kind} caption must be {'above' if kind == 'table' else 'below'}")
+                problems.append(f"{shown(path)}  {kind} caption must be {'above' if kind == 'table' else 'below'}")
     return problems
+
+
+def anonymous_mode(text):
+    """The text that stays when \\ifanonymous is true."""
+    return re.sub(r"(?<!\\newif)\\ifanonymous\b(.*?)(?:\\else\b(.*?))?\\fi\b", lambda match: match[1], text, flags=re.S)
 
 
 # --- strict mode ----------------------------------------------------------------------------------------------------
@@ -236,22 +248,38 @@ def strict_checks(files, docs, references):
             "S5 strict: ledger IDs": ledger_problems(files, ledger_ids(docs / "ledger.csv"))}
 
 
-def main():
-    files = included(PAPER / "main.tex")
-    sections = {path: load(path) for path in sorted((PAPER / "sections").glob("*.tex"))}
+def check(paper):
+    """{check: problems} of one built paper."""
+    files = included(paper / "main.tex", paper)
+    sections = {path: load(path) for path in sorted((paper / "sections").glob("*.tex"))}
     prose = {path: text for path, text in files.items() if path.name != "numbers.tex"}
     captions = {path: captions_only(text) for path, text in files.items() if path not in sections}
-    checks = {"1 hand-typed numbers": typed_numbers(sections) + typed_numbers(captions), "2 log": log_problems(), "3 labels and refs": label_problems(files),
+    switch = r"\newif\ifanonymous" in files[paper / "main.tex"]
+    logs = [paper / "main.log"] + [paper / "main-anonymous.log"] * switch
+    checks = {"1 hand-typed numbers": typed_numbers(sections) + typed_numbers(captions), "2 log": [line for log in logs for line in log_problems(log)], "3 labels and refs": label_problems(files),
               "4 macros": missing_macros(sections), "5 terms": [line for pattern, note in TERMS.items() for line in hits(prose | sections, pattern, note)],
               "6 captions": caption_problems(files)}
-    if strict := strict_files(PAPER):
+    if switch:
+        checks["7 anonymous mode"] = [f"{shown(path)}  names the author: [{match[0]}]" for path, text in ({paper / "main.tex": files[paper / "main.tex"]} | sections).items()
+                                      for match in re.finditer(IDENTITY, anonymous_mode(text))]
+    if strict := strict_files(paper):
         checks |= strict_checks(strict, PAPER.parent / "docs", (PAPER / "references.bib").read_text(encoding="utf-8"))
-    for name, problems in checks.items():
-        print(f"{'FAIL' if problems else 'PASS'}  {name}" + (f" ({len(problems)})" if problems else ""))
-        for problem in problems:
-            print(f"      {problem}")
-    sys.exit(any(checks.values()))
+    return checks
+
+
+def main(names):
+    if unknown := set(names) - set(PAPERS):
+        sys.exit(f"unknown paper: {', '.join(sorted(unknown))}")
+    failed = False
+    for name in names or PAPERS:
+        print(name)
+        for title, problems in check(PAPERS[name]).items():
+            print(f"{'FAIL' if problems else 'PASS'}  {title}" + (f" ({len(problems)})" if problems else ""))
+            for problem in problems:
+                print(f"      {problem}")
+            failed |= bool(problems)
+    sys.exit(failed)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

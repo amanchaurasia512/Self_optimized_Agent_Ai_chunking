@@ -790,7 +790,14 @@ def rq2_held_out_2(read):
                 "RQtwoHTwoLargestBudgetIncludeZero": (int(((largest["low"] <= 0) & (largest["high"] >= 0)).sum()), source),
                 "RQtwoHTwoLargestBudgetValues": (len(largest), source), "RQtwoHTwoSetupsPerParser": (int(frame["setups"].iloc[0]), source)}
     header = ["Gold", "Parser", "Docs"] + [f"{budget:,}" for budget in budgets]
-    return {"tables/rq2_h2.tex": tabular("llr" + "l" * len(budgets), header, rows)}, numbers
+    primary = next(run for run, label in variants.items() if label == "Drop rule")
+    compact = {r"RQ2, held-out set~2: $\rho$ of size and recall [\CILevel\%]": [
+                   [f"Recall@{budget:,}", *(f"{fixed(value.spearman)} {interval(value.low, value.high)}" for value in (cell[(primary, parser, budget)] for parser in ("docling", "pdfplumber")))]
+                   for budget in budgets],
+               r"RQ3, tuning: size \RQthreeSweepSmallSize{} minus \RQthreeSweepLargeSize{}, both parsers": [
+                   [measure, f"\\multicolumn{{2}}{{l}}{{\\RQthreeSweep{name}{{}}}}"] for measure, name in ((f"Recall@{BUDGET:,}", "Budget"), ("Recall@5", "Recall"), ("Lift@5", "Lift"))]}
+    return {"tables/rq2_h2.tex": tabular("llr" + "l" * len(budgets), header, rows),
+            "tables/rq23_compact.tex": grouped_tabular("@{}lll@{}", ["Measure", "Docling", "pdfplumber"], compact)}, numbers
 
 
 def robustness(read):
@@ -2237,6 +2244,8 @@ FLOATS = {  # table body -> (label, caption, wide)
                   r"documents / questions; held-out set~2 with its primary gold (drop rule). $^{*}$Statistically tied with the best setup of that set, the best included.", True),
     "rq2_h2": ("tab:rq2h2", r"RQ2 on held-out set~2: Spearman's $\rho$ of chunk size against Recall@$B$ per parser, with 95\% "
                r"document bootstrap intervals.", True),
+    "rq23_compact": ("tab:rq23", r"RQ2 (pre-registered; primary gold): Spearman's $\rho$ of chunk size against hybrid recall, with document bootstrap intervals. "
+                     r"RQ3 (post hoc): range of the differences over \RQfiveBFamiliesWord{} chunker families.", False),  # for paper_conf
     "ext_rob": ("tab:robust", r"Robustness of RQ1 (hybrid Recall@1,250 unless named; \RQoneSetups{} setups unless named). All rows are descriptive or "
                 r"post-hoc; the Rule column applies the pre-registered threshold for reference only.", True),
     "rq4": ("tab:rq4", r"RQ4 on held-out set~1 (Gemini): token F1 of the best setup minus each setup. Recall: hybrid Recall@1,250 on the sampled questions. Last row: the best setup.", False),
