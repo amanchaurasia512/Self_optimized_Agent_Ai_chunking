@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-37a is finished and waits for review and commit. Next: fix the C1 findings when paper_conf is cut again.
+None. T-38 is finished and waits for review and commit. Next: the steps before submission (open questions 3, 4, 5 and 10).
 
 ## Decisions
 | D-n | Date | Decision |
@@ -35,9 +35,9 @@ None. T-37a is finished and waits for review and commit. Next: fix the C1 findin
 5. Before submission of paper_conf: the extended version and tag paper-v2.0 must be in the repository it points to (T-35).
 
 6. LaTeX Workshop in VS Code probably rebuilds on save and can damage a build that runs at the same time; build the final PDF with it off (T-36).
-7. paper_conf still uses the old abstract and introduction and the word "chooser" until it is cut again (T-36).
-8. When paper_conf is cut again: take over the Acknowledgment, which now says that Claude also edited the language (L1c).
 9. Points 4, 6, 8 and 10 of docs/audit/report_idea.md are open; ledger C8 lists only Results, but the abstract and Conclusion use it too (T-37a).
+10. C1 findings still open: S11 (no link to the extended version in anonymous mode), N1, N2, N9 and N11 (T-38).
+11. paper_conf is exactly 6 pages in normal mode; a few more lines make it 7 (T-38).
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -62,6 +62,7 @@ Closed on 2026-12-22:
 20. paper_conf is rebuilt from the full version; the old exposure sentence is gone (T-35, closed on 2026-12-23; D-9, R11).
 21. Open points of L1a: A1, M1, M2, abstract length, R5, I4, I6 and American spelling in tables (L1a-2, closed on 2026-12-23).
 22. Q1c and Q2b of L1b, with the corrected wording (L1c, closed on 2026-12-23).
+23. paper_conf cut again: new abstract, "per-document selection", Acknowledgment (old points 7 and 8; T-38, closed on 2026-12-23).
 
 ## Done tasks
 | ID | What | Commit |
@@ -98,11 +99,12 @@ Closed on 2026-12-22:
 | T-33 | Recheck fixes R1 to R10: bound examples, "sealed" defined, recall in the RQ4 table, RQ2 answer, appendix layout (25 pages) | 1c1496d |
 | T-34 | Gemini containment row in the RQ4 correlation table; ledger F3 | 610251a |
 | T-35 | paper_conf rebuilt: 6 pages, strict mode, anonymous switch; check_paper covers both papers | f2ca749 |
-| C1 | Review of paper_conf (docs/audit/report_C1.md): M1, M2 and S1 to S11 are open until paper_conf is cut again | b477230 |
+| C1 | Review of paper_conf (docs/audit/report_C1.md): fixed in T-38 except S11, N1, N2, N9 and N11 | b477230 |
 | T-36 | Term "per-document selection", new abstract and introduction in paper_ieee, D-14 | 22359c0 |
 | L1a | Language pass, batch (a), on paper_ieee: 42 of 45 items and American spelling | 89087f2 |
 | L1a-2 | Open points of L1a settled; abstract 250 words; American spelling in table text | 9b2164d |
 | L1b | Language pass, batch (b), on the Results of paper_ieee: 31 of 32 items | 0938ec3 |
 | L1c | Language pass, batch (c), on Discussion, Limitations, Conclusion and Acknowledgment of paper_ieee: 22 of 22 items | 7865553 |
 | Idea | Reading test of the full paper (docs/audit/report_idea.md) | 665f646 |
-| T-37a | Main message D-15 in the Conclusion, abstract and Introduction of paper_ieee; abstract 250 words | not committed yet |
+| T-37a | Main message D-15 in the Conclusion, abstract and Introduction of paper_ieee; abstract 250 words | 880ada6 |
+| T-38 | paper_conf cut again from the final paper_ieee: 6 pages in both modes; C1 findings M1, M2, S1 to S10 and six notes covered | not committed yet |

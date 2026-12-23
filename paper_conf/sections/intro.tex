@@ -1,15 +1,20 @@
 % rules: strict
 \section{Introduction}\label{sec:intro}
 
-Systems that answer questions over PDFs first extract the text and then cut it into chunks, which
-are indexed and retrieved. Both steps can lose information. A parser can miss text, above all on
-scanned pages, and a chunker can split the evidence for an answer. As documents differ, a natural idea
-is to choose parser and chunker for each document.
+In retrieval-augmented generation (RAG), a language model answers a question from passages that a
+retriever has found for it. When the sources are PDFs, a parser first extracts the text and a chunker
+then cuts it into the chunks that are indexed and retrieved. Both steps can lose information. A parser
+can miss text, above all on scanned pages that need optical character recognition (OCR), and a
+chunker can split the evidence for an answer. We call one parser combined with one chunker setting a
+\emph{setup}, and we compare setups at an equal token budget: each reads its ranked chunks up to the
+same number of tokens.
 
-Before building a chooser, we ask what there is to gain. We test this with an oracle that stands in
-for the chooser. It sees each document's own questions, which a real chooser cannot: it picks a setup
-on one half of them and is scored on the other half. Despite this advantage it is not an upper bound,
-because it learns from few questions per document (Section~\ref{sec:stats}).
+Because documents differ in layout and structure, a natural idea is per-document selection: choosing
+the setup for each document separately. Before building a selection method, we ask whether it can gain
+anything over one fixed setup. We test an oracle: for each document, it picks the setup that scores
+best on one half of the document's questions and is scored on the other half. This gives it an
+advantage that a real selection method lacks: it sees the document's own questions. It is still not an
+upper bound, because it learns from only a few questions per document (Section~\ref{sec:stats}).
 % ledger: C10
 
 The study has six research questions:
@@ -22,27 +27,21 @@ across document sources?
 \item \textbf{RQ4:} Do setups that retrieve better also give better answers?
 \item \textbf{RQ5:} Does tuning the parser's settings and the chunk size improve retrieval over
 their defaults?
-\item \textbf{RQ6} (added after pre-registration): Does the tool built from RQ1 to RQ5 retrieve
-and answer better than library defaults on unseen PDFs?
+\item \textbf{RQ6} (added after pre-registration): Does the released tool, built from RQ1 to RQ5,
+retrieve and answer better than library defaults on unseen PDFs?
 \end{itemize}
 
 Only RQ1 and the test of RQ2 on held-out set~2 are pre-registered. The other parts are descriptive or
-post hoc, and we label them so. Our contributions are:
+post hoc, and we label them as such. Our contributions are:
 % ledger: A2, D2
 \begin{enumerate}
-\item A pre-registered test of choosing a setup per document, on two sealed held-out sets. The
-oracle did not beat the best single setup on either set.
+\item A pre-registered test of per-document selection on two sealed held-out sets.
 % ledger: C1, C2
-\item A comparison of chunk sizes at a fixed token budget. Small chunks tend to retrieve more, on
-tuning data (descriptive) and on held-out set~2 (pre-registered). Pooled over the corpora of that
-set, with the primary gold, the effect fades as the budget grows and is not established at
-\BudgetHigh{} tokens. On tuning data, a fixed number of chunks reverses the ranking (post hoc).
+\item A comparison of chunk sizes at a fixed token budget and, post hoc, at a fixed number of chunks,
+which reverses the ranking on tuning data.
 % ledger: D1, D2, E1, E2
-\item A released tool, tested in its fast mode on unseen PDFs (post hoc). It finds more evidence
-and reaches a higher answer F1 than library defaults; the gains in F1 come mainly from PDFs with pages
-that have no text layer.
+\item A released tool, tested in its fast mode on unseen PDFs (post hoc).
 % ledger: H1, H2, H3, H5
 \end{enumerate}
 
-This paper is a short version. The extended version, with all tables, deviations and robustness
-checks, is in \repository{}.
+The extended version, with all tables, deviations and robustness checks, is in \repository{}.

@@ -1,34 +1,34 @@
 % rules: strict
 \section{Limitations}\label{sec:limitations}
 
-\textbf{Scope.} The findings hold for English PDFs, two parsers and, in the main results, one embedder. RQ1
-at \BudgetLow{} and \BudgetHigh{} tokens was analysed post hoc. Every gap that can be computed there is
-NO-GO, but at \BudgetLow{} tokens the pooled gap is \RobBudgetSevenFiveZeroPooledDecision{}, because the
-tuning winner does not fit that budget on held-out set~2.
+\textbf{Scope.} The findings are limited to English PDFs, two parsers and, in the main results, one
+embedder. RQ1 at \BudgetLow{} and \BudgetHigh{} tokens was analyzed post hoc. Every gap that can be
+computed there is NO-GO, but at \BudgetLow{} tokens the pooled gap is
+\RobBudgetSevenFiveZeroPooledDecision{}, because the tuning winner does not fit that budget on held-out
+set~2.
 
-\textbf{Few questions per document.} The oracle chooses from half of a document's questions, so its choice is
-weak. On held-out set~2 the median document has \RQoneHTwoMedianQuestionsWord{} questions. Held-out set~1 has
-more questions per document but only \RQoneDocuments{} scorable documents.
+\textbf{Few questions per document.} On held-out set~2 the median document has \RQoneHTwoMedianQuestionsWord{} questions. Held-out set~1
+has more questions per document but only \RQoneDocuments{} scorable documents.
 
 \textbf{Questions and gold.} One rater judged \GoldenOverallInvalid{} of \GoldenOverallLabelled{} checked
 Indian tuning questions invalid; the Indian questions of held-out set~1 were not checked. Comparisons use
-only questions that every setup can place, which hides differences in coverage between parsers. The gold rule
-of held-out set~2 was changed after gold counts, though before any score, and its threshold has known
-weaknesses. That set leaves out questions on charts and images and documents of more than \HTwoMaxPages{}
-pages, and pages without a text layer give no gold.
+only questions that every setup can place, which hides differences in coverage between parsers. Held-out
+set~2 leaves out questions on charts and images and documents of more than \HTwoMaxPages{} pages, and pages
+without a text layer give no gold.
 
-\textbf{Exposure and reuse of held-out set~1.} Held-out set~1 was not fully unseen when it was first scored. We
-had seen the tree structure of most documents in its first part, reviewed \GoldReviewHeldOut{} gold
-placements of its questions by hand, without recorded permission, and chunked its Indian document in
-\IndianDevelopmentRuns{} development runs, \IndianGeminiRunsWord{} of which sent the text to Gemini. No
-retrieval score existed at any of these times. Only its first use, for RQ1, is confirmatory; it was used again
-for RQ4 and RQ5.
+\textbf{Reuse of held-out set~1.} Held-out set~1 was not fully unseen when it was first scored. We had seen
+the tree structure of most documents in its first part, reviewed \GoldReviewHeldOut{} gold placements of its
+questions by hand, without recorded permission, and chunked its Indian document in \IndianDevelopmentRuns{}
+development runs, \IndianGeminiRunsWord{} of which sent the text to Gemini. No retrieval score existed at any
+of these times. Only its first use, for RQ1, is confirmatory. It was used again for RQ5, for the answers of
+RQ4, and for the second answers to the RQ4 questions by Claude Haiku~5.5.
 
 \textbf{Answers and the tool.} The frozen design of RQ4 had one measure, the score of an LLM judge,
-Qwen3-8B~\cite{qwen3}, which failed its check; token F1 and containment were added when the answers already
-existed. \AQUnrecordedAnswers{} of the \AQAnswers{} Gemini answers of RQ4 have no run record. RQ6 tests the tool's fast mode only. The
-mixed PDFs are synthetic: rendered images lack the defects of real scans. The answers come from hosted models in
-single runs, so they cannot be repeated exactly and their variance is unknown.
+Qwen3-8B~\cite{qwen3}, which failed its agreement check; token F1 and containment were added when the answers
+already existed. \AQUnrecordedAnswers{} of the \AQAnswers{} Gemini answers of RQ4 have no run record. The
+tool's default mode was not evaluated against the baseline. The mixed PDFs are synthetic: rendered images lack
+the defects of real scans. The answers come from hosted models in single runs, so they cannot be repeated
+exactly and their variance is unknown.
 
-\textbf{Reproducibility.} Not every step can be traced to a clean commit: some analyses ran from uncommitted
-code, minutes before their notes were committed. The weights of Docling's models were not pinned.
+\textbf{Reproducibility.} Not every step can be traced to a clean commit: some analyses were run from
+uncommitted code, minutes before their notes were committed. The weights of Docling's models were not pinned.

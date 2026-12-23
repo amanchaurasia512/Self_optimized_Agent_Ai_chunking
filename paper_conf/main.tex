@@ -25,20 +25,19 @@ aman.1si17cs008@gmail.com}\fi}
 \bstctlcite{conf:control}
 
 \begin{abstract}
-Systems that answer questions over PDFs parse each document and cut it into chunks. We
-test whether choosing parser and chunker per document pays off against one fixed setup. The design, scorer and decision rule were fixed before the first held-out set was
-scored. We compare \RQoneSetups{} setups on two sealed held-out sets at
-\BudgetMain{} tokens. A per-document oracle, picking a setup on one half of a document's questions
-and scored on the other, did not beat the best single setup on either set, so the rule we set in
-advance recommends the fixed setup. At equal budgets, small chunks retrieved more on tuning
-data (descriptive). On the second held-out set the pre-registered sign rule holds; with
-the primary gold, the intervals exclude zero at \BudgetLow{} tokens for both parsers, at
-\BudgetMain{} for Docling only, at \BudgetHigh{} for neither. Post hoc, a fixed number of chunks
-reverses the ranking on tuning data, and LangChain's default chunk size lost recall against a tuned
-size. The released tool, tested post hoc in fast mode on unseen PDFs, found more evidence and reached
-higher F1 than library defaults; the F1 gains came mainly from PDFs with pages lacking a text
-layer.
-% ledger: A1, A2, C1, C2, D1, D2, E1, G3, H1, H2, H3, H5
+We test whether, under an equal token budget, selecting the parser and chunker per document improves
+retrieval over one fixed setup. The design and decision rule were fixed before the first of
+two sealed held-out sets was scored.
+At \BudgetMain{} tokens, a per-document oracle, which picks one of \RQoneSetups{} setups on half of a
+document's questions and is scored on the other, did not beat the best single setup, which used small
+chunks, on either set, so the rule we set in advance recommends the fixed setup. Smaller chunks tended to
+retrieve more on tuning data (descriptive) and on the second held-out set (pre-registered), but the effect
+faded as the budget grew and was unclear at \BudgetHigh{} tokens. Our released tool was tested post hoc in fast mode only, which reads a PDF's text layer but switches to a parser with optical character
+recognition if any page has none. On unseen PDFs it found more evidence and reached higher answer F1 than
+library defaults; the F1 gains came mainly from PDFs with such pages. For similar PDFs, we suggest one
+fixed small-chunk setup, a check for missing text layers and, for retrieval, a chunk size checked against
+the token budget.
+% ledger: A1, A2, C1, C2, C8, D1, D2, G2, H1, H2, H3, H5
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -64,8 +63,8 @@ pre-registration, retrieval-augmented generation
 Following IEEE policy, I disclose the use of AI in this work. I used Claude (Anthropic), through the
 Claude app and Claude Code, from October to December 2026. It was used for all of the text: the
 abstract, every section and the availability statement. Claude drafted this text from my study design,
-my specifications and the locked results. It also wrote the \LaTeX{}, the analysis code and the program
-that generates every number and table, reviewed code, and checked references.
+my specifications and the locked results, and later edited its language. It also wrote the \LaTeX{}, the
+analysis code and the program that generates every number and table, reviewed code, and checked references.
 \ifanonymous\else I designed the study, made every decision and ran the experiments. \fi
 I checked every number, sentence and reference, and I take full responsibility for the content of this
 paper. Gemini, Claude Haiku and Qwen3-8B are components of the study. They were not used to write the

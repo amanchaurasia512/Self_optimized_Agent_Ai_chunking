@@ -1,65 +1,66 @@
 % rules: strict
 \section{Results}\label{sec:results}
 
-\subsection{RQ1: one fixed setup versus a choice per document}\label{sec:rq1}
+\subsection{RQ1: one fixed setup versus per-document selection}\label{sec:rq1}
 
-RQ1 asks whether choosing a setup for each document retrieves more of the gold text than one fixed setup
-under the same token budget. \textbf{On neither held-out set did the per-document oracle beat the best
-single setup, so the pre-registered rule gives \RQoneDecision{} on both} (Table~\ref{tab:rq1}). On
-held-out set~1, the gap in hybrid Recall@\BudgetMain{} is \RQonePrimaryGap{} \RQonePrimaryGapCI{}; on
-held-out set~2, with the primary gold, it is \RQoneHTwoDropRuleGap{} \RQoneHTwoDropRuleGapCI{}. Larger
-choice sets (secondary) and the two other gold variants do not change the verdict. An oracle that picks
-and scores on the same questions shows a gain of \RQoneRawGap{} on held-out set~1; the split-half oracle
-removes this selection effect. The setup chosen on tuning data, \RQoneTuningWinner{}, is statistically
-tied with the best single setup on both sets.
-% ledger: C1, C2, C3, C8, C11
+\textbf{On neither held-out set did the per-document oracle beat the best single setup, so the
+pre-registered rule gives \RQoneDecision{} on both} (Table~\ref{tab:rq1}). On held-out set~1, the gap in
+hybrid Recall@\BudgetMain{} is \RQonePrimaryGap{} \RQonePrimaryGapCI{}; on held-out set~2, with the
+primary gold, it is \RQoneHTwoDropRuleGap{} \RQoneHTwoDropRuleGapCI{}. Larger choice sets (secondary) and
+the two other gold variants do not change the verdict. An oracle that picks and scores on the same
+questions shows a gain of \RQoneRawGap{} on held-out set~1; the split-half oracle removes this selection
+effect.
+% ledger: C1, C2, C3, C11
+
+The setup chosen on tuning data, \RQoneTuningWinner{}, applied unchanged, is statistically tied with the best single setup on held-out set~1, where it is number \RQoneTuningWinnerRank{} of
+\RQoneSetups{}, and on held-out set~2 (number \RQoneHTwoDropRuleTuningWinnerRank{} with the primary gold).
+Pooled over both sets (pre-registered as secondary), the oracle does not beat this setup: the gap is
+\RQonePooledGap{} \RQonePooledGapCI{}.
+% ledger: C8
 
 The intervals also limit how large a missed gain could be (post hoc, specified before running). For the
-primary choice set, with bge-m3 and hybrid retrieval, they rule out gains above about
-\RobBoundUpperMax{} for this oracle. The smallest gain the design is likely to detect is about
-\RobBoundMDERange{}. The bound need not hold under other conditions: the largest upper end we found for this gap is
-\RobDenseOnlyOriginalGridHeldOutOneUpper{}, for dense retrieval alone with the original grid on held-out
-set~1, where the gap is \RobDenseOnlyOriginalGridHeldOutOneGap{}
-\RobDenseOnlyOriginalGridHeldOutOneGapCI{}, still NO-GO. With the oracle's ties broken at random,
-\RobSeedsGoTotalWord{} of \RobSeedsPerScope{} seeds give GO in any of \RobSeedsScopes{} analyses. The
-verdict is also the same with BM25 or dense retrieval alone and, on tuning data only, with four further
-chunkers and with a second embedder, nomic-embed-text-v1.5~\cite{nomic} (descriptive).
+primary choice set, with bge-m3, hybrid retrieval and \BudgetMain{} tokens, they rule out gains above about
+\RobBoundUpperMax{} for this oracle on tuning, on each held-out set and pooled. The two larger grids do not
+exceed this value (\RobBoundScopes{} analyses in all). The smallest gain the design is likely to detect is
+about \RobBoundMDERange{}. With the oracle's ties broken at random, \RobSeedsGoTotalWord{} of
+\RobSeedsPerScope{} seeds give GO in any of \RobSeedsScopes{} analyses, and the upper ends reach
+\RobSeedsUpperMax{}. The bound need not hold under other conditions (descriptive): the largest upper end we
+found is \RobDenseOnlyOriginalGridHeldOutOneUpper{}, for dense retrieval alone with the original grid on
+held-out set~1, still NO-GO. The verdict is also the same with BM25 or dense retrieval alone and, on tuning
+data only, with more chunkers and with a second embedder, nomic-embed-text-v1.5~\cite{nomic} (descriptive).
 % ledger: C4, C5, C7
 
 \subsection{RQ2: chunk size at a fixed token budget}\label{sec:rq2}
 
-RQ2 asks how chunk size affects retrieval when every setup may show the reader the same number of tokens.
 \textbf{The pre-registered sign rule holds on held-out set~2: smaller chunks go with higher recall for
 both parsers at every budget, and with the primary gold the intervals exclude zero for both parsers at
 \BudgetLow{} tokens, for Docling only at \BudgetMain{}, and for neither at \BudgetHigh{}}
-(Table~\ref{tab:rq23}). On tuning data, $\rho$ is negative for every parser, budget and source, from
-\RQtwoRhoRange{}, and the best setups have chunks of \RQtwoBestSizes{} tokens on average (descriptive).
-The direction does not hold in every source: at \BudgetHigh{} tokens, the correlation is positive for the
-HR and Industrial corpora of held-out set~2, and on the CUAD contracts of held-out set~1 it weakens as the
-budget grows.
+(Table~\ref{tab:rq23}). The setups tested span target sizes of \RQonePrimarySizes{} tokens only. On tuning
+data, $\rho$ is negative for every parser, budget and source, from \RQtwoRhoRange{}, and the best setups
+have mean chunk sizes of \RQtwoBestSizes{} tokens (descriptive). The direction does not hold in every
+source (descriptive): at \BudgetHigh{} tokens, the correlation is positive for the HR and Industrial corpora
+of held-out set~2, and on the CUAD contracts of held-out set~1 it weakens as the budget grows.
 % ledger: D1, D2, D3, D4
 
 \input{../paper_ieee/generated/rq23_compact}
 
 \subsection{RQ3: the measure changes the best size}\label{sec:rq3}
 
-RQ3 asks whether the best chunk size depends on how retrieval is measured. \textbf{It does: with a fixed
-number of chunks (Recall@5 and Recall@10), large chunks score highest, while with a fixed number of
-tokens, small chunks do} (post hoc; tuning data only). Recall@5 is highest for
-\RQthreeDoclingRecallFiveBest{} on both parsers. A control compares target size \RQthreeSweepSmallSize{}
+\textbf{With a fixed number of chunks (Recall@5 and Recall@10), large chunks score highest, while with a
+fixed number of tokens, small chunks do} (post hoc; tuning data only).  A control compares target size \RQthreeSweepSmallSize{}
 with \RQthreeSweepLargeSize{} (Table~\ref{tab:rq23}). The small size is ahead in Recall@\BudgetMain{},
-behind in Recall@5, and ahead again in Lift@5, which subtracts the recall of a random chunk order. All
-\RQthreeSweepSignificant{} of the \RQthreeSweepTests{} tested differences are significant (largest Holm
-$p$ = \RQthreeSweepMaxHolm{}). Recall@$k$ therefore rewards chunk size itself, and we recommend that
-comparisons of chunk sizes report the token budget, or both measures.
+behind in Recall@5, and ahead again in Lift@5. All \RQthreeSweepSignificant{} of the
+\RQthreeSweepTests{} tested differences are significant (largest Holm $p$ = \RQthreeSweepMaxHolm{}).
+Recall@$k$ therefore rewards chunk size itself, and we recommend that such comparisons report the token
+budget, or both measures.
 % ledger: E1, E2
 
 \input{../paper_ieee/generated/rq6}
 
 \subsection{RQ4: retrieval quality versus answer quality}\label{sec:rq4}
 
-RQ4 asks whether answer quality follows retrieval quality. \textbf{Only in part, and the evidence is weak,
-without a test of the link. On held-out set~1, the setup with the largest chunks,
+RQ4 asks whether answer quality follows retrieval quality. \textbf{Only in part, and the evidence is weak:
+the link itself was not tested. On held-out set~1, the setup with the largest chunks,
 \RQfourDoclingFixedTokenSizeOneZeroTwoFourSetup{}, is lowest in recall and in answer F1 with both
 Gemini~3.5 Flash-Lite and Claude Haiku~5.5, but neither model's answers rank the other setups as recall
 does} (post hoc). Across \RQfourSetupsWord{} setups, $\rho$ between F1 and Recall@\BudgetMain{} is
@@ -68,53 +69,86 @@ does} (post hoc). Across \RQfourSetupsWord{} setups, $\rho$ between F1 and Recal
 containment does not follow recall on tuning (\RQfourHaikuTuningSpearmanAnswerContained{}). With Gemini,
 the best setup, \RQfourBest{}, beats \RQfourDoclingFixedTokenSizeOneZeroTwoFourSetup{} by
 \RQfourDoclingFixedTokenSizeOneZeroTwoFourDiff{} \RQfourDoclingFixedTokenSizeOneZeroTwoFourCI{} in F1
-(Holm $p$ \RQfourDoclingFixedTokenSizeOneZeroTwoFourHolm{}), but the two also differ in chunker. Against
-LangChain's library default the difference is not significant after correction, although this default clearly
-loses recall against its tuned size. On tuning data no difference is significant.
+(Holm $p$ \RQfourDoclingFixedTokenSizeOneZeroTwoFourHolm{}), and the two also differ in chunker. Against
+LangChain's library default the difference is not significant after correction. On tuning data no difference
+is significant.
 % ledger: F1, F3, F6, F7
 
 \subsection{RQ5: tuning versus defaults}\label{sec:rq5}
 
-RQ5 asks whether tuning beats the defaults, for parser settings and for chunk size. \textbf{It does so only
-for LangChain, whose default chunk size scored lower than its tuned size on both parsers; for parser
-settings and the other chunkers we found no detectable gain} (post hoc; hybrid Recall@\BudgetMain{}). On
-held-out set~1, tuning LangChain's default adds \RQfiveBLangchainRecursiveDoclingDiff{}
-\RQfiveBLangchainRecursiveDoclingCI{} on Docling and \RQfiveBLangchainRecursivePdfplumberDiff{}
-\RQfiveBLangchainRecursivePdfplumberCI{} on pdfplumber, both with Holm $p$
-\RQfiveBLangchainRecursiveDoclingHolm{}. This is a second use of held-out set~1: the design was written after
-its scores existed and first committed together with the results. On digital tuning documents, no parser variant differs from its
-default by more than \RQfiveADigitalMaxAbsDiff{}, and on scanned ones we detect no difference between
-Tesseract and Docling's default OCR. Scanned pages have to be detected in the first place: pdfplumber
-reads no text from them.
-% ledger: G1, G2, G3
+RQ5 asks whether tuning beats the defaults. \textbf{It does so only for LangChain, whose default chunk size
+scored lower than its tuned size on both parsers; for parser settings and the other chunkers we found no
+detectable gain} (post hoc; hybrid Recall@\BudgetMain{}). On held-out set~1, replacing the library default
+with the tuned size adds \RQfiveBLangchainRecursiveDoclingDiff{} \RQfiveBLangchainRecursiveDoclingCI{} on
+Docling and \RQfiveBLangchainRecursivePdfplumberDiff{} \RQfiveBLangchainRecursivePdfplumberCI{} on
+pdfplumber, both with Holm $p$ \RQfiveBLangchainRecursiveDoclingHolm{}. Fixed-token, recursive and M1 have
+no library default; there we compare with our own starting size of \RQfiveBStartSize{} tokens. This is a
+second use of held-out set~1: the design was written after its scores existed and first committed together
+with the results.
+% ledger: G3
+
+For parser settings, the samples are small. On \RQfiveADigitalDocumentsWord{} digital tuning documents, no
+variant differs from its default by more than \RQfiveADigitalMaxAbsDiff{}. On
+\RQfiveAScannedDocumentsWord{} scanned MP-DocVQA documents (\RQfiveAScannedQuestions{} shared questions), we
+detect no difference between Tesseract~\cite{tesseract} and Docling's default OCR. Scanned pages must first
+be detected: pdfplumber reads no text from them.
+% ledger: G1, G2
 
 \subsection{RQ6: the released tool on unseen PDFs}\label{sec:tool}
 
-RQ6 asks whether the released tool retrieves and answers better than library defaults on PDFs of other
-kinds. \textbf{On MMLongBench-Doc and on mixed PDFs, the tool found more evidence and gave better answers
-(higher F1) than the baseline. The gains in F1 come mainly from PDFs with pages that have no text layer; on
-the MMLongBench-Doc PDFs with text on every page, retrieval improved but answer F1 did not detectably}
-(post hoc, specified before running; Table~\ref{tab:rq6}).
+\textbf{On MMLongBench-Doc and on mixed PDFs, the tool found more evidence and gave better answers (higher
+F1) than the baseline} (post hoc, specified before running; Table~\ref{tab:rq6}). \textbf{The gains in F1
+come mainly from PDFs with pages that have no text layer; on the MMLongBench-Doc PDFs with text on every
+page, retrieval improved but answer F1 showed no detectable gain} (post hoc; no correction; small groups).
 % ledger: H2, H3, H5
 
 On MMLongBench-Doc, the share of questions whose context reaches an annotated evidence page rises by
 \RQsixMMLongBenchEvidencePageHitDiff{}, and F1 with Gemini by \RQsixMMLongBenchFOneDiff{}. Not every
-measure moves: after Holm correction, the changes in answer containment and in ``not found'' replies are
-not significant. On the documents with text on every page, where tool and baseline differ only in chunk
-size, evidence-page hits rise by \RQsixTypePdfplumberMMLongBenchEvidencePageHitDiff{}
+measure moves. After Holm correction, the changes in answer containment and in ``not found'' replies are
+not significant. We detect no difference in finding the answer word for word
+(\RQsixMMLongBenchWordForWordDiff{}) or declining unanswerable questions
+(\RQsixMMLongBenchUnanswerableNotFoundDiff{}). A second answering model, Claude Haiku~5.5, gives the same
+direction for F1.
+% ledger: H2, H4
+
+By document type, F1 rises by \RQsixTypeNoTextLayerMMLongBenchFOneDiff{}
+\RQsixTypeNoTextLayerMMLongBenchFOneCI{} on the \RQsixTypeNoTextLayerMMLongBenchFOneDocuments{} answerable
+MMLongBench-Doc documents without any text layer; only \RQsixTypeNoTextLayerMixedFOneDocumentsWord{} mixed
+PDFs are of this type. On the documents with text on every page, where tool and baseline differ only in
+chunk size, evidence-page hits rise by \RQsixTypePdfplumberMMLongBenchEvidencePageHitDiff{}
 \RQsixTypePdfplumberMMLongBenchEvidencePageHitCI{}, but the F1 difference is
-\RQsixTypePdfplumberMMLongBenchFOneDiff{} \RQsixTypePdfplumberMMLongBenchFOneCI{} (descriptive).
-% ledger: H2, H5
+\RQsixTypePdfplumberMMLongBenchFOneDiff{} \RQsixTypePdfplumberMMLongBenchFOneCI{}.
+% ledger: H5
 
-On the mixed PDFs, every measure favours the tool. F1 rises by \RQsixMixedReplacedPageFOneDiff{}
-\RQsixMixedReplacedPageFOneCI{} where the answer lies on a page we turned into an image; where it lies only
-on pages with text, F1 shows no detectable gain (\RQsixMixedImageFreePageFOneDiff{}
-\RQsixMixedImageFreePageFOneCI{}; descriptive). The tool's chunker is not the best one in this pipeline:
-evidence-page hits on MMLongBench-Doc are \RQsixTopRecursiveMMLongBenchEvidencePageHitMean{} for recursive
-against \RQsixToolMMLongBenchEvidencePageHitMean{} for the tool (descriptive).
-% ledger: H3, H6, H10
+On the mixed PDFs, every measure favors the tool. F1 rises by \RQsixMixedReplacedPageFOneDiff{}
+\RQsixMixedReplacedPageFOneCI{} where the answer lies on a replaced page (descriptive). Where it lies only
+on pages with text, there is no detectable gain in F1 (\RQsixMixedImageFreePageFOneDiff{}
+\RQsixMixedImageFreePageFOneCI{}), although answer containment rises
+(\RQsixMixedImageFreePageAnswerContainedDiff{}) and ``not found'' replies fall
+(\RQsixMixedImageFreePageNotFoundDiff{}).
+% ledger: H3, H10
 
-We found no sign that Gemini answers from memory, but the sample is small (post hoc, specified before running;
-\ClosedBookSample{} questions). When the prompt gives only the document's file name and allows own knowledge, no
-answer contained the gold.
+The baseline reads fewer tokens because some of its contexts are empty. pdfplumber returns no text for
+\RQsixMMLongBenchEmptyContextFiles{} MMLongBench-Doc files (\RQsixMMLongBenchEmptyContextQuestions{}
+questions) and \RQsixMixedEmptyContextFilesWord{} mixed PDFs (\RQsixMixedEmptyContextQuestionsWord{}
+questions). On MMLongBench-Doc the baseline reads \RQsixBaselineMMLongBenchTokensReadMean{} tokens on
+average and the tool \RQsixToolMMLongBenchTokensReadMean{}; without these files the two are nearly level
+(\RQsixBaselineMMLongBenchTokensReadNonEmptyMean{} and \RQsixToolMMLongBenchTokensReadNonEmptyMean{}). On the
+mixed PDFs the means are \RQsixBaselineMixedTokensReadMean{} and \RQsixToolMixedTokensReadMean{}, and
+\RQsixBaselineMixedTokensReadNonEmptyMean{} and \RQsixToolMixedTokensReadNonEmptyMean{} without these files.
+% ledger: H7
+
+The tool's chunker is not the best one in this pipeline (descriptive): evidence-page hits on
+MMLongBench-Doc are \RQsixTopRecursiveMMLongBenchEvidencePageHitMean{} for recursive against
+\RQsixToolMMLongBenchEvidencePageHitMean{} for the tool. There, the oracle's hit rate differs from the
+tool's by \RobRQsixEvidencePageHitOracleMinusToolGap{} \RobRQsixEvidencePageHitOracleMinusToolGapCI{}, so a
+small gain over the tool cannot be excluded, but the oracle scored lower than the best single setup (post
+hoc, specified before running).
+% ledger: C9, H6
+
+We found no sign that Gemini answered from memory, but the sample is small (post hoc, specified before
+running; \ClosedBookSample{} questions). Given only the document's file name and allowed to use its own
+knowledge, the model gave no answer that contained the gold, but it answered
+\MemoryMMLongBenchUnanswerableAnsweredWord{} of the \MemoryMMLongBenchUnanswerableQuestions{} unanswerable
+questions instead of declining.
 % ledger: H8
