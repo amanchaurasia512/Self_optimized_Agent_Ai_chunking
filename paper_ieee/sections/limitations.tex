@@ -1,7 +1,7 @@
 % rules: strict
 \section{Limitations}\label{sec:limitations}
 
-\textbf{Scope.} The findings hold for English PDFs, two parsers and, in the main results, one
+\textbf{Scope.} The findings are limited to English PDFs, two parsers and, in the main results, one
 embedder. The Hindi track was not evaluated. The second embedder, nomic-embed-text-v1.5, and
 the extension chunkers were run on tuning data only. RQ1 at \BudgetLow{} and \BudgetHigh{}
 tokens was analyzed post hoc. Every gap that can be computed there is NO-GO, but at
@@ -24,8 +24,9 @@ first batch, and the Indian questions of held-out set~1 were not checked. Compar
 questions that every setup can place, which hides differences in coverage between parsers:
 on held-out set~1 the gold rule drops \CoverageHeldOutPdfplumberShare{} of the questions for
 pdfplumber and \CoverageHeldOutDoclingShare{} for Docling. The two held-out sets differ in
-gold source and gold rule, and the pooled gap mixes both. The rule of held-out set~2 was
-changed after gold counts, though before any score, and its threshold has known weaknesses
+gold source and gold rule, and the pooled gap mixes both. The rule of held-out set~2 was changed
+after the gold counts were known, though before any score on that set existed, and its threshold has
+known weaknesses
 (Section~\ref{sec:gold}). That set leaves out questions on charts and images and documents of
 more than \HTwoMaxPages{} pages. Its box gold is read from the PDF text layer, which
 pdfplumber also reads, so pages without a text layer give no gold.
@@ -46,14 +47,15 @@ running, but after the results of RQ1 to RQ5.
 is not established at \BudgetHigh{} tokens on held-out set~2: under the primary gold the interval
 excludes zero for neither parser, and $\rho$ is positive for the HR and Industrial corpora. Second,
 RQ4 covers \RQfourSetupsWord{} digital setups; \AQUnrecordedAnswers{} of its \AQAnswers{} Gemini
-answers have no run record, and its judge failed the check, which one person labeled. Third,
+answers have no run record, and its judge failed its agreement check, for which one person labeled
+the cases. Third,
 the scanned results of RQ5 and RQ4 rest on \RQfiveAScannedQuestions{} shared questions for
 recall and \AQScannedQuestions{} for answers. In addition, the HybridChunker result includes our
 own span mapping, which could not locate \ExtHybridUnlocated{} of \ExtHybridChunks{} chunks.
 
 \textbf{RQ6.} RQ6 tests the tool's fast mode only; the default mode, which sends every PDF to
-Docling, was not evaluated against the baseline. The mixed PDFs are synthetic: we replaced
-pages of digital contracts by rendered images, which lack the defects of real scans. The answers come from
+Docling, was not evaluated against the baseline. The mixed PDFs are synthetic: we replaced pages of
+digital contracts with rendered images, which lack the defects of real scans. The answers come from
 hosted models in single runs, so they cannot be repeated exactly and their variance is
 unknown. The checks without retrieval cover \ClosedBookSample{} questions and Gemini only.
 The closed-book check shows that the model follows the instruction, not that it lacks the
@@ -69,8 +71,8 @@ pdfplumber extraction of held-out set~1 and the document freeze of RQ6 ran with 
 changes and were not repeated from a clean commit. The weights of Docling's models were
 not pinned, and neither they nor the CUDA and GPU driver versions were recorded for runs before
 9~December 2026. % num-ok
-Kaggle runs used torch \TorchKaggle{} and the laptop torch \TorchLaptop{}. Some defects in our
-code are known and left as they are, because they affect no reported number (item twelve of
+Kaggle runs used torch \TorchKaggle{} and the laptop torch \TorchLaptop{}. Some known defects in our
+code were left unfixed, because they affect no reported number (item twelve of
 specification note~(kk)). Tied ranks are truncated in a side table, and duplicate score rows
 would be averaged silently. The RQ6 analysis would stop with an error if a question had two
 answers, and the scorer if stored and recomputed token counts differed.
@@ -79,9 +81,10 @@ answers, and the scorer if stored and recomputed token counts differed.
 (Table~\ref{tab:hardware}). With a GPU, Docling took a median of
 \HardwareDoclingKaggleGPUMedianSeconds{} seconds per document and at most
 \HardwareDoclingKaggleGPUPeakRAM{}~GiB of RAM and \HardwareDoclingKaggleGPUPeakGPU{}~GiB of GPU
-memory. Without one, a median of \HardwareDoclingKaggleCPUMedianSeconds{} seconds and
-\HardwareDoclingKaggleCPUPeakRAM{}~GiB of RAM were measured on a smaller set of documents.
-pdfplumber took \HardwarePdfplumberLaptopMedianSeconds{} seconds on a laptop, with at most
+memory. Without a GPU, we measured a median of \HardwareDoclingKaggleCPUMedianSeconds{} seconds and
+at most \HardwareDoclingKaggleCPUPeakRAM{}~GiB of RAM, on a smaller set of documents.
+On a laptop, pdfplumber took a median of \HardwarePdfplumberLaptopMedianSeconds{} seconds per
+document, with at most
 \HardwarePdfplumberLaptopPeakRAM{}~GiB. Semantic chunking reached
 \HardwareSemanticPeakGPU{}~GiB of GPU memory on tuning data and ran out of it on the
 largest held-out documents, so it is missing from the held-out evaluation. On Kaggle, every other chunker stayed

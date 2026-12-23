@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. L1b is finished and waits for review and commit. Next: Q1c of L1b, then fix the C1 findings when paper_conf is cut again.
+None. L1c is finished and waits for review and commit. Next: fix the C1 findings when paper_conf is cut again.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -35,7 +35,7 @@ None. L1b is finished and waits for review and commit. Next: Q1c of L1b, then fi
 
 6. LaTeX Workshop in VS Code probably rebuilds on save and can damage a build that runs at the same time; build the final PDF with it off (T-36).
 7. paper_conf still uses the old abstract and introduction and the word "chooser" until it is cut again (T-36).
-8. Q1c of L1b was stopped: "before any score existed" is only true for held-out set 2; the report has a corrected wording (L1b).
+8. When paper_conf is cut again: take over the Acknowledgment, which now says that Claude also edited the language (L1c).
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -59,6 +59,7 @@ Closed on 2026-12-22:
 19. RQ4 correlation for containment with Gemini: reported in the table (T-34, closed on 2026-12-23).
 20. paper_conf is rebuilt from the full version; the old exposure sentence is gone (T-35, closed on 2026-12-23; D-9, R11).
 21. Open points of L1a: A1, M1, M2, abstract length, R5, I4, I6 and American spelling in tables (L1a-2, closed on 2026-12-23).
+22. Q1c and Q2b of L1b, with the corrected wording (L1c, closed on 2026-12-23).
 
 ## Done tasks
 | ID | What | Commit |
@@ -99,4 +100,5 @@ Closed on 2026-12-22:
 | T-36 | Term "per-document selection", new abstract and introduction in paper_ieee, D-14 | 22359c0 |
 | L1a | Language pass, batch (a), on paper_ieee: 42 of 45 items and American spelling | 89087f2 |
 | L1a-2 | Open points of L1a settled; abstract 250 words; American spelling in table text | 9b2164d |
-| L1b | Language pass, batch (b), on the Results of paper_ieee: 31 of 32 items | not committed yet |
+| L1b | Language pass, batch (b), on the Results of paper_ieee: 31 of 32 items | 0938ec3 |
+| L1c | Language pass, batch (c), on Discussion, Limitations, Conclusion and Acknowledgment of paper_ieee: 22 of 22 items | not committed yet |

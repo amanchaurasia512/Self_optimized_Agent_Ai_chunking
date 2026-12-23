@@ -7,7 +7,8 @@ best single setup at \BudgetMain{} tokens (pre-registered). The apparent gain of
 \RQoneRawGap{} on held-out set~1, for an oracle that picks and scores on the same questions,
 is a selection effect that the split-half oracle removes. Two features of the design push the
 gap toward NO-GO: the oracle has few questions per document, and the best single setup is
-chosen on the questions it is scored on. The gap is therefore no bound on every selection method.
+chosen on the questions it is scored on. The gap is therefore not an upper bound for every selection
+method.
 % ledger: C1, C2, C3, C10
 
 \textbf{How large a missed gain could be.} For this oracle, a large gain is unlikely, but a
@@ -16,8 +17,8 @@ choice set, with bge-m3 and hybrid retrieval, the intervals rule out gains above
 \RobBoundUpperMax{} in Recall@\BudgetMain{}, against the best single setup on each set and against
 the tuning winner over both held-out sets. The design is likely to detect only gains of about
 \RobBoundMDERange{}. With the oracle's ties broken at random, the upper end
-reaches \RobSeedsUpperMax{}. More room can be left outside the primary choice set, bge-m3 or hybrid
-retrieval (descriptive). Examples, each from outside at least one of these conditions, are
+reaches \RobSeedsUpperMax{}. Outside the primary choice set, bge-m3 or hybrid retrieval, the upper
+ends can be higher (descriptive). Examples, each from outside at least one of these conditions, are
 \RobExtensionTuningUpper{} with the extension chunkers and \RobNomicHybridTuningUpper{} and
 \RobNomicDenseTuningUpper{} with the second embedder (hybrid and dense), all on tuning data, and, for
 dense retrieval alone on held-out set~1, \RobDenseOnlyHeldOutOneUpper{} with the primary choice set and
@@ -27,8 +28,8 @@ remain NO-GO. On held-out set~1 alone, the upper ends of the oracle's gap to the
 GO.
 % ledger: C4, C5, C7
 
-\textbf{Fixed chunker or choice per document.} On MMLongBench-Doc, the results point to
-the tool's fixed chunker, rather than to per-document choice, as the place for improvement
+\textbf{Fixed chunker or per-document selection.} On MMLongBench-Doc, the results point to
+the tool's fixed chunker, rather than to per-document selection, as the place for improvement
 (descriptive). In a post hoc analysis, specified before running, the oracle found slightly more evidence pages than the tool
 (\RobRQsixEvidencePageHitOracleMinusToolGap{}
 \RobRQsixEvidencePageHitOracleMinusToolGapCI{}), so a small gain over the tool cannot be
@@ -45,9 +46,9 @@ also scored lower than the tool.
 number of tokens or the number of chunks is fixed. At a fixed token budget, recall falls as
 chunks grow: every $\rho$ is negative on tuning data (descriptive) and on held-out set~2 as a
 whole, where the sign rule was pre-registered. Pooled over the corpora of that set, with the
-primary gold, the effect fades with the budget: the intervals exclude zero for both parsers at
+primary gold, the effect fades as the budget grows: the intervals exclude zero for both parsers at
 \BudgetLow{} tokens, for Docling only at \BudgetMain{} and for neither at \BudgetHigh{}.
-Pharmaceuticals on pdfplumber is an exception, where the effect does not fade. The direction also
+Pharmaceuticals on pdfplumber is an exception: there the effect does not fade. The direction also
 differs between sources: at \BudgetHigh{} tokens $\rho$ is positive for the HR and Industrial corpora,
 and on the CUAD contracts of held-out set~1 it weakens as the budget grows.
 % ledger: D1, D2, D3, D4
@@ -61,25 +62,26 @@ read. We recommend that such comparisons report the token budget, or both measur
 % ledger: E1, E2
 
 \textbf{What the tool's gain is made of.} The tool's gains in F1 over library defaults come mainly
-from PDFs with pages that have no text layer (RQ6, post hoc). pdfplumber placed the gold of
-\ManualScannedPlacementPdfplumberWord{} scanned questions in RQ5. On the mixed PDFs of RQ6, F1 rises by
+from PDFs with pages that have no text layer (RQ6, post hoc). In RQ5, pdfplumber placed the gold of
+\ManualScannedPlacementPdfplumberWord{} scanned questions. On the mixed PDFs of RQ6, F1 rises by
 \RQsixMixedReplacedPageFOneDiff{} \RQsixMixedReplacedPageFOneCI{} where the answer lies on a
 page we turned into an image; where it lies only on pages with text, F1 shows no detectable gain
-(\RQsixMixedImageFreePageFOneDiff{} \RQsixMixedImageFreePageFOneCI{}). For scans, the check of
-the parser is thus what matters.
+(\RQsixMixedImageFreePageFOneDiff{} \RQsixMixedImageFreePageFOneCI{}). For scanned pages, what
+matters is therefore the check that decides the parser.
 % ledger: G2, H5, H10
 
 \textbf{What chunk size adds.} A suitable chunk size improves retrieval, but on the
 MMLongBench-Doc documents with text on every page, answer F1 did not follow (post hoc). On these
 documents, tool and baseline differ only in chunk size. Evidence-page hits rise by \RQsixTypePdfplumberMMLongBenchEvidencePageHitDiff{}
 \RQsixTypePdfplumberMMLongBenchEvidencePageHitCI{}, while the F1 difference is
-\RQsixTypePdfplumberMMLongBenchFOneDiff{} \RQsixTypePdfplumberMMLongBenchFOneCI{}. In RQ5, tuning
-LangChain's default size raised recall on both parsers on held-out set~1; for the other chunkers,
+\RQsixTypePdfplumberMMLongBenchFOneDiff{} \RQsixTypePdfplumberMMLongBenchFOneCI{}. In RQ5, replacing
+LangChain's default size with a tuned one raised recall on both parsers on held-out set~1; for the
+other chunkers,
 tuning showed no detectable gain.
 % ledger: G3, H5
 
 \textbf{Practical checks.} Two checks follow for similar PDFs. First, find the pages without a
-text layer before choosing a parser, and send such documents to one with OCR. Second, compare a
+text layer before choosing a parser, and send such documents to a parser with OCR. Second, compare a
 library's default chunk size with the token budget in use.
 % ledger: G2, G3, H5
 
@@ -91,8 +93,8 @@ two also differ in chunker. Three results do not fit a simple link. Two M1 sizes
 on recall differ in F1 with Gemini. With Claude Haiku~5.5, containment does not follow recall on
 tuning data. On scanned PDFs, one F1 difference between setups with different OCR survives
 correction, but that pair also differs in chunker, and we detect no difference in recall between the
-OCR settings. F1 and containment
-were also chosen after the Gemini answers existed.
+OCR settings. Moreover, F1 and containment were chosen as measures only after the Gemini answers
+existed.
 % ledger: F1, F2, F3, F4, F5, F6
 
 \textbf{Future work.} Four studies would test what this one leaves open. The first is a selection
