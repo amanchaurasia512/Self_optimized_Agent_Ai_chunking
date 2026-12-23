@@ -274,3 +274,9 @@ def test_rq4_table_shows_the_recall_of_every_setup():
     table = artifacts.rq4(artifacts.Inputs(artifacts.PROJECT))[0]["tables/rq4.tex"]
     recall = {cells[0].strip(): float(cells[1]) for cells in (line.split("&") for line in table.splitlines()) if cells[0].startswith("D/")}
     assert len(recall) == 7 and min(recall, key=recall.get) == "D/FT-1024" and recall["D/FT-1024"] == 0.551
+
+
+def test_rq4_containment_correlation_of_gemini():
+    tables, numbers = artifacts.rq4(artifacts.Inputs(artifacts.PROJECT))
+    assert [numbers[f"RQfourSpearman{split}AnswerContained"][0] for split in ("Tuning", "HeldOut")] == ["0.50", "0.43"]
+    assert "Answer contained, Gemini" in tables["tables/rq4_correlation.tex"]

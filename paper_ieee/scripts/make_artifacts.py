@@ -1090,12 +1090,14 @@ def rq4(read):
         spearman = aq_spearman(read, split, key)
         numbers |= {f"RQfourSpearman{letters(split)}FOne": (fixed(spearman["f1"], 2), f"{INPUTS['aq_f1']}, {INPUTS[key]}"),
                     f"RQfourSpearman{letters(split)}Judge": (fixed(spearman["judge_secondary"], 2), f"{INPUTS['aq_judgements']}, {INPUTS[key]}")}
+    for split, key in (("tuning", "aq_tuning"), ("held_out", "aq_held_out")):  # every sampled answer has a recall score, so the locked setup means suffice
+        numbers[f"RQfourSpearman{letters(split)}AnswerContained"] = (fixed(read.csv(key)[["contained", "recall"]].corr(method="spearman").loc["contained", "recall"], 2), INPUTS[key])
     agreement, kappa, cases = judge_second_pass(read)
     numbers |= {"JudgeSecondAgreement": (f"{agreement * 100:.0f}", f"{INPUTS['judge_check']} (percent)"),
                 "JudgeSecondKappa": (fixed(kappa, 2), INPUTS["judge_check"]), "JudgeCases": (cases, INPUTS["judge_check"])}
     header = ["Setup", "Recall", "F1 difference", r"95\% interval", "Holm $p$"]
     correlations = [[measure, *(f"\\RQfour{part.format(split)}{{}}" for split in ("Tuning", "HeldOut"))] for measure, part in (  # the macros of rq4 and haiku_results
-        ("Token F1, Gemini", "Spearman{}FOne"), ("Judge score, Gemini (secondary)", "Spearman{}Judge"),
+        ("Token F1, Gemini", "Spearman{}FOne"), ("Answer contained, Gemini", "Spearman{}AnswerContained"), ("Judge score, Gemini (secondary)", "Spearman{}Judge"),
         ("Token F1, Claude Haiku", "Haiku{}SpearmanFOne"), ("Answer contained, Claude Haiku", "Haiku{}SpearmanAnswerContained"))]
     return {"tables/rq4.tex": tabular("lrrrr", header, rows),
             "tables/rq4_correlation.tex": tabular("lrr", ["Answer measure", "Tuning", "Held-out set~1"], correlations)}, numbers
@@ -2179,7 +2181,7 @@ BUILDERS = {
     robustness: {"retrievers", "held_out_no_indian", "ext_rq1", "rob_rq1", "extension_versus"},
     rq2: {"size_tuning", "size_tuning_summary", "size_final_summary"},
     rq3: {"fixedk", "scores_tuning", "p4_tuning_full"},
-    rq4: {"aq_held_out", "aq_held_out_vs_best", "aq_tuning_vs_best", "aq_scanned", "aq_scanned_vs_best", "aq_f1", "aq_judgements", "scores_tuning", "scores_held_out",
+    rq4: {"aq_held_out", "aq_tuning", "aq_held_out_vs_best", "aq_tuning_vs_best", "aq_scanned", "aq_scanned_vs_best", "aq_f1", "aq_judgements", "scores_tuning", "scores_held_out",
           "judge_check", "judge_check_keys"},
     rq5: {"rq5_chunker", "rq5_digital", "rq5_scanned"},
     rq5_size_choice: {"scores_tuning", "p4_tuning_full", "rq5_chunker"},
@@ -2238,7 +2240,7 @@ FLOATS = {  # table body -> (label, caption, wide)
     "ext_rob": ("tab:robust", r"Robustness of RQ1 (hybrid Recall@1,250 unless named; \RQoneSetups{} setups unless named). All rows are descriptive or "
                 r"post-hoc; the Rule column applies the pre-registered threshold for reference only.", True),
     "rq4": ("tab:rq4", r"RQ4 on held-out set~1 (Gemini): token F1 of the best setup minus each setup. Recall: hybrid Recall@1,250 on the sampled questions. Last row: the best setup.", False),
-    "rq4_correlation": ("tab:rq4corr", r"RQ4: Spearman's $\rho$ between hybrid Recall@1,250 and each answer measure across the \RQfourSetups{} digital setups (post hoc; no test). The correlation for containment with Gemini is not reported.", False),
+    "rq4_correlation": ("tab:rq4corr", r"RQ4: Spearman's $\rho$ between hybrid Recall@1,250 and each answer measure across the \RQfourSetups{} digital setups (post hoc; no test).", False),
     "rq3_erratum": ("tab:rq3err", "RQ3 erratum: superseded and sanity settings removed.", True),
     "a1_index_cost": ("tab:cost", "Index cost at 384 tokens (mean per document).", True),
     "a2_retrievers": ("tab:retrievers", "RQ1 by retriever (primary choice set). Descriptive, run after the held-out result except the hybrid rows of held-out set~1. Tied counts include the best.", True),

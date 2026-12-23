@@ -332,8 +332,10 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RQfourScannedTopSetup = D-Tess/FT-256
 \RQfourSettingList = FT-1024, LC-def, LC-256, LC-512, M1-256, M1-384, Rec-512
 \RQfourSetups = 7
+\RQfourSpearmanHeldOutAnswerContained = 0.43
 \RQfourSpearmanHeldOutFOne = 0.43
 \RQfourSpearmanHeldOutJudge = 0.64
+\RQfourSpearmanTuningAnswerContained = 0.50
 \RQfourSpearmanTuningFOne = 0.75
 \RQfourSpearmanTuningJudge = 0.75
 \RQfourTuningMinHolm = 1.00
@@ -1399,7 +1401,7 @@ tab:benchmark | benchmark.tex | Benchmark (descriptive): the \RQoneSetups{} setu
 tab:rq2h2 | rq2_h2.tex | RQ2 on held-out set~2: Spearman's $\rho$ of chunk size against Recall@$B$ per parser, with 95\% document bootstrap intervals.
 tab:robust | ext_rob.tex | Robustness of RQ1 (hybrid Recall@1,250 unless named; \RQoneSetups{} setups unless named). All rows are descriptive or post-hoc; the Rule column applies the pre-registered threshold for reference only.
 tab:rq4 | rq4.tex | RQ4 on held-out set~1 (Gemini): token F1 of the best setup minus each setup. Recall: hybrid Recall@1,250 on the sampled questions. Last row: the best setup.
-tab:rq4corr | rq4_correlation.tex | RQ4: Spearman's $\rho$ between hybrid Recall@1,250 and each answer measure across the \RQfourSetups{} digital setups (post hoc; no test). The correlation for containment with Gemini is not reported.
+tab:rq4corr | rq4_correlation.tex | RQ4: Spearman's $\rho$ between hybrid Recall@1,250 and each answer measure across the \RQfourSetups{} digital setups (post hoc; no test).
 tab:rq3err | rq3_erratum.tex | RQ3 erratum: superseded and sanity settings removed.
 tab:cost | a1_index_cost.tex | Index cost at 384 tokens (mean per document).
 tab:retrievers | a2_retrievers.tex | RQ1 by retriever (primary choice set). Descriptive, run after the held-out result except the hybrid rows of held-out set~1. Tied counts include the best.
