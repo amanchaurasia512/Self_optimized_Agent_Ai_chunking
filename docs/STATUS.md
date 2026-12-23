@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. L1c is finished and waits for review and commit. Next: fix the C1 findings when paper_conf is cut again.
+None. T-37a is finished and waits for review and commit. Next: fix the C1 findings when paper_conf is cut again.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -21,7 +21,8 @@ None. L1c is finished and waits for review and commit. Next: fix the C1 findings
 | D-11 | 2026-12-22 | Ledger D2: the sign rule holds on held-out set 2; under the primary gold the intervals exclude zero at 750 tokens for both parsers, at 1,250 for Docling only, at 2,000 for neither. |
 | D-12 | 2026-12-22 | Counts from zero to ten are words in running text, through the \<Name>Word macros (rule 6.8, T-31). |
 | D-13 | 2026-12-22 | NO-GO in the abstract: "the rule we set in advance recommends the fixed setup" (T-31). |
-| D-14 | 2026-12-23 | The paper's main message is "Under an equal token budget, choosing the parser and chunker per document did not beat one fixed small-chunk setup on two sealed held-out sets; what matters is chunk size relative to the token budget, and detecting pages without a text layer, which is where the released tool gains most." (T-36; the brief called it D-12, which was already in use.) |
+| D-14 | 2026-12-23 | Superseded by D-15. The paper's main message is "Under an equal token budget, choosing the parser and chunker per document did not beat one fixed small-chunk setup on two sealed held-out sets; what matters is chunk size relative to the token budget, and detecting pages without a text layer, which is where the released tool gains most." (T-36; the brief called it D-12, which was already in use.) |
+| D-15 | 2026-12-23 | Supersedes D-14. The paper's main message is "Under an equal token budget, a per-document oracle did not beat one fixed small-chunk setup on two sealed held-out sets. What made a difference was chunk size at the smaller budgets, and detecting pages without a text layer, which is where the released tool's answer gains came from." (T-37a) |
 
 ## Open questions
 1. Fix list F15 says the RQ6 Gemini answers span 8-9 December 2026. The five run records place all of them on 8 December
@@ -36,6 +37,7 @@ None. L1c is finished and waits for review and commit. Next: fix the C1 findings
 6. LaTeX Workshop in VS Code probably rebuilds on save and can damage a build that runs at the same time; build the final PDF with it off (T-36).
 7. paper_conf still uses the old abstract and introduction and the word "chooser" until it is cut again (T-36).
 8. When paper_conf is cut again: take over the Acknowledgment, which now says that Claude also edited the language (L1c).
+9. Points 4, 6, 8 and 10 of docs/audit/report_idea.md are open; ledger C8 lists only Results, but the abstract and Conclusion use it too (T-37a).
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -101,4 +103,6 @@ Closed on 2026-12-22:
 | L1a | Language pass, batch (a), on paper_ieee: 42 of 45 items and American spelling | 89087f2 |
 | L1a-2 | Open points of L1a settled; abstract 250 words; American spelling in table text | 9b2164d |
 | L1b | Language pass, batch (b), on the Results of paper_ieee: 31 of 32 items | 0938ec3 |
-| L1c | Language pass, batch (c), on Discussion, Limitations, Conclusion and Acknowledgment of paper_ieee: 22 of 22 items | not committed yet |
+| L1c | Language pass, batch (c), on Discussion, Limitations, Conclusion and Acknowledgment of paper_ieee: 22 of 22 items | 7865553 |
+| Idea | Reading test of the full paper (docs/audit/report_idea.md) | 665f646 |
+| T-37a | Main message D-15 in the Conclusion, abstract and Introduction of paper_ieee; abstract 250 words | not committed yet |

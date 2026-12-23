@@ -20,13 +20,11 @@ chunkers and embedders together on Indian regulatory documents and finds that pa
 interact and that no retriever family is best on all documents.
 
 Before building a selection method, we ask whether it can gain anything over one fixed setup. We
-chose
-all
-settings on tuning documents and kept two held-out sets sealed: no score for either set existed
-before its planned scoring. Held-out set~1 has \RQoneDocuments{} scorable documents, mostly from
-sources also used for tuning, and was exposed in three ways before it was scored
-(Section~\ref{sec:prereg}). Held-out set~2 has \RQoneHTwoDropRuleDocuments{} scorable documents from
-a source the study had not used before.
+chose all settings on tuning documents and kept two held-out sets sealed: no score for either set
+existed before its planned scoring. Held-out set~1 was exposed in three ways before that, but no
+score for it existed at any of these times either (Section~\ref{sec:prereg}). It has
+\RQoneDocuments{} scorable documents, mostly from sources also used for tuning. Held-out set~2 has
+\RQoneHTwoDropRuleDocuments{} scorable documents from a source the study had not used before.
 % ledger: A2, C1
 
 In place of a real selection method, we test an oracle. For each document, it picks the setup that
@@ -68,9 +66,9 @@ oracle did not beat the best single setup on either set (Section~\ref{sec:rq1}).
 % ledger: C1, C2
 \item A comparison of chunk sizes at a fixed token budget. Small chunks tend to retrieve more, both
 on tuning data (descriptive) and on held-out set~2 (pre-registered). Pooled over the corpora of that
-set, with the primary gold, the effect fades as the budget grows and is not established at
-\BudgetHigh{} tokens. On tuning data, a fixed number of chunks reverses the ranking (post hoc;
-Sections~\ref{sec:rq2} and~\ref{sec:rq3}).
+set, with our main rule for locating the evidence in each document, the effect fades as the budget
+grows and is not established at \BudgetHigh{} tokens. On tuning data, a fixed number of chunks
+reverses the ranking (post hoc; Sections~\ref{sec:rq2} and~\ref{sec:rq3}).
 % ledger: D1, D2, E1, E2
 \item A comparison of tuning with defaults (post hoc). LangChain's default chunk size loses
 recall against a tuned size, while parser settings show no detectable gain
