@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. L1a-2 is finished and waits for review and commit. Next: fix the C1 findings when paper_conf is cut again.
+None. L1b is finished and waits for review and commit. Next: Q1c of L1b, then fix the C1 findings when paper_conf is cut again.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -35,6 +35,7 @@ None. L1a-2 is finished and waits for review and commit. Next: fix the C1 findin
 
 6. LaTeX Workshop in VS Code probably rebuilds on save and can damage a build that runs at the same time; build the final PDF with it off (T-36).
 7. paper_conf still uses the old abstract and introduction and the word "chooser" until it is cut again (T-36).
+8. Q1c of L1b was stopped: "before any score existed" is only true for held-out set 2; the report has a corrected wording (L1b).
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -97,4 +98,5 @@ Closed on 2026-12-22:
 | C1 | Review of paper_conf (docs/audit/report_C1.md): M1, M2 and S1 to S11 are open until paper_conf is cut again | b477230 |
 | T-36 | Term "per-document selection", new abstract and introduction in paper_ieee, D-14 | 22359c0 |
 | L1a | Language pass, batch (a), on paper_ieee: 42 of 45 items and American spelling | 89087f2 |
-| L1a-2 | Open points of L1a settled; abstract 250 words; American spelling in table text | not committed yet |
+| L1a-2 | Open points of L1a settled; abstract 250 words; American spelling in table text | 9b2164d |
+| L1b | Language pass, batch (b), on the Results of paper_ieee: 31 of 32 items | not committed yet |

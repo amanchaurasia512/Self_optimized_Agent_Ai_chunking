@@ -5,7 +5,7 @@ RQ6 asks whether the released tool retrieves and answers better than library def
 PDFs of other kinds. \textbf{On MMLongBench-Doc and on mixed PDFs, the tool found more
 evidence and gave better answers (higher F1) than the baseline. The gains in F1 come mainly
 from PDFs with pages that have no text layer; on the MMLongBench-Doc PDFs with text on every page,
-retrieval improved but answer F1 did not detectably.} RQ6 is post hoc but was specified
+retrieval improved but answer F1 showed no detectable gain.} RQ6 is post hoc but was specified
 before running; the answers come from hosted models in single runs.
 Table~\ref{tab:rq6} gives the comparisons, Table~\ref{tab:rq6types} the document types
 and Table~\ref{tab:closedmemory} two checks without retrieval.
@@ -81,8 +81,8 @@ PDFs it rises by \RQsixTypeDoclingSomeTextMixedFOneDiff{}
 \RQsixTypeDoclingSomeTextMixedFOneCI{} in \RQsixTypeDoclingSomeTextMixedFOneDocuments{}
 mixed PDFs and by \RQsixTypeDoclingSomeTextMMLongBenchFOneDiff{}
 \RQsixTypeDoclingSomeTextMMLongBenchFOneCI{} in
-\RQsixTypeDoclingSomeTextMMLongBenchFOneDocuments{} MMLongBench-Doc documents, where
-evidence-page hits do not rise (\RQsixTypeDoclingSomeTextMMLongBenchEvidencePageHitDiff{}
+\RQsixTypeDoclingSomeTextMMLongBenchFOneDocuments{} MMLongBench-Doc documents, although
+evidence-page hits do not rise there (\RQsixTypeDoclingSomeTextMMLongBenchEvidencePageHitDiff{}
 \RQsixTypeDoclingSomeTextMMLongBenchEvidencePageHitCI{}). On the
 \RQsixTypePdfplumberMMLongBenchFOneDocuments{} documents with text on every page, where tool
 and baseline differ only in chunk size, evidence-page hits rise by
@@ -112,13 +112,13 @@ nearly level (\RQsixBaselineMMLongBenchTokensReadNonEmptyMean{} and
 \RQsixToolMixedTokensReadNonEmptyMean{} without these files.
 % ledger: H7
 
-We found no sign that Gemini answers from memory, but the sample is small (post hoc,
+We found no sign that Gemini answered from memory, but the sample is small (post hoc,
 specified before running; \MemoryMMLongBenchAnswerableQuestions{} answerable and
 \MemoryMMLongBenchUnanswerableQuestions{} unanswerable MMLongBench-Doc questions,
 \MemoryMixedQuestions{} mixed). The closed-book check, with an empty context, returned
 ``not found'' every time; as the prompt allows answers from the context only, this shows
-only that the model follows instructions. The evidence is the memory check, which gives
-the document's file name and allows own knowledge. No answer contained the gold
+only that the model follows instructions. The evidence is the memory check, which gives the
+document's file name and allows the model to use its own knowledge. No answer contained the gold
 (containment \MemoryMMLongBenchAnswerableAnswerContained{} on MMLongBench-Doc and
 \MemoryMixedAnswerContained{} on the mixed PDFs, where F1 is \MemoryMixedFOne{}). The model
 answered \MemoryMMLongBenchUnanswerableAnsweredWord{} of the unanswerable questions instead of

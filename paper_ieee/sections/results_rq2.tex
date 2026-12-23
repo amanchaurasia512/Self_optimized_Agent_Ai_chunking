@@ -1,12 +1,12 @@
 % rules: strict
 \subsection{RQ2: chunk size at a fixed token budget}\label{sec:rq2}
 
-RQ2 asks how chunk size affects retrieval when every setup may show the reader the
-same number of tokens. \textbf{The pre-registered sign rule holds on held-out
+RQ2 asks how chunk size affects retrieval when every setup reads up to the same number of tokens.
+\textbf{The pre-registered sign rule holds on held-out
 set~2: smaller chunks go with higher recall for both parsers at every budget, and with the primary
 gold the intervals exclude zero for both parsers at \BudgetLow{} tokens, for Docling only at
-\BudgetMain{}, and for neither at \BudgetHigh{}.} On tuning data, the best setups have chunks of
-\RQtwoBestSizes{} tokens on average (descriptive). The direction does not hold in every source: at
+\BudgetMain{}, and for neither at \BudgetHigh{}.} On tuning data, the best setups have a mean chunk
+size of \RQtwoBestSizes{} tokens (descriptive). The direction does not hold in every source: at
 \BudgetHigh{} tokens, the correlation is positive for the HR and Industrial corpora of held-out
 set~2. All results are for hybrid Recall@$B$ and use the
 measured chunk size, not the target. Fig.~\ref{fig:rq2} shows the tuning data and
@@ -16,7 +16,7 @@ Table~\ref{tab:rq2h2} the pre-registered test.
 \input{generated/rq2_h2}
 \input{generated/figures/rq2_fig}
 
-On tuning data, smaller chunks go with higher recall everywhere we looked
+On tuning data, smaller chunks go with higher recall in every case
 (descriptive; defined after the tuning scores were known, no test). Spearman's
 $\rho$ between chunk size and recall is negative for every parser, budget and
 source, from \RQtwoRhoRange{}.
@@ -30,12 +30,13 @@ On its \RQtwoHeldOutCUADDocumentsWord{} CUAD contracts $\rho$ weakens as the bud
 grows: at \BudgetLow{}, \BudgetMain{} and \BudgetHigh{} tokens it is
 \RQtwoHeldOutCUADDoclingRhos{} on Docling and \RQtwoHeldOutCUADPdfplumberRhos{} on
 pdfplumber, where the best size at \BudgetHigh{} tokens is
-\RQtwoHeldOutCUADPdfplumberLargestBestSize{}. The single FinanceBench document has
-\FinanceBenchKeptWord{} usable question and cannot be interpreted.
+\RQtwoHeldOutCUADPdfplumberLargestBestSize{} tokens. The single FinanceBench document has
+\FinanceBenchKeptWord{} usable question, so its result cannot be interpreted.
 % ledger: D4
 
-On held-out set~2 the pre-registered sign rule holds, but pooled over corpora, with the
-primary gold, the effect fades as the budget grows. The rule asks for a negative $\rho$ for each parser and budget under
+On held-out set~2 the pre-registered sign rule holds, but with the primary gold and pooled over
+corpora, the effect fades as the budget grows. The rule asks for a negative $\rho$ for each parser
+and budget under
 the primary gold, over the \RQtwoHTwoSetupsPerParser{} primary setups of that parser.
 With the two other gold variants as sensitivity checks, \RQtwoHTwoNegative{} of
 \RQtwoHTwoValues{} values are negative. The intervals are less uniform. Over all gold

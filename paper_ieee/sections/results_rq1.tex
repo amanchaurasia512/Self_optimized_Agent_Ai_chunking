@@ -1,5 +1,5 @@
 % rules: strict
-\subsection{RQ1: one fixed setup versus a choice per document}\label{sec:rq1}
+\subsection{RQ1: one fixed setup versus per-document selection}\label{sec:rq1}
 
 RQ1 asks whether choosing a setup for each document retrieves more of the gold
 text than one fixed setup under the same token budget. \textbf{On neither held-out
@@ -12,8 +12,8 @@ rule gives \RQoneDecision{} on both.} Table~\ref{tab:rq1} gives the gaps.
 On held-out set~1 (\RQoneDocuments{} documents, \RQoneQuestions{} questions), the
 gap in hybrid Recall@\BudgetMain{} is \RQonePrimaryGap{} \RQonePrimaryGapCI{}. The
 best single setup, \RQoneBest{}, reaches \RQoneBestRecall{} and the one-direction
-split-half oracle \RQoneOracle{}; the lower end of the interval is below zero,
-hence \RQoneDecision{}. Larger choice sets (secondary) do not change the verdict: the gap is
+split-half oracle \RQoneOracle{}; because the lower end of the interval is below zero, the decision
+is \RQoneDecision{}. Larger choice sets (secondary) do not change the verdict: the gap is
 \RQoneOriginalGap{} \RQoneOriginalGapCI{} with the original grid and
 \RQoneFullGap{} \RQoneFullGapCI{} with the full grid, where the oracle scored
 lower than the best single setup. On cost, which plays no part in the rule, the
@@ -36,7 +36,7 @@ set~1. The pre-stated check on HR pages whose image and PDF shapes differ
 (Section~\ref{sec:stats}) is also \RQoneHRCheckWithoutDecision{}: without their
 \RQoneHRCheckExcludedQuestionsWord{} questions the gap is \RQoneHRCheckWithoutGap{}
 \RQoneHRCheckWithoutGapCI{}, and with them \RQoneHRCheckWithGap{}
-\RQoneHRCheckWithGapCI{} in the check's own run, which draws its own splits.
+\RQoneHRCheckWithGapCI{} in the check's own run, which draws its own random splits.
 % ledger: C2
 
 Without the split into halves, the oracle would seem to win. On held-out set~1, an
@@ -45,14 +45,14 @@ in hybrid Recall@\BudgetMain{}. The split-half oracle removes this selection
 effect, and with it the apparent gain.
 % ledger: C3
 
-The setup chosen on tuning data holds up without any further choice. Applied
-unchanged at \BudgetMain{} tokens, \RQoneTuningWinner{} is statistically tied with
+The setup chosen on tuning data holds up when applied unchanged. At \BudgetMain{} tokens,
+\RQoneTuningWinner{} is statistically tied with
 the best single setup on held-out set~1, where it is number
 \RQoneTuningWinnerRank{} of \RQoneSetups{}, and on held-out set~2 under every gold
 variant (number \RQoneHTwoDropRuleTuningWinnerRank{} with the primary gold). Pooled
 over both sets (pre-registered as secondary; \RQonePooledDocuments{} documents,
-\RQonePooledQuestions{} questions), the oracle reaches \RQonePooledOracle{} and did
-not beat this setup, which reaches \RQonePooledTuningWinnerRecall{}: the gap is
+\RQonePooledQuestions{} questions), the oracle reaches \RQonePooledOracle{} and does not beat this
+setup, which reaches \RQonePooledTuningWinnerRecall{}; the gap is
 \RQonePooledGap{} \RQonePooledGapCI{}. This gap is measured against the tuning
 winner, so it is a different quantity from the gaps per set.
 % ledger: C8
@@ -115,14 +115,14 @@ the rule for this case after seeing the \BudgetLow{}-token outputs.
 On the PDFs of RQ6, a small gain over the released tool cannot be excluded (post
 hoc, specified before running; Table~\ref{tab:rq1robust}). There the oracle chooses among four setups with the
 same parsed text, and the measures are not Recall@\BudgetMain{}. On
-MMLongBench-Doc (\RobRQsixEvidencePageHitOracleMinusToolDocuments{} documents), its
-rate of evidence pages found differs from the tool's by
+MMLongBench-Doc (\RobRQsixEvidencePageHitOracleMinusToolDocuments{} documents), its evidence-page
+hit rate differs from the tool's by
 \RobRQsixEvidencePageHitOracleMinusToolGap{}
 \RobRQsixEvidencePageHitOracleMinusToolGapCI{}, and in
 \RobRQsixEvidencePageHitOracleMinusToolSeedsDetectedWord{} of
 \RobRQsixEvidencePageHitOracleMinusToolSeeds{} seeds the lower end is
-above zero, which under the RQ1 rule would read as GO against the tool. Choosing per
-document may therefore slightly beat the tool's fixed chunker on these evidence pages,
+above zero, which under the RQ1 rule would read as GO against the tool. Per-document selection may
+therefore slightly beat the tool's fixed chunker on these evidence pages,
 but not the best single setup there,
 \RobRQsixEvidencePageHitOracleMinusBestSingleBaseline{}, against which the oracle
 scored lower: \RobRQsixEvidencePageHitOracleMinusBestSingleGap{}
@@ -133,10 +133,10 @@ best single setup, the oracle also scored lower on gold contained:
 \RobRQsixGoldContainedOracleMinusToolGapCI{}.
 % ledger: C9
 
-In sum, on the two held-out sets we find no detectable gain from choosing a setup
-per document over one small-chunk setup. Only the per-set and pooled gaps at \BudgetMain{} tokens are
+In sum, on the two held-out sets we find no detectable gain from per-document selection over one
+small-chunk setup. Only the per-set and pooled gaps at \BudgetMain{} tokens are
 pre-registered, and held-out set~1 has only \RQoneDocuments{} documents. The gap
-describes an oracle that chooses from few questions and is no bound on every
-possible selection method (Section~\ref{sec:discussion}).
+describes an oracle that chooses from few questions and is not an upper bound for every possible
+selection method (Section~\ref{sec:discussion}).
 % ledger: C1, C2, C10
 
