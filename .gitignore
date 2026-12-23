@@ -85,6 +85,9 @@
 !/data/results/compute/compute_20261222.csv
 # T-24 (2026-12-22): time and peak memory per parser and chunker: numbers only
 !/data/results/compute/hardware_20261222.csv
+# T-41 (2026-12-23): GitHub's activity log of this repository (push times)
+!/data/results/github/
+!/data/results/github/github_activity_20261223.json
 .venv/
 .env
 __pycache__/

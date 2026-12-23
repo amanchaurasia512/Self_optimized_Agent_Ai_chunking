@@ -12,26 +12,27 @@ questions shows a gain of \RQoneRawGap{} on held-out set~1; the split-half oracl
 effect.
 % ledger: C1, C2, C3, C11
 
-The setup chosen on tuning data, \RQoneTuningWinner{}, applied unchanged, reaches
-\RQoneTuningWinnerRecall{} on held-out set~1, a difference of \RQoneTuningWinnerMinusBest{} from the best
-single setup. It is number \RQoneTuningWinnerRank{} of \RQoneSetups{} there and still statistically tied,
-because ties rest on paired intervals, not on rank. It is also tied on held-out set~2 (number
-\RQoneHTwoDropRuleTuningWinnerRank{} with the primary gold). We recommend this setup, not an M1 setup, because
-it was chosen before the held-out sets were scored, while the M1 setups were found to be best only from
-those scores. Pooled over both sets (pre-registered as secondary), the oracle does not beat it either: the gap is
-\RQonePooledGap{} \RQonePooledGapCI{}. The tuning winner never saw these questions, so
-of the two biases toward NO-GO only the oracle's few questions remain.
-% ledger: C8, C10
+The setup chosen on tuning data, \RQoneTuningWinner{}, reaches \RQoneTuningWinnerRecall{} on held-out set~1,
+a difference of \RQoneTuningWinnerMinusBest{} from the best single setup. It is number
+\RQoneTuningWinnerRank{} of \RQoneSetups{} there and still statistically tied, because ties rest on paired
+intervals, not on rank. It is also tied on held-out set~2 (number \RQoneHTwoDropRuleTuningWinnerRank{}, primary gold). We recommend this setup, not an M1 setup, because
+it was chosen before the held-out sets were scored, while the M1 setups were best only by those scores. Pooled over both sets (pre-registered as secondary), the oracle does not beat it either: the gap is
+\RQonePooledGap{} \RQonePooledGapCI{}. On held-out set~1 alone (post hoc, specified before running), this gap over \RobSeedsPerScope{} seeds
+is \RobSeedsHeldOutOneOracleMinusTuningWinnerGapRange{}, with upper ends of
+\RobSeedsHeldOutOneOracleMinusTuningWinnerHighRange{}, and no seed gives GO. The tuning winner never saw these questions, so only
+the oracle's few questions still favor NO-GO.
+% ledger: C4, C8, C10
 
-For the primary choice set, the intervals rule out gains above about \RobBoundUpperMax{} for this oracle (post
-hoc, specified before running). This is true on tuning, on each held-out set and pooled, with bge-m3, hybrid
-retrieval and \BudgetMain{} tokens. The two larger grids do not exceed this value (\RobBoundScopes{} analyses
+For the primary choice set, the intervals rule out gains of this oracle above about \RobBoundUpperMax{} over
+the best single setup, or over the tuning winner where the sets are pooled (post hoc, specified before running).
+This holds on tuning, on each held-out set and pooled, with bge-m3, hybrid
+retrieval and \BudgetMain{} tokens, and for the two larger grids (\RobBoundScopes{} analyses
 in all: the three choice sets on each document set and gold variant, some also without the Indian documents,
 the pooled gap and one further check; \RobBoundRepeatsWord{} repeat another). The smallest gain the design is
 likely to detect is about \RobBoundMDERange{} (\MDEFactor{} bootstrap standard errors, for \MDEPower{} power at
 a two-sided \MDELevel{} level). With the oracle's ties broken at random, \RobSeedsGoTotalWord{} of
 \RobSeedsPerScope{} seeds give GO in any of \RobSeedsScopes{} analyses (the same ones and the oracle against the
-tuning winner on each held-out set), and the upper ends reach \RobSeedsUpperMax{}.
+tuning winner on each held-out set); in the first \RobSeedsLockedScopes{}, the upper ends reach \RobSeedsUpperMax{}.
 % ledger: C4, C5
 
 The bound need not hold under other conditions (descriptive). The largest upper end we found is
@@ -70,7 +71,7 @@ report the token budget.
 
 \subsection{RQ4: retrieval quality versus answer quality}\label{sec:rq4}
 
-RQ4 asks whether answer quality follows retrieval quality. \textbf{Only in part, and the evidence is weak:
+\textbf{Answer quality follows retrieval quality only in part, and the evidence is weak:
 the link has no pre-registered test, and the correlations are descriptive} (post hoc). Across
 \RQfourSetupsWord{} setups, $\rho$ between F1 and Recall@\BudgetMain{} is \RQfourSpearmanTuningFOne{} on tuning
 and \RQfourSpearmanHeldOutFOne{} on held-out set~1 with Gemini, and \RQfourHaikuTuningSpearmanFOne{} and
@@ -82,7 +83,7 @@ the extended version).
 
 \subsection{RQ5: tuning versus defaults}\label{sec:rq5}
 
-RQ5 asks whether tuning beats the defaults. \textbf{It does so only for LangChain, whose default chunk size
+\textbf{Tuning beats the defaults only for LangChain, whose default chunk size
 scored lower than its tuned size on both parsers; for parser settings and the other chunkers we found no
 detectable gain} (post hoc; hybrid Recall@\BudgetMain{}). On held-out set~1, used here a second time with a
 design written after its scores existed, the tuned size adds \RQfiveBLangchainRecursiveDoclingDiff{}
@@ -137,7 +138,6 @@ cannot be excluded, but it scored lower than the best single setup (post hoc, sp
 % ledger: C9, H6
 
 We found no sign that Gemini answered from memory, but the sample is small (post hoc, specified before
-running; \ClosedBookSample{} questions): given only the file name, it gave no answer that contained the gold,
-although it answered \MemoryMMLongBenchUnanswerableAnsweredWord{} of the
+running; \ClosedBookSample{} questions): given only the file name, it never gave the gold, although it answered \MemoryMMLongBenchUnanswerableAnsweredWord{} of the
 \MemoryMMLongBenchUnanswerableQuestions{} unanswerable questions.
 % ledger: H8

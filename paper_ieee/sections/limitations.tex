@@ -66,8 +66,13 @@ share of ``not found'' replies understates how often Claude Haiku~5.5 declines. 
 is licensed for non-commercial research only, so we cannot redistribute its files.
 
 \textbf{Reproducibility.} The pre-registered rules were committed to git before scoring
-(Section~\ref{sec:prereg}), but the author sets the dates in git and we used no external registry, so readers
-cannot verify these time stamps independently. Not every step can be traced to a clean commit or repeated exactly.
+(Section~\ref{sec:prereg}), but the author sets the dates in git and we used no external registry. For both held-out sets, GitHub also
+recorded the pushes of these commits before the scoring. The log is saved in our repository, as first read in November
+(\path{data/results/supplementary-20261114/github_activity_page1.json}) % num-ok
+and in full in December
+(\path{data/results/github/github_activity_20261223.json}). % num-ok
+It does not show whether the repository was public at those times, and the scoring times come from our own run
+records, so readers cannot verify the order fully independently. Not every step can be traced to a clean commit or repeated exactly.
 The amended tie rules, the two analyses without the Indian documents and the corrected scanned
 runs of RQ5(a) were run from uncommitted code, minutes before their notes were committed. A
 later run of the two analyses from a clean commit gave identical outputs. The

@@ -32,7 +32,7 @@ from src.eval.stats import LEVEL, RESAMPLES
 PROJECT = Path(__file__).resolve().parents[2]
 TAG, CHECKSUMS, OUTPUT = "paper-v1.2", "docs/paper_checksums.txt", "paper_ieee/generated"
 CHECKSUMS_LOCK = "docs/paper_checksums_v1.3.txt"  # paper-v1.3 lock (spec v1.2, 2026-11-24): the inputs made after TAG
-LATER_LISTS = [f"docs/paper_checksums_v1.{number}.txt" for number in range(5, 13)]  # RQ6, Phase 3, memory check, chunk-size shares, document counts and compute, RQ6 freeze, hardware
+LATER_LISTS = [f"docs/paper_checksums_v1.{number}.txt" for number in range(5, 14)]  # RQ6, Phase 3, memory check, chunk-size shares, document counts and compute, RQ6 freeze, hardware, push times
 KEYS = ["parser", "setting", "doc_id", "question_id"]
 DIGITS = dict(zip("0123456789", ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]))
 MARKS = ["*", "square*", "triangle*", "diamond*", "o", "square", "triangle"]
@@ -121,6 +121,7 @@ LATER_INPUTS = {  # each must be listed in LATER_LISTS (spec v1.2 notes (bb), (i
     "rq6_freeze": "runs/A-LOCAL-20261207-2.json",
     "compute_all": "data/results/compute/compute_20261222.csv",
     "hardware": "data/results/compute/hardware_20261222.csv",
+    "github_later": "data/results/github/github_activity_20261223.json",
     "rq6_haiku": "data/haiku/A-LOCAL-20261209-6_haiku_summary.json",
     "rq6_type_comparisons": "data/rq6/posthoc/A-LOCAL-20261213-3_doc_types_comparisons.csv",
     "rq6_type_groups": "data/rq6/posthoc/A-LOCAL-20261213-3_doc_types_groups.csv",
@@ -1290,7 +1291,7 @@ ZERO = "0" * 40
 
 def first_pushes(read):
     """Full commit hash -> time of the first push to main that brought it, from GitHub's activity pages."""
-    events = sorted((event for key in ("github_page1", "github_page2") for event in read.json(key)), key=lambda event: event["timestamp"])
+    events = sorted((event for key in ("github_page1", "github_page2", "github_later") for event in read.json(key)), key=lambda event: event["timestamp"])
     pushed = {}
     for event in events:
         span = event["after"] if event["before"] == ZERO else f"{event['before']}..{event['after']}"
@@ -1321,6 +1322,10 @@ def long_date(moment):
     return f"{moment.astimezone(IST).day} {moment.astimezone(IST):%B %Y}"
 
 
+def clock(moment):
+    return f"{moment.astimezone(IST):%H:%M}"
+
+
 def design(read):
     """Method facts: specification and freeze dates from git (the commit that first adds each spec file, the
     scorer_v1 tag) and the held-out scoring time from its run record; document and question counts of the tuning set
@@ -1330,11 +1335,15 @@ def design(read):
         if not read.added_in(path).startswith(commit):
             raise ValueError(f"{path} was first added in {read.added_in(path)}, not {commit}")
         numbers[name] = (long_date(read.commit_time(commit)), f"git {commit}, first adds {path}")
+    pushes = first_pushes(read)
     for name, (commit, run) in RULE_COMMITS.items():
-        made = read.commit_time(commit)
-        if made >= datetime.fromisoformat(read.json(run)["created_at"]):
-            raise ValueError(f"{commit} was not committed before {INPUTS[run]}")
-        numbers |= {f"Commit{name}": (commit, f"git {commit}"), f"DateCommit{name}": (long_date(made), f"git {commit}")}
+        made, pushed = read.commit_time(commit), pushes[read.git("rev-parse", commit)]
+        if not made <= pushed < datetime.fromisoformat(read.json(run)["created_at"]) or long_date(made) != long_date(pushed):
+            raise ValueError(f"{commit} was not committed and pushed on one day, before {INPUTS[run]}")
+        numbers |= {f"Commit{name}": (commit, f"git {commit}"), f"DateCommit{name}": (long_date(made), f"git {commit}"),
+                    f"TimePush{name}": (clock(pushed), f"{INPUTS['github_later']}, first push with {commit}")}
+    for name, run in (("HeldOut", "p3_final_record"), ("HTwo", "run_h2_scores")):
+        numbers[f"Time{name}Scored"] = (clock(datetime.fromisoformat(read.json(run)["created_at"])), f"{INPUTS[run]} created_at")
     if not read.tag_commit(SCORER_TAG).startswith(SCORER_COMMIT):
         raise ValueError(f"tag {SCORER_TAG} points to {read.tag_commit(SCORER_TAG)}, not {SCORER_COMMIT}")
     numbers["DateScorerFrozen"] = (long_date(read.commit_time(SCORER_COMMIT)), f"git {SCORER_COMMIT}, tag {SCORER_TAG}")
@@ -2215,7 +2224,7 @@ BUILDERS = {
     a6_no_indian: {"tuning_p4", "held_out_no_indian"},
     a7_golden: {"golden_labels", "golden_sample"},
     manual: {"manual"},
-    design: {"split", "scores_tuning", "p3_final_record", "run_h2_scores", "p4_tuning_record"},
+    design: {"github_page1", "github_page2", "github_later", "split", "scores_tuning", "p3_final_record", "run_h2_scores", "p4_tuning_record"},
     method_facts: {"gold_drop_final", "p4_tuning_record"},
     setups_scoring: {"docling_record", "run_docling_headings", "pdfplumber_record", "p3_tuning_record", "fixedk_record", "p4_tuning_full", "p4_tuning_record", "p4_final"},
     statistics_aq: {"p4_final", "aq_sample", "manual", "judge_check", "judge_check_keys", "aq_judgements", "golden_labels"},
@@ -2245,7 +2254,7 @@ BUILDERS = {
     closed_memory: {"closed_book", "memory", "memory_rows"},
     chunk_shares: {"chunk_shares"},
     torch_versions: {"run_rq6_kaggle", "run_rq6_laptop"},
-    timeline: {"github_page1", "github_page2", "pdfplumber_record", "chunking_final_record", "p3_final_record", "p4_final", "run_rq5b", "fixedk_record", "run_sweep", "run_h2_pdfplumber", "run_h2_docling", "run_h2_gold", "run_h2_droprule", "run_h2_scores", "h2_drop"},
+    timeline: {"github_page1", "github_page2", "github_later", "pdfplumber_record", "chunking_final_record", "p3_final_record", "p4_final", "run_rq5b", "fixedk_record", "run_sweep", "run_h2_pdfplumber", "run_h2_docling", "run_h2_gold", "run_h2_droprule", "run_h2_scores", "h2_drop"},
 }
 
 
@@ -2269,7 +2278,7 @@ FLOATS = {  # table body -> (label, caption, wide)
     "rq3_erratum": ("tab:rq3err", "RQ3 erratum: superseded and sanity settings removed.", True),
     "a1_index_cost": ("tab:cost", "Index cost at 384 tokens (mean per document).", True),
     "a2_retrievers": ("tab:retrievers", "RQ1 by retriever (primary choice set). Descriptive, run after the held-out result except the hybrid rows of held-out set~1. Tied counts include the best.", True),
-    "a3_timeline": ("tab:timeline", "Pre-registration timeline (IST). --: no first-push time recorded (runs, and commits after 14 November).", True),
+    "a3_timeline": ("tab:timeline", "Pre-registration timeline (IST). First pushed: from GitHub's activity log. --: runs, which are not pushed.", True),
     "a5_compute": ("tab:compute", r"Compute in all run records up to 22 December 2026 (\ComputeStudyRecords{} study and \ComputeTestRecords{} test records). Kaggle GPUs are T4. The judge "
                    r"(Qwen3-8B, on Kaggle) is in no run record, so its GPU time is unknown and not included. Only \AQRecordedAnswers{} of \AQAnswers{} answer-quality answers "
                    r"are in run records. The agent row includes \ComputeGeminiUnclosedAnswers{} answers of a session whose record was never closed.", False),

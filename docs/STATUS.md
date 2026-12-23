@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-40 is finished and waits for review and commit. Next: the steps before submission (open questions 3, 4, 5, 10 and 12 to 14).
+None. T-41 is finished and waits for review and commit. Next: the steps before submission (open questions 3, 4, 5 and 10).
 
 ## Decisions
 | D-n | Date | Decision |
@@ -26,7 +26,7 @@ None. T-40 is finished and waits for review and commit. Next: the steps before s
 | D-16 | 2026-12-23 | The 6-page version drops the lower part of the RQ6 table (document means per setup) and shortens RQ4 and RQ5 (bold answer, key numbers, "details in the extended version"). paper_ieee keeps everything. (T-40) |
 | D-17 | 2026-12-23 | The critique that the test leans toward no gain is answered in words only: the papers name the bias and say that the oracle did not beat the setup chosen on tuning data either (pooled, secondary). No new run on held-out data. (T-40) |
 | D-18 | 2026-12-23 | "Sealed": held-out set 2 was sealed; held-out set 1 was not fully sealed (three earlier exposures). Both papers say "two held-out sets". (T-40) |
-| D-19 | 2026-12-23 | "Pre-registered" keeps its label and is defined in Method: written down and committed to the project's git repository before scoring, no external registry. Commits: 305da55 (5 Nov) for held-out set 1; c36f7e5 and b54b92c (23 Nov) and 38bac40 (24 Nov) for held-out set 2. Limitations: the author sets git dates, so readers cannot verify them independently. (T-40) |
+| D-19 | 2026-12-23 | "Pre-registered" keeps its label and is defined in Method: written down and committed to the project's git repository before scoring, no external registry. Commits: 305da55 (5 Nov) for held-out set 1; c36f7e5 and b54b92c (23 Nov) and 38bac40 (24 Nov) for held-out set 2. Limitations: the author sets git dates, so readers cannot verify them independently. (T-40) Extended in T-41: GitHub's activity log records the push of all four commits before the scoring of their set; both papers say so, and that the scoring times are our own. |
 
 ## Open questions
 1. Fix list F15 says the RQ6 Gemini answers span 8-9 December 2026. The five run records place all of them on 8 December
@@ -42,9 +42,9 @@ None. T-40 is finished and waits for review and commit. Next: the steps before s
 9. Points 4, 6, 8 and 10 of docs/audit/report_idea.md are open; ledger C8 now lists every section that uses it (T-37a, T-40).
 10. C1 findings still open: S11 (no link to the extended version in anonymous mode), N1, N2, N9 and N11 (T-38).
 11. paper_conf is 6 pages in both modes, with a few spare lines on the last page (T-38, T-40).
-12. BM25: the references follow the printed article (vol. 3, no. 4, pp. 333-389); Crossref has vol. 4, no. 1-2, pp. 1-174, and the publisher page is blocked for scripts. Look at it once in a browser (T-40).
-13. GitHub's own activity log (data/results/supplementary-20261114) gives the push of 305da55 as 5 November, 23:44:15 IST, before held-out set 1 was scored. Whether to name this in Limitations is the author's decision (T-40).
-14. On held-out set 1 the recommended setup D/LC-256 is number 20 of 26 and 0.057 below the best (tied); a reviewer may ask about it (T-40).
+12. Closed (T-41): the author checked the publisher's citation of BM25; it matches references.bib.
+13. Closed (T-41): the push times of all four rule commits are in both papers (D-19).
+14. Closed (T-41): both papers give the oracle's gap to the tuning winner on held-out set 1 alone.
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -116,4 +116,5 @@ Closed on 2026-12-22:
 | T-37a | Main message D-15 in the Conclusion, abstract and Introduction of paper_ieee; abstract 250 words | 880ada6 |
 | T-38 | paper_conf cut again from the final paper_ieee: 6 pages in both modes; C1 findings M1, M2, S1 to S10 and six notes covered | 2dce779 |
 | T-39 | Two outside reviews of paper_conf, IEEE rules and citation check (reports 20261223-1630 and 20261223-1644) | 82f1d78, 7843cad |
-| T-40 | Fixes from both T-39 reviews in paper_ieee and paper_conf (D-16 to D-19), IEEE venue abbreviations | not committed yet |
+| T-40 | Fixes from both T-39 reviews in paper_ieee and paper_conf (D-16 to D-19), IEEE venue abbreviations | 0495c7d |
+| T-41 | Push times from GitHub's activity log, tuning winner on held-out set 1 in paper_conf, no commit hashes in the anonymous build | not committed yet |

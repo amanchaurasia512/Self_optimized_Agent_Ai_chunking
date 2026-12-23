@@ -1413,7 +1413,7 @@ tab:rq4corr | rq4_correlation.tex | RQ4: Spearman's $\rho$ between hybrid Recall
 tab:rq3err | rq3_erratum.tex | RQ3 erratum: superseded and sanity settings removed.
 tab:cost | a1_index_cost.tex | Index cost at 384 tokens (mean per document).
 tab:retrievers | a2_retrievers.tex | RQ1 by retriever (primary choice set). Descriptive, run after the held-out result except the hybrid rows of held-out set~1. Tied counts include the best.
-tab:timeline | a3_timeline.tex | Pre-registration timeline (IST). --: no first-push time recorded (runs, and commits after 14 November).
+tab:timeline | a3_timeline.tex | Pre-registration timeline (IST). First pushed: from GitHub's activity log. --: runs, which are not pushed.
 tab:compute | a5_compute.tex | Compute in all run records up to 22 December 2026 (\ComputeStudyRecords{} study and \ComputeTestRecords{} test records). Kaggle GPUs are T4. The judge (Qwen3-8B, on Kaggle) is in no run record, so its GPU time is unknown and not included. Only \AQRecordedAnswers{} of \AQAnswers{} answer-quality answers are in run records. The agent row includes \ComputeGeminiUnclosedAnswers{} answers of a session whose record was never closed.
 tab:noindian | a6_no_indian.tex | RQ1 with and without the Indian documents. Descriptive; the rows without them were run after the held-out result. Tied counts include the best.
 tab:golden | a7_golden.tex | Indian-question validity check (first batch).

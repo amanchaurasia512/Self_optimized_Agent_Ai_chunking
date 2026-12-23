@@ -5,10 +5,11 @@
 
 Every finding carries one of four status labels. \emph{Pre-registered}: the measure and the
 decision rule were written down and committed to the project's git repository before the held-out set was
-scored (held-out set~1: \texttt{\CommitHeldOutPlan{}}, \DateCommitHeldOutPlan{}; held-out set~2:
-\texttt{\CommitHTwoAnalysis{}} and
-\texttt{\CommitHTwoGoldRule{}}, \DateCommitHTwoGoldRule{}, and \texttt{\CommitHTwoClarification{}},
-\DateCommitHTwoClarification{}), without an external registry. This applies to RQ1 on both held-out sets and to
+scored (held-out set~1: \ifanonymous\else\texttt{\CommitHeldOutPlan{}}, \fi\DateCommitHeldOutPlan{};
+held-out set~2: \ifanonymous\else\texttt{\CommitHTwoAnalysis{}} and \texttt{\CommitHTwoGoldRule{}},
+\fi\DateCommitHTwoGoldRule{}), without an external registry. A later commit
+(\ifanonymous\else\texttt{\CommitHTwoClarification{}}, \fi\DateCommitHTwoClarification{}), made on the day of
+scoring but before it, clarified how the RQ2 rule is read. This applies to RQ1 on both held-out sets and to
 the sign rule of RQ2 on held-out set~2. \emph{Descriptive}: reported
 without a confirmatory rule. \emph{Post hoc}: designed after related results were known.
 \emph{Post hoc, specified before running}: designed after the main results, but written

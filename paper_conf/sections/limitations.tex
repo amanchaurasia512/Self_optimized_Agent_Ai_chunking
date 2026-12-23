@@ -32,6 +32,7 @@ default chunker, so part of the tool's gain is that of OCR over no text at all. 
 the defects of real scans. The answers come from hosted models in single runs, so they cannot be repeated
 exactly and their variance is unknown.
 
-\textbf{Reproducibility.} The author sets the dates in git and we used no external registry, so readers cannot
-verify the time stamps of the pre-registered rules independently. Not every step can be traced to a clean commit: some analyses were run from
-uncommitted code, minutes before their notes were committed. The weights of Docling's models were not pinned.
+\textbf{Reproducibility.} The author sets the dates in git and we used no external registry. For both held-out sets, the
+hosting service recorded the pushes of the rules before the scoring, but the scoring times come from our own run
+records. Some analyses were run from uncommitted code, minutes before their
+notes were committed. The weights of Docling's models were not pinned.

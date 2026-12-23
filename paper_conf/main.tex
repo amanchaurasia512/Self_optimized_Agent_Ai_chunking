@@ -10,7 +10,7 @@
 % latexmk -pdf -jobname=main-anonymous -usepretex='\def\ANONYMOUS{}' main.tex
 \newif\ifanonymous
 \ifdefined\ANONYMOUS\anonymoustrue\fi
-% No date, time zone or file ID in the anonymous PDF
+% No commit hash in the anonymous PDF, and no date, time zone or file ID
 \ifanonymous\pdfinfoomitdate=1 \pdftrailerid{}\fi
 \newcommand{\repository}{\ifanonymous an anonymous repository\else
 \url{https://github.com/amanchaurasia512/Self_optimized_Agent_Ai_chunking}\fi}
@@ -31,8 +31,8 @@ We test whether selecting parser and chunker per document improves retrieval ove
 equal token budget. The design and decision rule were fixed before scoring the first of two held-out sets.
 At \BudgetMain{} tokens, a per-document oracle, which picks one of \RQoneSetups{} setups on half of a document's
 questions and is scored on the other, did not beat the best single setup on either set
-(\RQoneBestSize{}- and \RQoneHTwoDropRuleBestSize{}-token chunks), so the rule we set in advance recommends the
-fixed setup. This test is biased against the oracle, but it also did not beat the setup chosen on
+(\RQoneBestSize{}- and \RQoneHTwoDropRuleBestSize{}-token chunks), so the rule set in advance recommends the
+fixed setup. This test is biased against the oracle, but the oracle also did not beat the setup chosen on
 tuning data (sets pooled). Smaller chunks tended to retrieve more on tuning data (descriptive) and on the
 second set (pre-registered), but not clearly at \BudgetHigh{} tokens. Our tool (post hoc, fast mode only)
 switches to a parser with optical character recognition (OCR) if any page lacks a text layer. On unseen PDFs it

@@ -21,7 +21,9 @@ The design is kept in a versioned specification in our repository. Its first ver
 from \DateSpecVone{}, the second (chunker pool, oracle and cost) from \DateSpecVoneOne{}, and
 the third (held-out sets, scorer and analysis rules) from \DateSpecVoneTwo{}. The scorer was
 frozen on \DateScorerFrozen{}. The plan for held-out set~1 is commit \texttt{\CommitHeldOutPlan{}} of
-\DateCommitHeldOutPlan{}, and the set was scored once, on \DateHeldOutScored{}.
+\DateCommitHeldOutPlan{}, and the set was scored once, on \DateHeldOutScored{}. GitHub's activity log records the push
+of this commit at \TimePushHeldOutPlan{} on the day it was made (Indian Standard Time, as below), before the
+scoring.
 Held-out set~1 was not fully sealed: we had seen or processed parts of it in three ways before that,
 although no retrieval score for it existed at any of these times. First, while designing M1, we saw the parsed tree structure of most documents in its
 first part, but no questions or answers. Second, on \DateGoldReview{}, after the split was locked,
@@ -36,7 +38,9 @@ Held-out set~2 was added later as a replication. Its document selection
 Section~\ref{sec:gold}) and its analysis were written down before it was scored, once per
 gold variant, on \DateHTwoScored{}. The analysis rules are commit \texttt{\CommitHTwoAnalysis{}} and the
 gold rule is commit \texttt{\CommitHTwoGoldRule{}}, both of \DateCommitHTwoGoldRule{}; commit
-\texttt{\CommitHTwoClarification{}}, made on the day of scoring but before it, clarified how the RQ2 rule is read.
+\texttt{\CommitHTwoClarification{}}, made on the day of scoring but before it, clarified how the RQ2 rule is read. The same log records the pushes
+of the first two at \TimePushHTwoAnalysis{} and \TimePushHTwoGoldRule{} on the day they were made, and that of the
+third at \TimePushHTwoClarification{}; our run record puts the scoring at \TimeHTwoScored{}.
 
 Later parts reuse the held-out sets, so only the first use of each set is confirmatory; the dates
 below are those of the designs or reports. After RQ1, held-out set~1 served RQ5(b) (second use,
