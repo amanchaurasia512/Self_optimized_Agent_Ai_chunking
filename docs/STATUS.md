@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-38 is finished and waits for review and commit. Next: the steps before submission (open questions 3, 4, 5 and 10).
+None. T-40 is finished and waits for review and commit. Next: the steps before submission (open questions 3, 4, 5, 10 and 12 to 14).
 
 ## Decisions
 | D-n | Date | Decision |
@@ -22,7 +22,11 @@ None. T-38 is finished and waits for review and commit. Next: the steps before s
 | D-12 | 2026-12-22 | Counts from zero to ten are words in running text, through the \<Name>Word macros (rule 6.8, T-31). |
 | D-13 | 2026-12-22 | NO-GO in the abstract: "the rule we set in advance recommends the fixed setup" (T-31). |
 | D-14 | 2026-12-23 | Superseded by D-15. The paper's main message is "Under an equal token budget, choosing the parser and chunker per document did not beat one fixed small-chunk setup on two sealed held-out sets; what matters is chunk size relative to the token budget, and detecting pages without a text layer, which is where the released tool gains most." (T-36; the brief called it D-12, which was already in use.) |
-| D-15 | 2026-12-23 | Supersedes D-14. The paper's main message is "Under an equal token budget, a per-document oracle did not beat one fixed small-chunk setup on two sealed held-out sets. What made a difference was chunk size at the smaller budgets, and detecting pages without a text layer, which is where the released tool's answer gains came from." (T-37a) |
+| D-15 | 2026-12-23 | Supersedes D-14. The paper's main message is "Under an equal token budget, a per-document oracle did not beat one fixed small-chunk setup on two sealed held-out sets. What made a difference was chunk size at the smaller budgets, and detecting pages without a text layer, which is where the released tool's answer gains came from." (T-37a) Wording changed by D-18: "two held-out sets", and the chunk sizes are named. |
+| D-16 | 2026-12-23 | The 6-page version drops the lower part of the RQ6 table (document means per setup) and shortens RQ4 and RQ5 (bold answer, key numbers, "details in the extended version"). paper_ieee keeps everything. (T-40) |
+| D-17 | 2026-12-23 | The critique that the test leans toward no gain is answered in words only: the papers name the bias and say that the oracle did not beat the setup chosen on tuning data either (pooled, secondary). No new run on held-out data. (T-40) |
+| D-18 | 2026-12-23 | "Sealed": held-out set 2 was sealed; held-out set 1 was not fully sealed (three earlier exposures). Both papers say "two held-out sets". (T-40) |
+| D-19 | 2026-12-23 | "Pre-registered" keeps its label and is defined in Method: written down and committed to the project's git repository before scoring, no external registry. Commits: 305da55 (5 Nov) for held-out set 1; c36f7e5 and b54b92c (23 Nov) and 38bac40 (24 Nov) for held-out set 2. Limitations: the author sets git dates, so readers cannot verify them independently. (T-40) |
 
 ## Open questions
 1. Fix list F15 says the RQ6 Gemini answers span 8-9 December 2026. The five run records place all of them on 8 December
@@ -35,9 +39,12 @@ None. T-38 is finished and waits for review and commit. Next: the steps before s
 5. Before submission of paper_conf: the extended version and tag paper-v2.0 must be in the repository it points to (T-35).
 
 6. LaTeX Workshop in VS Code probably rebuilds on save and can damage a build that runs at the same time; build the final PDF with it off (T-36).
-9. Points 4, 6, 8 and 10 of docs/audit/report_idea.md are open; ledger C8 lists only Results, but the abstract and Conclusion use it too (T-37a).
+9. Points 4, 6, 8 and 10 of docs/audit/report_idea.md are open; ledger C8 now lists every section that uses it (T-37a, T-40).
 10. C1 findings still open: S11 (no link to the extended version in anonymous mode), N1, N2, N9 and N11 (T-38).
-11. paper_conf is exactly 6 pages in normal mode; a few more lines make it 7 (T-38).
+11. paper_conf is 6 pages in both modes, with a few spare lines on the last page (T-38, T-40).
+12. BM25: the references follow the printed article (vol. 3, no. 4, pp. 333-389); Crossref has vol. 4, no. 1-2, pp. 1-174, and the publisher page is blocked for scripts. Look at it once in a browser (T-40).
+13. GitHub's own activity log (data/results/supplementary-20261114) gives the push of 305da55 as 5 November, 23:44:15 IST, before held-out set 1 was scored. Whether to name this in Limitations is the author's decision (T-40).
+14. On held-out set 1 the recommended setup D/LC-256 is number 20 of 26 and 0.057 below the best (tied); a reviewer may ask about it (T-40).
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -107,4 +114,6 @@ Closed on 2026-12-22:
 | L1c | Language pass, batch (c), on Discussion, Limitations, Conclusion and Acknowledgment of paper_ieee: 22 of 22 items | 7865553 |
 | Idea | Reading test of the full paper (docs/audit/report_idea.md) | 665f646 |
 | T-37a | Main message D-15 in the Conclusion, abstract and Introduction of paper_ieee; abstract 250 words | 880ada6 |
-| T-38 | paper_conf cut again from the final paper_ieee: 6 pages in both modes; C1 findings M1, M2, S1 to S10 and six notes covered | not committed yet |
+| T-38 | paper_conf cut again from the final paper_ieee: 6 pages in both modes; C1 findings M1, M2, S1 to S10 and six notes covered | 2dce779 |
+| T-39 | Two outside reviews of paper_conf, IEEE rules and citation check (reports 20261223-1630 and 20261223-1644) | 82f1d78, 7843cad |
+| T-40 | Fixes from both T-39 reviews in paper_ieee and paper_conf (D-16 to D-19), IEEE venue abbreviations | not committed yet |

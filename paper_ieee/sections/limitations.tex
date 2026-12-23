@@ -36,7 +36,7 @@ for RQ1, is confirmatory. It was used again for RQ5(b), for the answers of RQ4, 
 second answers to the RQ4 questions by Claude Haiku~5.5. It also served the reports of gold
 drop rate and chunk size and the analyses by retriever and without the Indian documents. RQ2
 on tuning data was defined after the tuning scores, RQ5(b) after the held-out scores, and
-token F1 and containment after the answers existed. Held-out set~1 was also not fully unseen when it was first scored. We had seen the tree structure of
+token F1 and containment after the answers existed. Held-out set~1 was also not fully sealed when it was first scored. We had seen the tree structure of
 most documents in its first part, reviewed \GoldReviewHeldOut{} gold placements of its questions by
 hand, and chunked its Indian document in \IndianDevelopmentRuns{} development runs,
 \IndianGeminiRunsWord{} of which sent the text to Gemini. No retrieval score existed at any of these
@@ -47,14 +47,16 @@ running, but after the results of RQ1 to RQ5.
 is not established at \BudgetHigh{} tokens on held-out set~2: under the primary gold the interval
 excludes zero for neither parser, and $\rho$ is positive for the HR and Industrial corpora. Second,
 RQ4 covers \RQfourSetupsWord{} digital setups; \AQUnrecordedAnswers{} of its \AQAnswers{} Gemini
-answers have no run record, and its judge failed its agreement check, for which one person labeled
+answers have no run record (the file
+that logs the inputs, settings and code version of a run), and its judge failed its agreement check, for which one person labeled
 the cases. Third,
 the scanned results of RQ5 and RQ4 rest on \RQfiveAScannedQuestions{} shared questions for
 recall and \AQScannedQuestions{} for answers. In addition, the HybridChunker result includes our
 own span mapping, which could not locate \ExtHybridUnlocated{} of \ExtHybridChunks{} chunks.
 
 \textbf{RQ6.} RQ6 tests the tool's fast mode only; the default mode, which sends every PDF to
-Docling, was not evaluated against the baseline. The mixed PDFs are synthetic: we replaced pages of
+Docling, was not evaluated against the baseline. No baseline pairs a parser with OCR and
+the default chunker, so part of the tool's gain is that of OCR over no text at all. The mixed PDFs are synthetic: we replaced pages of
 digital contracts with rendered images, which lack the defects of real scans. The answers come from
 hosted models in single runs, so they cannot be repeated exactly and their variance is
 unknown. The checks without retrieval cover \ClosedBookSample{} questions and Gemini only.
@@ -63,7 +65,9 @@ knowledge, and the memory check is too small to rule out that some answers were 
 share of ``not found'' replies understates how often Claude Haiku~5.5 declines. MMLongBench-Doc
 is licensed for non-commercial research only, so we cannot redistribute its files.
 
-\textbf{Reproducibility.} Not every step can be traced to a clean commit or repeated exactly.
+\textbf{Reproducibility.} The pre-registered rules were committed to git before scoring
+(Section~\ref{sec:prereg}), but the author sets the dates in git and we used no external registry, so readers
+cannot verify these time stamps independently. Not every step can be traced to a clean commit or repeated exactly.
 The amended tie rules, the two analyses without the Indian documents and the corrected scanned
 runs of RQ5(a) were run from uncommitted code, minutes before their notes were committed. A
 later run of the two analyses from a clean commit gave identical outputs. The

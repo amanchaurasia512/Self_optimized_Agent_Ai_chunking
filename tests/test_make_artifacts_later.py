@@ -90,7 +90,7 @@ def built():
 
 @pytest.mark.parametrize("name, value", {
     "RQsixComparisons": "10", "RQsixMMLongBenchEvidencePageHitDiff": "+0.237", "RQsixMMLongBenchEvidencePageHitCI": "[0.155, 0.333]",
-    "RQsixMMLongBenchEvidencePageHitHolm": "$<$0.01", "RQsixMMLongBenchAnswerContainedHolm": "0.108", "RQsixMixedFOneCI": "[0.108, 0.190]",
+    "RQsixMMLongBenchEvidencePageHitHolm": "$<$~0.01", "RQsixMMLongBenchAnswerContainedHolm": "0.108", "RQsixMixedFOneCI": "[0.108, 0.190]",
     "RQsixTopRecursiveMMLongBenchEvidencePageHitMean": "0.881", "RQsixBaselineMixedGoldContainedMean": "0.233",
     "RQsixHaikuMMLongBenchFOneDiff": "+0.060", "RQsixHaikuMMLongBenchNotFoundDiff": "$-$0.180",
     "RQsixTypeNoTextLayerMMLongBenchEvidencePageHitDiff": "+0.917", "RQsixTypePdfplumberMMLongBenchFOneCI": "[$-$0.023, 0.034]",

@@ -1,7 +1,7 @@
 % rules: strict
 \section{Introduction}\label{sec:intro}
 
-In retrieval-augmented generation (RAG), a language model answers a question from passages that a
+In retrieval-augmented generation (RAG), a large language model (LLM) answers a question from passages that a
 retriever has found for it. When the sources are PDFs, a parser first extracts the text and a chunker
 then cuts it into the chunks that are indexed and retrieved. Both steps can lose information. A parser
 can miss text, above all on scanned pages that need optical character recognition (OCR), and a
@@ -35,7 +35,7 @@ Only RQ1 and the test of RQ2 on held-out set~2 are pre-registered. The other par
 post hoc, and we label them as such. Our contributions are:
 % ledger: A2, D2
 \begin{enumerate}
-\item A pre-registered test of per-document selection on two sealed held-out sets.
+\item A pre-registered test of per-document selection on two held-out sets.
 % ledger: C1, C2
 \item A comparison of chunk sizes at a fixed token budget and, post hoc, at a fixed number of chunks,
 which reverses the ranking on tuning data.

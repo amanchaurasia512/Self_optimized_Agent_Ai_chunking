@@ -12,6 +12,7 @@
 
 \input{generated/numbers}
 \begin{document}
+\bstctlcite{ieee:control}
 
 \title{What Matters When Chunking PDFs for Retrieval:\\Size, Budget, and Parser}
 \author{\IEEEauthorblockN{Aman Chaurasia}
@@ -21,23 +22,20 @@ aman.1si17cs008@gmail.com}}
 \maketitle
 
 \begin{abstract}
-Retrieval-augmented generation (RAG) over PDFs depends on how each file is parsed and chunked. We
-test whether, under an equal token budget, selecting the parser and chunker per document improves
-retrieval over one fixed setup. The design, scorer and decision rule were fixed before the first of
-two sealed held-out sets was scored. We compare \RQoneSetups{} setups on these sets
-(\RQoneDocuments{} and \RQoneHTwoDropRuleDocuments{} scorable PDFs) at \BudgetMain{} tokens. A
-per-document oracle, which picks a setup on half of a document's questions and is scored on the
-other, did not beat the best single setup, which used small chunks, on either set, so the rule we
-set in advance recommends the fixed setup. Smaller chunks tended to retrieve more on tuning data
-(descriptive) and on the second held-out set (pre-registered), but the effect faded as the budget
-grew and was unclear at \BudgetHigh{} tokens. Post hoc, fixing the number of chunks reversed this
-ranking on tuning data, and LangChain's default chunk size lost recall against a tuned size. Our
-released tool was tested post hoc in its fast mode only, which reads a PDF's text layer but switches
-to a parser with optical character recognition if any page has none. On unseen PDFs it found more
-evidence and reached higher answer F1 than library defaults; the F1 gains came mainly from PDFs with
-such pages. For similar PDFs, we suggest one fixed small-chunk setup, a check for missing text
-layers and, for retrieval, a chunk size checked against the token budget.
-% ledger: A1, A2, C1, C2, C8, D1, D2, E1, G2, G3, H1, H2, H3, H5
+We test whether, in retrieval-augmented generation (RAG) over PDFs, selecting the parser and chunker per
+document improves retrieval over one fixed setup at an equal token budget. The design, scorer and decision rule were fixed before the first of two held-out
+sets (\RQoneDocuments{} and \RQoneHTwoDropRuleDocuments{} scorable PDFs) was scored. At \BudgetMain{}
+tokens, a per-document oracle, which picks one of \RQoneSetups{} setups on half of a document's questions
+and is scored on the other, did not beat the best single setup on either set (chunks of \RQoneBestSize{}
+and \RQoneHTwoDropRuleBestSize{} tokens), so the rule we set in advance recommends the fixed setup. This
+test is biased against the oracle, but the oracle also did not beat the setup chosen on tuning data (sets
+pooled). Smaller chunks tended to retrieve more on tuning data (descriptive) and on the second set (pre-registered), but the effect faded as the budget grew and was unclear at \BudgetHigh{} tokens.
+Fixing the number of chunks reversed this ranking on tuning data (post hoc). Our tool, tested post hoc in fast mode only, switches to a parser with optical character recognition (OCR) if any page
+lacks a text layer. On unseen PDFs it found more evidence and gave better answers (token F1, the word
+overlap with the reference) than library defaults without OCR. The answer gain came mainly from how the
+parser handles pages without text. For similar PDFs, we suggest one fixed small-chunk setup, a size checked
+against the token budget and a check for missing text layers.
+% ledger: A1, A2, C1, C2, C8, C10, D1, D2, E1, G2, H1, H2, H3, H5
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -73,6 +71,6 @@ and Qwen3-8B are components of the study, described in Section~\ref{sec:method}.
 to write the paper.
 \input{sections/appendix}
 \bibliographystyle{IEEEtran}
-\bibliography{references}
+\bibliography{bstcontrol,references}
 
 \end{document}

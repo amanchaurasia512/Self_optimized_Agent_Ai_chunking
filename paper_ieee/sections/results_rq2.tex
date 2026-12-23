@@ -3,9 +3,9 @@
 
 RQ2 asks how chunk size affects retrieval when every setup reads up to the same number of tokens.
 \textbf{The pre-registered sign rule holds on held-out
-set~2: smaller chunks go with higher recall for both parsers at every budget, and with the primary
-gold the intervals exclude zero for both parsers at \BudgetLow{} tokens, for Docling only at
-\BudgetMain{}, and for neither at \BudgetHigh{}.} On tuning data, the best setups have mean chunk
+set~2: with the primary gold, all \RQtwoHTwoPrimaryNegativeWord{} correlations between chunk size and recall, one
+per parser and budget, are negative, so smaller chunks go with higher recall. The intervals exclude zero for both
+parsers at \BudgetLow{} tokens, for Docling only at \BudgetMain{}, and for neither at \BudgetHigh{}.} On tuning data, the best setups have mean chunk
 sizes of \RQtwoBestSizes{} tokens (descriptive). The direction does not hold in every source: at
 \BudgetHigh{} tokens, the correlation is positive for the HR and Industrial corpora of held-out
 set~2. All results are for hybrid Recall@$B$ and use the

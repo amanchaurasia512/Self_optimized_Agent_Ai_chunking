@@ -258,7 +258,7 @@ LATER_DISCLOSURES = [  # recorded after the tag, or named only later: anchored t
     ("disclosure", ["## Held-out set 2: Docling H2-KN01 imported; Industrial pages without text (2026-11-23, found after the run)"],
      "Held-out set 2: pages without text found after the Docling run; nothing re-run."),
     ("deviation", ["## Held-out set 2: gold implementation (scripts/h2_gold_boxes.py), design before running (2026-11-23)"],
-     "Held-out set 2: the implementation note fixed certain-only gold in place of the drop rule named earlier."),
+     "Held-out set 2: our later plan for the gold code fixed certain-only gold in place of the drop rule named earlier."),
     ("deviation", ["## Held-out set 2: gold rule amendment (2026-11-23, after gold counts, before any score)"],
      "Held-out set 2: the drop rule made primary and certain-only a sensitivity check, after gold counts, before any score."),
     ("deviation", ["- Clarification (2026-11-24, before any held-out 2 score): RQ2 uses"],
@@ -349,6 +349,8 @@ SPEC_COMMITS = {"DateSpecVone": ("607d29c", "spec/spec_v1.md"), "DateSpecVoneOne
 LOCK_TAG = "paper-v1.3.1"  # freezes the files made after TAG
 DROP_RULE = "configs/gold_drop_rule.json"
 CHEAPEST_TIE_RUN = "runs/tests/dev_p4_v1_cheapest_tie_rule_P4-LOCAL-20261105-1.json"
+RULE_COMMITS = {"HeldOutPlan": ("305da55", "p3_final_record"), "HTwoAnalysis": ("c36f7e5", "run_h2_scores"), "HTwoGoldRule": ("b54b92c", "run_h2_scores"),
+                "HTwoClarification": ("38bac40", "run_h2_scores")}  # the commits that fixed the pre-registered rules, and the scoring run each must precede
 SCORER_TAG, SCORER_COMMIT = "scorer_v1", "448173c"
 
 
@@ -481,7 +483,7 @@ def holm_text(holm_p, comparisons):
     """A Holm p of 0 means no resample crossed zero: report the bound 2 / RESAMPLES x comparisons, rounded up."""
     if holm_p > 0:
         return fixed(holm_p)
-    return f"$<${math.ceil(2 / RESAMPLES * comparisons * 100) / 100:.2f}"
+    return f"$<$~{math.ceil(2 / RESAMPLES * comparisons * 100) / 100:.2f}"
 
 
 def escape(text):
@@ -531,6 +533,11 @@ def erratum_name(setting):
     version = re.search(r"_v(\d)(\d)$", setting)
     name = short(setting[:version.start()] if version else setting)
     return f"{name} (v{version[1]}.{version[2]})" if version else name
+
+
+def target_size(setup):
+    """The target chunk size in tokens that a setup's name holds; an error for setups without one (sentence, page)."""
+    return int(re.search(r"_(?:size|T)(\d+)_", setup)[1])
 
 
 def short_family(family, parser):
@@ -674,12 +681,13 @@ def rq1(read):
     primary = record["primary"]
     numbers |= {name: (value, INPUTS["p4_final"]) for name, value in {
         "RQoneSetups": primary["setups"], "RQoneDocuments": primary["documents"], "RQoneQuestions": primary["questions"],
-        "RQoneBest": short(primary["best_single"]), "RQoneBestRecall": fixed(primary["best_single_recall"]),
+        "RQoneBest": short(primary["best_single"]), "RQoneBestSize": target_size(primary["best_single"]), "RQoneBestRecall": fixed(primary["best_single_recall"]),
         "RQoneTied": primary["tied_with_best"], "RQoneOracle": fixed(primary["oracle"]), "RQoneRawGap": signed(primary["raw_gap"]),
         "RQoneDecision": "GO" if primary["gap_interval"][0] > 0 else "NO-GO"}.items()}
     numbers |= {"RQoneTuningWinner": (short(winner), INPUTS["tuning_p4"]),
                 "RQoneTuningWinnerRecall": (fixed(setups.loc[winner, "recall"]), INPUTS["p4_primary"]),
                 "RQoneTuningWinnerRank": (int(rank[winner]), INPUTS["p4_primary"]),
+                "RQoneTuningWinnerMinusBest": (signed(setups.loc[winner, "recall"] - setups["recall"].max()), INPUTS["p4_primary"]),
                 "RQoneTuningWinnerTied": ("tied" if setups.loc[winner, "tied_with_best"] else "not tied", INPUTS["p4_primary"])}
     h2_rows, h2_numbers = rq1_held_out_2(read, winner)
     header = ["Choice set", "Setups", "Best single", "Recall", "Tied", "Oracle", r"Gap [95\%]", "Rule"]
@@ -704,7 +712,7 @@ def rq1_held_out_2(read, winner):
         name = f"RQoneHTwo{letters(label)}"
         numbers |= {f"{name}{part}": (value, source) for part, value in {
             "Documents": summary["documents"], "Questions": summary["questions"], "Best": short(summary["best_single"]),
-            "BestRecall": fixed(summary["best_single_recall"]), "Tied": summary["tied_with_best"],
+            "BestSize": target_size(summary["best_single"]), "BestRecall": fixed(summary["best_single_recall"]), "Tied": summary["tied_with_best"],
             "Oracle": fixed(summary["oracle"]), "Gap": signed(summary["gap"]), "GapCI": interval(low, high),
             "Decision": "GO" if low > 0 else "NO-GO"}.items()}
         numbers |= {f"{name}TuningWinnerRecall": (fixed(setups.loc[winner, "recall"]), INPUTS[f"{key}_setups"]),
@@ -1322,6 +1330,11 @@ def design(read):
         if not read.added_in(path).startswith(commit):
             raise ValueError(f"{path} was first added in {read.added_in(path)}, not {commit}")
         numbers[name] = (long_date(read.commit_time(commit)), f"git {commit}, first adds {path}")
+    for name, (commit, run) in RULE_COMMITS.items():
+        made = read.commit_time(commit)
+        if made >= datetime.fromisoformat(read.json(run)["created_at"]):
+            raise ValueError(f"{commit} was not committed before {INPUTS[run]}")
+        numbers |= {f"Commit{name}": (commit, f"git {commit}"), f"DateCommit{name}": (long_date(made), f"git {commit}")}
     if not read.tag_commit(SCORER_TAG).startswith(SCORER_COMMIT):
         raise ValueError(f"tag {SCORER_TAG} points to {read.tag_commit(SCORER_TAG)}, not {SCORER_COMMIT}")
     numbers["DateScorerFrozen"] = (long_date(read.commit_time(SCORER_COMMIT)), f"git {SCORER_COMMIT}, tag {SCORER_TAG}")
@@ -1553,6 +1566,9 @@ def rq2_caveats(read):
     clear = primary[(primary["low"] > 0) | (primary["high"] < 0)].groupby("budget").size()
     numbers |= {f"RQtwoHTwoPrimaryExcludeZero{letters(budget)}": (int(clear.get(budget, 0)), source) for budget in (750, 1250, 2000)}
     numbers["RQtwoHTwoParsers"] = (primary["parser"].nunique(), source)
+    if not (primary["spearman"] < 0).all():
+        raise ValueError("RQ2 held-out 2: the sign rule does not hold under the primary gold")
+    numbers["RQtwoHTwoPrimaryNegative"] = (len(primary), source)
     numbers |= {f"RQtwoHTwo{letters(row.corpus)}{letters(row.parser)}{letters(row.budget)}": (signed(row.spearman), source)
                 for row in frame[(frame["scores_run"] == run) & frame["corpus"].isin(["hr", "industrial", "pharmaceuticals"])].itertuples(index=False)}
     numbers |= {f"RQtwoHTwoDropRule{letters(row.parser)}{letters(row.budget)}CI": (interval(row.low, row.high), source)
@@ -1693,7 +1709,7 @@ def rq6(read):
     columns = [("mmlb", "evidence_page_hit"), ("mmlb", "word_for_word"), ("mixed", "gold_contained")]
     setups = tabular("lrrr", ["Document means", *(f"{KIND_NAMES[kind]}, {MEASURE_NAMES[measure]}" for kind, measure in columns)],
                      [[label, *(fixed(means[setup][kind][measure]) for kind, measure in columns)] for setup, label in RQ6_SETUPS.items()])
-    return {"tables/rq6.tex": f"{main}\n\\vspace{{6pt}}\n\n{setups}"}, numbers
+    return {"tables/rq6.tex": f"{main}\n\\vspace{{6pt}}\n\n{setups}", "tables/rq6_compact.tex": main}, numbers
 
 
 def rq6_tokens(read):
@@ -1911,7 +1927,7 @@ def answer_settings(read):
 SOURCES = {"CUAD": ("Contract clauses labeled by hand", "CC BY 4.0", "CUAD v1 |"), "QASPER": ("Written by people", "CC BY 4.0", "QASPER"),
            "OHR-Bench": ("LLM-generated, then filtered", "CC BY 4.0", "OHR-Bench v2"),
            "Indian": ("LLM-generated, partly spot-checked", "Apache-2.0", "Indian regulatory documents"),
-           "UniDoc": ("LLM-generated, checked by people", "CC BY-NC 4.0", "UniDoc-Bench"), "FinanceBench": ("Written by people", "CC BY-NC 4.0", "FinanceBench"),
+           "UniDoc": ("LLM-generated, checked by people", "CC BY-NC 4.0", "UniDoc-Bench"), "FinanceBench": ("By people, some from templates", "CC BY-NC 4.0", "FinanceBench"),
            "ViDoRe V3": ("People or synthetic; pages verified by people", "CC BY 4.0", "ViDoRe V3"),
            "MP-DocVQA": ("Reused from SP-DocVQA", "MIT", "MP-DocVQA"),
            "MMLongBench-Doc": ("People, or taken from other datasets", "CC BY-NC 4.0", "MMLongBench-Doc"),
@@ -2013,7 +2029,7 @@ def seeds_and_bounds(read):
         numbers |= {f"RobBound{scope_name(row['analysis'])}Upper": (fixed(row["high"]), bound_source),
                     f"RobBound{scope_name(row['analysis'])}MDE": (fixed(row["mde"]), bound_source)}
     smallest, largest = bounds["mde"].min(), bounds["mde"].max()
-    return {}, numbers | {"RobBoundScopes": (len(bounds), bound_source), "RobBoundUpperMax": (fixed(bounds["high"].max()), bound_source), "RobBoundMDEMin": (fixed(smallest), bound_source), "RobBoundMDEMax": (fixed(largest), bound_source),
+    return {}, numbers | {"RobBoundScopes": (len(bounds), bound_source), "RobBoundRepeats": (int(bounds.duplicated(["gap", "low", "high"]).sum()), bound_source), "RobBoundUpperMax": (fixed(bounds["high"].max()), bound_source), "RobBoundMDEMin": (fixed(smallest), bound_source), "RobBoundMDEMax": (fixed(largest), bound_source),
                           "RobBoundMDERange": (f"{fixed(smallest, 2)} to {fixed(largest, 2)}", bound_source)}  # two decimals: for the text
 
 
@@ -2199,7 +2215,7 @@ BUILDERS = {
     a6_no_indian: {"tuning_p4", "held_out_no_indian"},
     a7_golden: {"golden_labels", "golden_sample"},
     manual: {"manual"},
-    design: {"split", "scores_tuning", "p3_final_record", "p4_tuning_record"},
+    design: {"split", "scores_tuning", "p3_final_record", "run_h2_scores", "p4_tuning_record"},
     method_facts: {"gold_drop_final", "p4_tuning_record"},
     setups_scoring: {"docling_record", "run_docling_headings", "pdfplumber_record", "p3_tuning_record", "fixedk_record", "p4_tuning_full", "p4_tuning_record", "p4_final"},
     statistics_aq: {"p4_final", "aq_sample", "manual", "judge_check", "judge_check_keys", "aq_judgements", "golden_labels"},
@@ -2265,6 +2281,9 @@ FLOATS = {  # table body -> (label, caption, wide)
     "rq6": ("tab:rq6", r"RQ6, post hoc: the tool minus library defaults (baseline) on unseen PDFs (Mixed: contracts with part of their pages turned into images), hybrid retrieval at 1,250 tokens, with 95\% document "
             r"bootstrap intervals. Holm's correction covers the \RQsixComparisons{} comparisons in the Gemini columns (retrieval uses no model); Haiku is a check "
             r"outside it, its questions in parentheses where they differ. Below: document means of every setup.", True),
+    "rq6_compact": ("tab:rq6", r"RQ6, post hoc: the tool minus library defaults (baseline) on unseen PDFs (Mixed: contracts with part of their pages turned into images), hybrid retrieval at 1,250 tokens, with 95\% document "
+                    r"bootstrap intervals. Holm's correction covers the \RQsixComparisons{} comparisons in the Gemini columns (retrieval uses no model); Haiku is a check "
+                    r"outside it, its questions in parentheses where they differ.", True),  # for paper_conf (D-16): without the document means
     "rq6_types": ("tab:rq6types", r"RQ6 by document type (post hoc, descriptive, no correction): tool minus baseline with 95\% document bootstrap intervals. "
                   r"Comparisons without a shared question are left out; Haiku's questions in parentheses where they differ.", True),
     "rq1_robust": ("tab:rq1robust", r"RQ1 under other seeds, budgets, embedder and documents. All rows but the locked 1,250-token gaps are descriptive or post hoc. Lower end: range over "

@@ -4,12 +4,11 @@
 This study builds on two papers. Adaptive Chunking~\cite{demourajunior2026adaptive} selects a chunking
 method for each document with five measures computed from the document alone, and reports more correct
 answers. Singh~\cite{singh2026parser} combines parsers, chunking strategies and embedders on four Indian
-regulatory documents. No retriever family is best on all documents, and the choices of parser and
-chunker interact.
+regulatory documents. Singh finds that which kind of retriever wins changes
+from one document to the next, and that how well a parser does depends on the chunker it is paired with.
 
 Bhat et al.~\cite{bhat2025chunksize} vary fixed chunk
 sizes and find that the best one depends on the data and differs between embedding models.
-OHR-Bench~\cite{zhang2024ocr} follows OCR noise into RAG and concludes that none of the OCR solutions it
-tests is good enough for building knowledge bases. El Bachyr et al.~\cite{elbachyr2026empirical} examine
-parsers and chunkers jointly on financial questions. Studies with other data, measures or selection
-signals are not directly comparable. 
+OHR-Bench~\cite{zhang2024ocr} follows OCR noise into RAG and finds every OCR system in its comparison
+too weak where a RAG system needs a knowledge base of high quality. El Bachyr et al.~\cite{elbachyr2026empirical} examine
+parsers and chunkers jointly on financial questions.

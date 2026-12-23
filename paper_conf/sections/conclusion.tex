@@ -11,11 +11,11 @@ fixed number of chunks, the ranking reversed on tuning data. \textbf{RQ4} (post 
 retrieval only in part, and the evidence is weak. \textbf{RQ5} (post hoc): LangChain's default chunk size lost
 recall against a tuned size on both parsers, while tuning the other chunkers and the parser settings showed no
 detectable gain. \textbf{RQ6} (post hoc, specified before running): the released tool, in its fast mode, found
-more evidence and reached a higher answer F1 than library defaults on unseen PDFs.
+more evidence and reached a higher answer F1 than library defaults without OCR on unseen PDFs.
 % ledger: A1, C1, C2, C8, D1, D2, E1, F3, F6, G1, G3, H1, H2, H3
 
-Under an equal token budget, a per-document oracle did not beat one fixed small-chunk setup on two
-sealed held-out sets. What made a difference was chunk size, for retrieval at the smaller budgets,
-and detecting pages without a text layer: the released tool's gains in answer F1 came mainly from
-PDFs with such pages.
+Under an equal token budget, a per-document oracle did not beat one fixed setup with small chunks
+(\RQoneHTwoDropRuleBestSize{} or \RQoneBestSize{} tokens) on two held-out sets. What made a difference was
+chunk size, for retrieval at the smaller budgets, and how the parser handles pages without a text layer: the
+released tool detects such pages and uses OCR, and its gains in answer F1 came mainly from PDFs with them.
 % ledger: C1, C2, C8, D2, H5

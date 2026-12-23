@@ -45,23 +45,28 @@ in hybrid Recall@\BudgetMain{}. The split-half oracle removes this selection
 effect, and with it the apparent gain.
 % ledger: C3
 
-The setup chosen on tuning data holds up when applied unchanged. At \BudgetMain{} tokens,
-\RQoneTuningWinner{} is statistically tied with
-the best single setup on held-out set~1, where it is number
-\RQoneTuningWinnerRank{} of \RQoneSetups{}, and on held-out set~2 under every gold
-variant (number \RQoneHTwoDropRuleTuningWinnerRank{} with the primary gold). Pooled
+The setup chosen on tuning data stays tied with the best one when applied unchanged. On held-out set~1
+at \BudgetMain{} tokens, \RQoneTuningWinner{} reaches \RQoneTuningWinnerRecall{}, and its difference from the
+best single setup is \RQoneTuningWinnerMinusBest{}. It is number \RQoneTuningWinnerRank{} of \RQoneSetups{}
+there and still statistically tied, because ties rest on paired intervals, not on rank. It is also tied on
+held-out set~2 under every gold variant (number \RQoneHTwoDropRuleTuningWinnerRank{} with the primary gold).
+We recommend this setup, not an M1 setup, because it was chosen before the held-out sets were scored, while
+the M1 setups were found to be best only from the scores of these sets. Pooled
 over both sets (pre-registered as secondary; \RQonePooledDocuments{} documents,
 \RQonePooledQuestions{} questions), the oracle reaches \RQonePooledOracle{} and does not beat this
 setup, which reaches \RQonePooledTuningWinnerRecall{}; the gap is
 \RQonePooledGap{} \RQonePooledGapCI{}. This gap is measured against the tuning
-winner, so it is a different quantity from the gaps per set.
+winner, so it is a different quantity from the gaps per set. It also lacks one of the two biases toward
+NO-GO (Section~\ref{sec:stats}), because the tuning winner was chosen without these questions; the other
+one, an oracle that learns from few questions, remains.
 % ledger: C8
 
-The intervals also limit how large a missed gain could be (post hoc, specified
-before running). For the primary choice set, with bge-m3, hybrid
-retrieval and \BudgetMain{} tokens, they rule out gains above about \RobBoundUpperMax{} for this
-oracle on tuning, on each held-out set and pooled. The two larger grids do not exceed this value
-(\RobBoundScopes{} analyses in all). The design is not sensitive to small gains:
+For the primary choice set, the intervals rule out gains above about \RobBoundUpperMax{} for this oracle
+(post hoc, specified before running). This is true on tuning, on each held-out set and pooled, with bge-m3,
+hybrid retrieval and \BudgetMain{} tokens. The two larger grids do not exceed this value either
+(\RobBoundScopes{} analyses in all). These analyses cover the three choice sets on tuning data and on
+held-out set~1, each with and without the Indian documents, and on held-out set~2 under each gold variant,
+both runs of the HR check, and the pooled gap; \RobBoundRepeatsWord{} of them repeat another one. The design is not sensitive to small gains:
 the smallest gain it is likely to detect (minimum detectable effect) is about
 \RobBoundMDERange{}. Table~\ref{tab:rq1robust} gives this effect and the upper end for each set.
 % ledger: C4
@@ -83,7 +88,8 @@ too, no seed gives GO.
 The verdict does not depend on how the oracle breaks ties (post hoc, specified
 before running). With the oracle's ties broken at random, \RobSeedsGoTotalWord{} of
 \RobSeedsPerScope{} seeds give GO in any of \RobSeedsScopes{} analyses at
-\BudgetMain{} tokens (Table~\ref{tab:rq1robust}). The gaps themselves do move, because the locked analysis
+\BudgetMain{} tokens: those above and the oracle's gap to the tuning winner on each held-out set
+(Table~\ref{tab:rq1robust}). The gaps themselves do move, because the locked analysis
 breaks ties by setup name: in \RobSeedsLockedOutside{} of \RobSeedsLockedScopes{}
 analyses the locked gap lies outside the range of the seeds, and the median seed
 differs from it by \RobSeedsShiftRange{}. On tuning, for example, the locked gap is

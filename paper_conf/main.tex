@@ -10,6 +10,8 @@
 % latexmk -pdf -jobname=main-anonymous -usepretex='\def\ANONYMOUS{}' main.tex
 \newif\ifanonymous
 \ifdefined\ANONYMOUS\anonymoustrue\fi
+% No date, time zone or file ID in the anonymous PDF
+\ifanonymous\pdfinfoomitdate=1 \pdftrailerid{}\fi
 \newcommand{\repository}{\ifanonymous an anonymous repository\else
 \url{https://github.com/amanchaurasia512/Self_optimized_Agent_Ai_chunking}\fi}
 
@@ -25,19 +27,19 @@ aman.1si17cs008@gmail.com}\fi}
 \bstctlcite{conf:control}
 
 \begin{abstract}
-We test whether, under an equal token budget, selecting the parser and chunker per document improves
-retrieval over one fixed setup. The design and decision rule were fixed before the first of
-two sealed held-out sets was scored.
-At \BudgetMain{} tokens, a per-document oracle, which picks one of \RQoneSetups{} setups on half of a
-document's questions and is scored on the other, did not beat the best single setup, which used small
-chunks, on either set, so the rule we set in advance recommends the fixed setup. Smaller chunks tended to
-retrieve more on tuning data (descriptive) and on the second held-out set (pre-registered), but the effect
-faded as the budget grew and was unclear at \BudgetHigh{} tokens. Our released tool was tested post hoc in fast mode only, which reads a PDF's text layer but switches to a parser with optical character
-recognition if any page has none. On unseen PDFs it found more evidence and reached higher answer F1 than
-library defaults; the F1 gains came mainly from PDFs with such pages. For similar PDFs, we suggest one
-fixed small-chunk setup, a check for missing text layers and, for retrieval, a chunk size checked against
-the token budget.
-% ledger: A1, A2, C1, C2, C8, D1, D2, G2, H1, H2, H3, H5
+We test whether selecting parser and chunker per document improves retrieval over one fixed setup at an
+equal token budget. The design and decision rule were fixed before scoring the first of two held-out sets.
+At \BudgetMain{} tokens, a per-document oracle, which picks one of \RQoneSetups{} setups on half of a document's
+questions and is scored on the other, did not beat the best single setup on either set
+(\RQoneBestSize{}- and \RQoneHTwoDropRuleBestSize{}-token chunks), so the rule we set in advance recommends the
+fixed setup. This test is biased against the oracle, but it also did not beat the setup chosen on
+tuning data (sets pooled). Smaller chunks tended to retrieve more on tuning data (descriptive) and on the
+second set (pre-registered), but not clearly at \BudgetHigh{} tokens. Our tool (post hoc, fast mode only)
+switches to a parser with optical character recognition (OCR) if any page lacks a text layer. On unseen PDFs it
+found more evidence and gave better answers (token F1, word overlap with the reference) than library defaults
+without OCR. The answer gain came mainly from how the parser handles pages without text. For similar PDFs, we
+suggest one small-chunk setup and checking for missing text layers.
+% ledger: A1, A2, C1, C2, C8, C10, D1, D2, G2, H1, H2, H3, H5
 \end{abstract}
 
 \begin{IEEEkeywords}

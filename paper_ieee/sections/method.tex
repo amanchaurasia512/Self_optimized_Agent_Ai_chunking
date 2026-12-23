@@ -9,7 +9,8 @@ much text they let the reader see, not by how many chunks they return.
 \subsection{Design and pre-registration}\label{sec:prereg}
 
 Every finding carries one of four status labels. \emph{Pre-registered}: the measure and the
-decision rule were fixed before the held-out set was scored. This holds for RQ1 on both
+decision rule were written down and committed to the project's git repository before the held-out set
+was scored, without an external registry. This applies to RQ1 on both
 held-out sets and for the sign rule of RQ2 on held-out set~2: for each parser, chunk size and recall
 are negatively correlated at every budget. \emph{Descriptive}: reported
 without a confirmatory rule. \emph{Post hoc}: designed after related results were known.
@@ -19,9 +20,10 @@ down before its own results existed. RQ3 to RQ6 are post hoc.
 The design is kept in a versioned specification in our repository. Its first version dates
 from \DateSpecVone{}, the second (chunker pool, oracle and cost) from \DateSpecVoneOne{}, and
 the third (held-out sets, scorer and analysis rules) from \DateSpecVoneTwo{}. The scorer was
-frozen on \DateScorerFrozen{}, and held-out set~1 was scored once, on \DateHeldOutScored{}.
-Held-out set~1 was exposed in three ways before that; no retrieval score for it existed at any of
-these times. First, while designing M1, we saw the parsed tree structure of most documents in its
+frozen on \DateScorerFrozen{}. The plan for held-out set~1 is commit \texttt{\CommitHeldOutPlan{}} of
+\DateCommitHeldOutPlan{}, and the set was scored once, on \DateHeldOutScored{}.
+Held-out set~1 was not fully sealed: we had seen or processed parts of it in three ways before that,
+although no retrieval score for it existed at any of these times. First, while designing M1, we saw the parsed tree structure of most documents in its
 first part, but no questions or answers. Second, on \DateGoldReview{}, after the split was locked,
 we reviewed gold placements of some of its questions by hand: \GoldReviewHeldOut{} of the
 \GoldReviewRows{} rows of a review sheet, of which \GoldReviewLabelled{} were labeled. No permission
@@ -32,7 +34,9 @@ sent to Gemini in \IndianGeminiRunsWord{} of them.
 Held-out set~2 was added later as a replication. Its document selection
 (\DateHTwoSelection{}), its gold rule (\DateHTwoGoldRule{}, after the gold counts were known;
 Section~\ref{sec:gold}) and its analysis were written down before it was scored, once per
-gold variant, on \DateHTwoScored{}.
+gold variant, on \DateHTwoScored{}. The analysis rules are commit \texttt{\CommitHTwoAnalysis{}} and the
+gold rule is commit \texttt{\CommitHTwoGoldRule{}}, both of \DateCommitHTwoGoldRule{}; commit
+\texttt{\CommitHTwoClarification{}}, made on the day of scoring but before it, clarified how the RQ2 rule is read.
 
 Later parts reuse the held-out sets, so only the first use of each set is confirmatory; the dates
 below are those of the designs or reports. After RQ1, held-out set~1 served RQ5(b) (second use,
@@ -68,13 +72,16 @@ unchanged elsewhere. At \BudgetMain{} tokens it is \RQoneTuningWinner{}.
 one half of its questions and is scored on the other, with ties broken by setup name.
 \item \emph{Gap}: the oracle's recall minus that of the best single setup, averaged over
 documents.
+\item \emph{Gold}: the text in a document that answers a question, as marked by the question's source.
+Retrieval is scored by how much of it is found.
 \item \emph{Tool}: the parse-and-chunk tool we release, built from the findings of RQ1 to RQ5.
 \item \emph{Baseline}: in RQ6, pdfplumber with LangChain's default chunker.
-\item \emph{Held-out set~1} and \emph{held-out set~2}: sealed documents, the first mostly from
+\item \emph{Held-out set~1} and \emph{held-out set~2}: documents set aside for the final scoring, the first mostly from
 sources also used for tuning, the second from a source new to the study.
 \item \emph{Sealed}: until the set was scored, no score for it existed and its questions were
-read only by the code that selects documents, places gold and scores. Held-out set~1 had three earlier
-exposures, listed in Section~\ref{sec:prereg}.
+read only by the code that selects documents, places gold and scores. This is true of held-out set~2.
+Held-out set~1 was not fully sealed, because parts of it had been seen or processed earlier, in the
+three ways listed in Section~\ref{sec:prereg}.
 \end{itemize}
 
 \subsection{Documents and questions}\label{sec:docs}
@@ -89,7 +96,7 @@ sources, sizes, licenses and the origin of their questions.
 UniDoc-Bench, which leaves \TuningMainDocuments{} documents and \TuningMainQuestions{}
 questions.
 
-\textbf{Held-out set~1.} This set has \AccountingHeldOut{} sealed documents: new documents
+\textbf{Held-out set~1.} This set has \AccountingHeldOut{} documents: new documents
 from the known sources, one new document for each known document type, and documents from
 other domains. Some cannot be scored. The Hindi pair has no questions, UniDoc-Bench has gold
 only at page level, and QASPER is left out as on tuning. This leaves \AccountingMain{}
@@ -155,8 +162,8 @@ designed for short answers. On box text it drops pages because of how they are m
 because of what they contain, and it keeps far more questions for pdfplumber than for
 Docling.
 
-We chose the primary variant after seeing gold counts. The selection note of
-\DateHTwoSelection{} named both rules, and the implementation note then fixed certain-only.
+We chose the primary variant after seeing gold counts. Our written plan for selecting the
+documents (\DateHTwoSelection{}) named both rules, and our later plan for the gold code fixed certain-only.
 On \DateHTwoGoldRule{}, after seeing how many questions each rule keeps but before any score
 on held-out set~2, we made the drop rule primary and certain-only a sensitivity check.
 
@@ -238,7 +245,7 @@ random positions score \SanityFloorLower{} lower, but this floor test failed in 
 rule amended after that result, which uses paired per-document differences. Splitting every
 table lowers recall by \SanityDamageDrop{} on \SanityDamageQuestions{} table questions. As a
 robustness check, we repeated the analysis on tuning data with
-nomic-embed-text-v1.5~\cite{nomic} as the dense embedder.
+nomic-embed-text-v1.5, from the model family described in~\cite{nomic}, as the dense embedder.
 
 RQ3 compares Recall@$B$ with measures at a fixed number of chunks, on tuning data with hybrid
 retrieval. These are Recall@$k$ (the share of gold characters inside the top $k$ chunks, with $k \in
@@ -256,8 +263,9 @@ The document is the unit of analysis. Question scores are averaged within each d
 confidence intervals come from a bootstrap over documents~\cite{bootstrap} (\Resamples{}
 resamples, \CILevel\% level, seed \Seed{}).
 
-Two setups are tied when the interval of their paired per-document difference contains zero.
-Cost does not break ties. This rule was amended twice on \DateTieRules{}, the day before
+Two setups are tied when the interval of their paired per-document difference contains zero. A tie
+therefore depends on this interval, not on rank: a setup can be tied with the best one although some
+setups ranked above it are not. Cost does not break ties. This rule was amended twice on \DateTieRules{}, the day before
 held-out set~1 was scored. The first specification used separate intervals and let the cheaper
 of two tied setups win. A development run on tuning data showed two problems. Setups without
 overlap index almost the same text, so differences of about \TieCostDifference{} token per
@@ -309,7 +317,8 @@ RQ2 has a descriptive and a pre-registered part. On tuning data, we report Spear
 $\rho$~\cite{spearman} between measured chunk size and recall for each parser, budget and
 source, over all settings in scope and without tests; this was added on
 \DateDropAndSizeReports{}, when the tuning scores were known. For held-out set~2, a rule was
-fixed on \DateHTwoAnalysis{}, before scoring: RQ2 holds if $\rho$ is negative at every budget.
+fixed on \DateHTwoAnalysis{}, before scoring: the rule is met (it ``holds'') if $\rho$ is negative at every
+budget.
 We clarified before any score that $\rho$ is read per parser, over that parser's
 \RQtwoHTwoSetupsPerParser{} primary setups. The rule is for the primary gold; the two other
 variants are shown beside it. These setups span target sizes of \RQonePrimarySizes{} tokens
@@ -339,8 +348,8 @@ Recall@$B$ shows whether the gold text is read, not whether a language model can
 it. RQ4 checks whether answers rank setups the way recall does. Its design was fixed on
 \DateRQfourDesign{}, before running, and uses held-out set~1 a third time. The frozen design
 had one measure, the score of an LLM judge. Token F1 and containment were added when the
-answers already existed; they are the primary measures in the result note of
-\DateRQfourResult{}, which also records that the judge failed its check.
+answers already existed; they are the primary measures in our report of the
+results of \DateRQfourResult{}, which also records that the judge failed its check.
 
 \textbf{Sample and setups.} From each PDF we sample \AQSampleShare{} of its questions (rounded
 up, at least one; seed \Seed{}). On tuning and held-out documents, we draw from the questions
@@ -353,7 +362,9 @@ settings under Tesseract OCR~\cite{tesseract}.
 \textbf{Context and measures.} The context is exactly what the scorer reads: hybrid retrieval,
 with chunks in rank order up to \BudgetMain{} tokens. One fixed prompt asks the model to answer
 only from the context or to reply ``not found''. Each answer is compared with the source's own
-reference answer, by token F1 and by whether the response contains the reference. Setups are
+reference answer, by token F1 (the harmonic mean of the share of answer words found in the
+reference and the share of reference words found in the answer) and by whether the response contains the
+reference. Setups are
 compared with the paired document bootstrap and Holm correction. We also report Spearman's
 $\rho$ between F1 and Recall@\BudgetMain{} across setups, without a test.
 
@@ -412,7 +423,7 @@ descriptive.
 page (\RQsixMMLongBenchEvidencePageHitQuestions{} questions with such a page), and \emph{word
 for word} that it holds the exact answer (\RQsixMMLongBenchWordForWordQuestions{} questions
 whose answer pdfplumber finds in the document). On the mixed PDFs, we test whether the context
-contains the gold, which we located in the original contracts before pages were replaced. For
+contains the gold (\emph{gold contained}), which we located in the original contracts before pages were replaced. For
 the answers, we report token F1, containment and the share of ``not found'' replies, and for
 unanswerable questions the share answered ``not found''. A reply counts as ``not found'' only
 if it starts with these words. Claude Haiku~5.5 often declines in other words, so its share is

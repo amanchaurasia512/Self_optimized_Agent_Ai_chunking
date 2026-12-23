@@ -7,9 +7,11 @@ best single setup at \BudgetMain{} tokens (pre-registered). The apparent gain of
 \RQoneRawGap{} on held-out set~1, for an oracle that picks and scores on the same questions,
 is a selection effect that the split-half oracle removes. Two features of the design push the
 gap toward NO-GO: the oracle has few questions per document, and the best single setup is
-chosen on the questions it is scored on. The gap is therefore not an upper bound for every selection
+chosen on the questions it is scored on. The second feature is absent when
+the fixed setup is the one chosen on tuning data, which never saw these questions. The oracle did not beat
+that setup either (pooled over both sets, secondary). The gap is still not an upper bound for every selection
 method.
-% ledger: C1, C2, C3, C10
+% ledger: C1, C2, C3, C8, C10
 
 \textbf{How large a missed gain could be.} For this oracle, a large gain is unlikely, but a
 small one could have been missed (post hoc, specified before running). For the primary
@@ -86,7 +88,7 @@ library's default chunk size with the token budget in use.
 % ledger: G2, G3, H5
 
 \textbf{Answers and retrieval.} Answers follow retrieval only in part, and the evidence is weak
-(post hoc; no test of the link). With both answering models, F1 and recall are positively correlated across the
+(post hoc; the correlations are descriptive). With both answering models, F1 and recall are positively correlated across the
 \RQfourSetupsWord{} digital setups. With both, the setup with the largest chunks has
 the lowest F1 on held-out set~1. With Gemini it lost significantly to the best setup, but the
 two also differ in chunker. Three results do not fit a simple link. Two M1 sizes that are tied
@@ -99,7 +101,7 @@ existed.
 
 \textbf{Future work.} Four studies would test what this one leaves open. The first is a selection
 method that uses signals available without questions, or many more questions per document, tested under
-the same conditions: a fixed token budget, sealed documents and an oracle that does not profit
+the same conditions: a fixed token budget, held-out documents and an oracle that does not profit
 from selection luck. The second is a larger, pre-registered study of answers, to see whether
 retrieval gains of this size change them. The third is a test of the tool's default mode, which
 sends every PDF to Docling, on real documents that mix digital and scanned pages. The fourth is

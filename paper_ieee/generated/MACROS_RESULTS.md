@@ -6,6 +6,7 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 ## RQ1: held-out 1
 \RQoneBest = P/M1-384
 \RQoneBestRecall = 0.772
+\RQoneBestSize = 384
 \RQoneDecision = NO-GO
 \RQoneDocuments = 17
 \RQoneFullGap = $-$0.056
@@ -32,6 +33,7 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 ## RQ1: held-out 2 variants
 \RQoneHTwoCertainOnlyBest = D/LC-256
 \RQoneHTwoCertainOnlyBestRecall = 0.916
+\RQoneHTwoCertainOnlyBestSize = 256
 \RQoneHTwoCertainOnlyDecision = NO-GO
 \RQoneHTwoCertainOnlyDocuments = 29
 \RQoneHTwoCertainOnlyGap = $-$0.021
@@ -41,6 +43,7 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RQoneHTwoCertainOnlyTied = 7
 \RQoneHTwoDropRuleBest = D/M1-256
 \RQoneHTwoDropRuleBestRecall = 0.836
+\RQoneHTwoDropRuleBestSize = 256
 \RQoneHTwoDropRuleDecision = NO-GO
 \RQoneHTwoDropRuleDocuments = 52
 \RQoneHTwoDropRuleGap = $-$0.045
@@ -53,6 +56,7 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RQoneHTwoOneQuestionDocuments = 6
 \RQoneHTwoSensitivityBest = D/M1-256
 \RQoneHTwoSensitivityBestRecall = 0.838
+\RQoneHTwoSensitivityBestSize = 256
 \RQoneHTwoSensitivityDecision = NO-GO
 \RQoneHTwoSensitivityDocuments = 52
 \RQoneHTwoSensitivityGap = $-$0.049
@@ -94,6 +98,7 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RQoneHTwoSensitivityTuningWinnerRecall = 0.826
 \RQoneHTwoSensitivityTuningWinnerTied = tied
 \RQoneTuningWinner = D/LC-256
+\RQoneTuningWinnerMinusBest = $-$0.057
 \RQoneTuningWinnerRank = 20
 \RQoneTuningWinnerRecall = 0.715
 \RQoneTuningWinnerTied = tied
@@ -141,6 +146,7 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RQtwoHTwoPrimaryExcludeZeroOneTwoFiveZero = 1
 \RQtwoHTwoPrimaryExcludeZeroSevenFiveZero = 2
 \RQtwoHTwoPrimaryExcludeZeroTwoZeroZeroZero = 0
+\RQtwoHTwoPrimaryNegative = 6
 \RQtwoHTwoSensitivityDoclingOneTwoFiveZero = $-$0.764
 \RQtwoHTwoSensitivityDoclingSevenFiveZero = $-$0.885
 \RQtwoHTwoSensitivityDoclingTwoZeroZeroZero = $-$0.352
@@ -238,7 +244,7 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RQfourContainedTuningLowestValue = 0.370
 \RQfourDoclingFixedTokenSizeOneZeroTwoFourCI = [0.050, 0.210]
 \RQfourDoclingFixedTokenSizeOneZeroTwoFourDiff = +0.123
-\RQfourDoclingFixedTokenSizeOneZeroTwoFourHolm = $<$0.01
+\RQfourDoclingFixedTokenSizeOneZeroTwoFourHolm = $<$~0.01
 \RQfourDoclingFixedTokenSizeOneZeroTwoFourSetup = D/FT-1024
 \RQfourDoclingLangchainDefaultCI = [0.002, 0.099]
 \RQfourDoclingLangchainDefaultDiff = +0.048
@@ -378,13 +384,13 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RQfiveBLangchainRecursiveDoclingCI = [0.057, 0.196]
 \RQfiveBLangchainRecursiveDoclingDefault = 0.610
 \RQfiveBLangchainRecursiveDoclingDiff = +0.123
-\RQfiveBLangchainRecursiveDoclingHolm = $<$0.01
+\RQfiveBLangchainRecursiveDoclingHolm = $<$~0.01
 \RQfiveBLangchainRecursiveDoclingTuned = 0.733
 \RQfiveBLangchainRecursiveDoclingTunedSetup = D/LC-512
 \RQfiveBLangchainRecursivePdfplumberCI = [0.038, 0.186]
 \RQfiveBLangchainRecursivePdfplumberDefault = 0.648
 \RQfiveBLangchainRecursivePdfplumberDiff = +0.100
-\RQfiveBLangchainRecursivePdfplumberHolm = $<$0.01
+\RQfiveBLangchainRecursivePdfplumberHolm = $<$~0.01
 \RQfiveBLangchainRecursivePdfplumberTuned = 0.748
 \RQfiveBLangchainRecursivePdfplumberTunedSetup = P/LC-256
 \RQfiveBMethodOneTreeDoclingCI = [$-$0.021, 0.053]
@@ -556,6 +562,7 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RobBoundMDERange = 0.04 to 0.08
 \RobBoundPooledHeldOutOneTwoMDE = 0.062
 \RobBoundPooledHeldOutOneTwoUpper = 0.030
+\RobBoundRepeats = 4
 \RobBoundScopes = 27
 \RobBoundTuningAllTuningFullMDE = 0.046
 \RobBoundTuningAllTuningFullUpper = 0.016
@@ -764,12 +771,12 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RQsixMMLongBenchEvidencePageHitCI = [0.155, 0.333]
 \RQsixMMLongBenchEvidencePageHitDiff = +0.237
 \RQsixMMLongBenchEvidencePageHitDocuments = 94
-\RQsixMMLongBenchEvidencePageHitHolm = $<$0.01
+\RQsixMMLongBenchEvidencePageHitHolm = $<$~0.01
 \RQsixMMLongBenchEvidencePageHitQuestions = 282
 \RQsixMMLongBenchFOneCI = [0.022, 0.111]
 \RQsixMMLongBenchFOneDiff = +0.064
 \RQsixMMLongBenchFOneDocuments = 95
-\RQsixMMLongBenchFOneHolm = $<$0.01
+\RQsixMMLongBenchFOneHolm = $<$~0.01
 \RQsixMMLongBenchFOneQuestions = 286
 \RQsixMMLongBenchFiles = 126
 \RQsixMMLongBenchNotFoundCI = [$-$0.175, $-$0.019]
@@ -792,20 +799,20 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RQsixMixedAnswerContainedCI = [0.067, 0.173]
 \RQsixMixedAnswerContainedDiff = +0.120
 \RQsixMixedAnswerContainedDocuments = 50
-\RQsixMixedAnswerContainedHolm = $<$0.01
+\RQsixMixedAnswerContainedHolm = $<$~0.01
 \RQsixMixedAnswerContainedQuestions = 150
 \RQsixMixedEmptyContextFiles = 3
 \RQsixMixedEmptyContextQuestions = 9
 \RQsixMixedFOneCI = [0.108, 0.190]
 \RQsixMixedFOneDiff = +0.148
 \RQsixMixedFOneDocuments = 50
-\RQsixMixedFOneHolm = $<$0.01
+\RQsixMixedFOneHolm = $<$~0.01
 \RQsixMixedFOneQuestions = 150
 \RQsixMixedFiles = 50
 \RQsixMixedGoldContainedCI = [0.240, 0.407]
 \RQsixMixedGoldContainedDiff = +0.320
 \RQsixMixedGoldContainedDocuments = 50
-\RQsixMixedGoldContainedHolm = $<$0.01
+\RQsixMixedGoldContainedHolm = $<$~0.01
 \RQsixMixedGoldContainedQuestions = 150
 \RQsixMixedGoldNotLocated = 35
 \RQsixMixedImageFreePageAnswerContainedCI = [0.012, 0.303]
@@ -827,7 +834,7 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RQsixMixedNotFoundCI = [$-$0.407, $-$0.260]
 \RQsixMixedNotFoundDiff = $-$0.333
 \RQsixMixedNotFoundDocuments = 50
-\RQsixMixedNotFoundHolm = $<$0.01
+\RQsixMixedNotFoundHolm = $<$~0.01
 \RQsixMixedNotFoundQuestions = 150
 \RQsixMixedPageShare = 30\%
 \RQsixMixedPages = 822
@@ -895,7 +902,7 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RQsixHaikuMMLongBenchNotFoundCI = [$-$0.263, $-$0.096]
 \RQsixHaikuMMLongBenchNotFoundDiff = $-$0.180
 \RQsixHaikuMMLongBenchNotFoundDocuments = 95
-\RQsixHaikuMMLongBenchNotFoundP = $<$0.01
+\RQsixHaikuMMLongBenchNotFoundP = $<$~0.01
 \RQsixHaikuMMLongBenchNotFoundQuestions = 287
 \RQsixHaikuMMLongBenchUnanswerableNotFoundCI = [$-$0.064, 0.058]
 \RQsixHaikuMMLongBenchUnanswerableNotFoundDiff = $-$0.001
@@ -910,12 +917,12 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RQsixHaikuMixedFOneCI = [0.035, 0.079]
 \RQsixHaikuMixedFOneDiff = +0.057
 \RQsixHaikuMixedFOneDocuments = 50
-\RQsixHaikuMixedFOneP = $<$0.01
+\RQsixHaikuMixedFOneP = $<$~0.01
 \RQsixHaikuMixedFOneQuestions = 150
 \RQsixHaikuMixedNotFoundCI = [$-$0.300, $-$0.147]
 \RQsixHaikuMixedNotFoundDiff = $-$0.220
 \RQsixHaikuMixedNotFoundDocuments = 50
-\RQsixHaikuMixedNotFoundP = $<$0.01
+\RQsixHaikuMixedNotFoundP = $<$~0.01
 \RQsixHaikuMixedNotFoundQuestions = 150
 \RQsixHaikuToolMMLongBenchAnswerContainedMean = 0.363
 \RQsixHaikuToolMMLongBenchFOneMean = 0.211
@@ -1414,6 +1421,7 @@ tab:docling | docling_settings.tex | Docling settings; \texttt{table\_mode} as r
 tab:chunkers | grid.tex | Chunker grid (bold: primary choice set of RQ1).
 tab:deviations | deviations.tex | Deviations, corrections and disclosures recorded in the specification.
 tab:rq6 | rq6.tex | RQ6, post hoc: the tool minus library defaults (baseline) on unseen PDFs (Mixed: contracts with part of their pages turned into images), hybrid retrieval at 1,250 tokens, with 95\% document bootstrap intervals. Holm's correction covers the \RQsixComparisons{} comparisons in the Gemini columns (retrieval uses no model); Haiku is a check outside it, its questions in parentheses where they differ. Below: document means of every setup.
+tab:rq6 | rq6_compact.tex | RQ6, post hoc: the tool minus library defaults (baseline) on unseen PDFs (Mixed: contracts with part of their pages turned into images), hybrid retrieval at 1,250 tokens, with 95\% document bootstrap intervals. Holm's correction covers the \RQsixComparisons{} comparisons in the Gemini columns (retrieval uses no model); Haiku is a check outside it, its questions in parentheses where they differ.
 tab:rq6types | rq6_types.tex | RQ6 by document type (post hoc, descriptive, no correction): tool minus baseline with 95\% document bootstrap intervals. Comparisons without a shared question are left out; Haiku's questions in parentheses where they differ.
 tab:rq1robust | rq1_robust.tex | RQ1 under other seeds, budgets, embedder and documents. All rows but the locked 1,250-token gaps are descriptive or post hoc. Lower end: range over \RobSeedsPerScope{} further seeds with the oracle's ties broken at random (the locked gaps break them by setup name). Rule and Seeds GO apply the pre-registered threshold, for reference only outside the 1,250-token held-out rows. The upper end of an interval bounds the gain the data support; MDE: minimum detectable effect. $^\dagger$Secondary: oracle minus the tuning winner.
 tab:closedmemory | closed_memory.tex | Closed-book and memory checks (post hoc, descriptive): document means of Gemini's answers to the same sampled questions. Own knowledge allowed: no context, only the document's file name. No row measures the tool's gain, which Table~\ref{tab:rq6} gives: all rows but the last two in each set have no retrieved context, and the sample leaves out questions for which the baseline had no text, where the tool gains most.

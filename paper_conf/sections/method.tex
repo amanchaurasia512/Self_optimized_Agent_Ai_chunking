@@ -4,8 +4,12 @@
 \subsection{Status labels and pre-registration}\label{sec:prereg}
 
 Every finding carries one of four status labels. \emph{Pre-registered}: the measure and the
-decision rule were fixed before the held-out set was scored. This holds for RQ1 on both
-held-out sets and for the sign rule of RQ2 on held-out set~2. \emph{Descriptive}: reported
+decision rule were written down and committed to the project's git repository before the held-out set was
+scored (held-out set~1: \texttt{\CommitHeldOutPlan{}}, \DateCommitHeldOutPlan{}; held-out set~2:
+\texttt{\CommitHTwoAnalysis{}} and
+\texttt{\CommitHTwoGoldRule{}}, \DateCommitHTwoGoldRule{}, and \texttt{\CommitHTwoClarification{}},
+\DateCommitHTwoClarification{}), without an external registry. This applies to RQ1 on both held-out sets and to
+the sign rule of RQ2 on held-out set~2. \emph{Descriptive}: reported
 without a confirmatory rule. \emph{Post hoc}: designed after related results were known.
 \emph{Post hoc, specified before running}: designed after the main results, but written
 down before its own results existed. RQ3 to RQ6 are post hoc. Held-out set~1 was scored once, on
@@ -17,8 +21,9 @@ down before its own results existed. RQ3 to RQ6 are post hoc. Held-out set~1 was
 
 Table~\ref{tab:confdata} lists the sets. \emph{Sealed} means that until the set was scored, no score
 for it existed and its questions were read only by the code that selects documents, places gold and
-scores. Held-out set~1, mostly from sources also used for tuning, had three earlier exposures
-(Section~\ref{sec:limitations}). Held-out set~2 comes from a source the study had never used,
+scores. This is true of held-out set~2. Held-out set~1, mostly from sources also used for tuning, was not
+fully sealed: we had seen or processed parts of it in three ways (Section~\ref{sec:limitations}).
+Held-out set~2 comes from a source the study had never used,
 ViDoRe~V3; of its public English corpora, HR, Industrial and Pharmaceuticals have eligible documents.
 The mixed PDFs of RQ6 are CUAD contracts in which \RQsixMixedPageShare{} of the pages were replaced by
 images without a text layer.
@@ -41,7 +46,7 @@ Set & Sources & Docs / questions \\
 \midrule
 Tuning & CUAD~\cite{hendrycks2021cuad} (labeled by hand), OHR-Bench~\cite{zhang2024ocr} and Indian
 regulations~\cite{singh2026parser} (LLM-generated) & \TuningMainDocuments{} / \TuningMainQuestions{} \\
-Held-out set~1 & The same, FinanceBench~\cite{islam2023financebench} (written by people) &
+Held-out set~1 & The same, FinanceBench~\cite{islam2023financebench} (by people, some from templates) &
 \RQoneDocuments{} / \RQoneQuestions{} \\
 Held-out set~2 & ViDoRe~V3~\cite{loison2026vidore} (people or synthetic; pages verified by people) &
 \RQoneHTwoDropRuleDocuments{} / \RQoneHTwoDropRuleQuestions{} \\
@@ -54,7 +59,7 @@ RQ6, mixed & CUAD, pages replaced & \RQsixMixedFiles{} / \RQsixMixedQuestions{} 
 \end{tabularx}
 \end{table}
 
-One matching rule places the gold evidence as character spans in each parser's own output. For
+One matching rule places the \emph{gold}, the text that answers a question as marked by its source, as character spans in each parser's own output. For
 held-out set~1, a question is dropped if the rule cannot place it with certainty. For held-out set~2,
 the evidence is the words inside the human-drawn evidence boxes, and three gold variants exist. The
 primary variant, the \emph{drop rule}, keeps a page when, for every uncertain piece of box text, at
@@ -63,8 +68,8 @@ pages are kept. The \emph{sensitivity} variant keeps a query if any of its evide
 \emph{certain-only} variant applies the rule of held-out set~1.
 % ledger: A3
 
-We chose the primary variant after seeing gold counts. The selection note named both rules, and the
-implementation note then fixed certain-only. On \DateHTwoGoldRule{}, after seeing how many questions
+We chose the primary variant after seeing gold counts. Our plan for selecting documents named both
+rules, and our later plan for the gold code fixed certain-only. On \DateHTwoGoldRule{}, after seeing how many questions
 each rule keeps but before any score on held-out set~2, we made the drop rule primary and certain-only a
 sensitivity check. The threshold was fitted on \GoldRuleFitted{} hand-reviewed Docling placements,
 \GoldRuleFittedHeldOut{} of them from held-out set~1; the certain-only gold, which does not use it,
@@ -75,14 +80,19 @@ gives the same RQ1 decision. All comparisons use only the questions kept for eve
 
 The parsers are Docling~\cite{auer2024docling} (D) with default settings and
 pdfplumber~\cite{pdfplumber} (P). The primary choice set was fixed before held-out set~1 was opened. It
-holds recursive (Rec), LangChain recursive~\cite{langchain} (LC), fixed-token (FT) and M1, our own
-structure-tree method, each at \RQonePrimarySizes{} tokens, plus sentence groups of
+holds recursive (Rec), LangChain recursive~\cite{langchain} (LC), fixed-token (FT) and M1, each at \RQonePrimarySizes{} tokens, plus sentence groups of
 \RQonePrimarySentenceWindowWord{} (Sent): \RQonePrimarySettings{} settings and, with two parsers,
 \RQoneSetups{} setups. Two larger choice sets are also reported: the original grid
 (\RQoneOriginalSetups{} setups on held-out set~1) and the full grid (\HeldOutSetups{}). Among the
-chunkers with a size, only one setting is a library default: LangChain's splitter as shipped (LC-def).
-Every other size is our setting. Chunk size is a target, not a cap. In the tables, +p marks a prefix
-with a chunk's ancestors' labels, and o$n$ an overlap of $n$ tokens.
+chunkers with a size, only one setting is a library default: LangChain's splitter as shipped, with chunks of
+\LangChainDefaultSize{} characters and an overlap of \LangChainDefaultOverlap{}. Every other size is our
+setting. Chunk size is a target, not a cap. In Table~\ref{tab:rq1}, +p marks a prefix with a chunk's
+ancestors' labels.
+
+Rec and LC share their separators but not their code: Rec is the splitter of Adaptive
+Chunking~\cite{demourajunior2026adaptive}, LC that of LangChain. M1, our own method, follows the document's
+structure tree: a node that fits the target size stays whole, a larger one is opened, and neighboring pieces
+under one parent are packed together. Size \SizeMax{} is not in the primary choice set; RQ3 and RQ4 use it as a contrast.
 
 \input{../paper_ieee/generated/rq1}
 
@@ -91,16 +101,15 @@ with a chunk's ancestors' labels, and o$n$ an overlap of $n$ tokens.
 Each setup is scored with BM25~\cite{bm25}, dense retrieval with bge-m3~\cite{chen2024m3}, and a
 hybrid that combines the two by reciprocal rank fusion~\cite{rrf}. Our main measure is Recall@$B$. We
 read the ranked chunks in order until $B$ tokens have been used and count the share of gold characters
-that appear in the text read. Every setup thus reads up to the same number of tokens. (In RQ6, a PDF
-without a text layer gives the baseline an empty context; Section~\ref{sec:tool}.) We use budgets of
+that appear in the text read. Every setup thus reads up to the same number of tokens. We use budgets of
 \BudgetLow{}, \BudgetMain{} and \BudgetHigh{} tokens; the headline result is hybrid
 Recall@\BudgetMain{}. RQ3 compares Recall@$B$ with Recall@$k$, the share of gold characters inside the
 top $k$ chunks, and with Lift@5: Recall@5 minus its value under a random chunk order.
 
 Before freezing the scorer, we tested whether it responds to chunk quality. Chunks cut at random
 positions score lower, but this floor test failed in all \SanityFloorFailedOriginalWord{} parser and
-retriever cases under its pre-written rule. It passed in all \SanityFloorCasesWord{} only under a rule
-amended after that result.
+retriever cases under its pre-written rule (separate intervals that do not overlap). It passed in all
+\SanityFloorCasesWord{} only under a rule amended after that result (paired differences per document).
 
 \subsection{Oracle, decision rule and statistics}\label{sec:stats}
 
@@ -115,12 +124,11 @@ half of a document's questions and is scored on the other, with ties broken by s
 The decision rule is GO if the lower end of the gap's interval is above zero, and NO-GO otherwise;
 after NO-GO, the rule recommends the fixed setup. This design is biased toward NO-GO. The best single
 setup is chosen on the same questions it is scored on, while the oracle chooses on half of a document's
-few questions. The gap is not an upper bound on what any selection method could gain. For RQ2 on
-held-out set~2, a rule was fixed before scoring: RQ2 holds if Spearman's $\rho$ between chunk size and
-recall is negative at every budget, read per parser.
+few questions. For RQ2 on
+held-out set~2, a rule was fixed before scoring: it is met (``holds'') if Spearman's
+$\rho$ between chunk size and recall is negative at every budget, read per parser.
 
-Two setups are tied when the interval of their paired per-document difference contains zero. This rule
-was amended twice on \DateTieRules{}, the day before held-out set~1 was scored. Where several
+Two setups are tied when the interval of their paired per-document difference contains zero. This rule was amended twice on \DateTieRules{}, the day before held-out set~1 was scored. Where several
 comparisons are tested, we use Holm's correction~\cite{holm}.
 
 \subsection{Answers and the tool (RQ4, RQ6)}\label{sec:rq6method}
@@ -128,10 +136,12 @@ comparisons are tested, we use Holm's correction~\cite{holm}.
 For RQ4 and RQ6, a language model answers only from the retrieved text at \BudgetMain{} tokens, or replies
 ``not found''. The answer models are Gemini~3.5 Flash-Lite~\cite{gemini} and
 Claude Haiku~5.5~\cite{haiku}. Answers are compared with the
-reference by token F1 and by whether they contain it. For RQ4 we sample \AQSampleShare{} of each PDF's
+reference by token F1 (their word overlap) and by whether they contain it. For RQ4 we sample \AQSampleShare{} of each PDF's
 questions and compare \RQfourSetupsWord{} Docling setups.
 
 The tool chooses only the parser, never a chunker per document. It always uses the chunker of the tuning
 winner. In its default mode it parses every PDF with Docling. In its fast mode it uses pdfplumber, but
 sends the whole PDF to Docling, with OCR, if any page has no text layer. RQ6 tests the fast mode only.
-The baseline is pdfplumber, without a check for scanned pages, and LangChain's default chunker.
+The baseline is pdfplumber, without OCR or a check for scanned pages, and LangChain's default chunker.
+An \emph{evidence page hit} means that the context holds text from an annotated evidence page, \emph{word for
+word} that it holds the exact answer, and \emph{gold contained} that it holds the gold.

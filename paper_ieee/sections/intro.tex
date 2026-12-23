@@ -1,7 +1,7 @@
 % rules: strict
 \section{Introduction}\label{sec:intro}
 
-In retrieval-augmented generation (RAG), a language model answers a question from passages that a
+In retrieval-augmented generation (RAG), a large language model (LLM) answers a question from passages that a
 retriever has found for it. When the sources are PDFs, a parser first extracts the text and a chunker
 then cuts it into the chunks that are indexed and retrieved. Both steps can lose information. A parser
 can miss text, above all on scanned pages that need optical character recognition (OCR), and a
@@ -20,9 +20,9 @@ chunkers and embedders together on Indian regulatory documents and finds that pa
 interact and that no retriever family is best on all documents.
 
 Before building a selection method, we ask whether it can gain anything over one fixed setup. We
-chose all settings on tuning documents and kept two held-out sets sealed: no score for either set
-existed before its planned scoring. Held-out set~1 was exposed in three ways before that, but no
-score for it existed at any of these times either (Section~\ref{sec:prereg}). It has
+chose all settings on tuning documents and kept two held-out sets apart: no score for either set
+existed before its planned scoring. Held-out set~2 was sealed. Held-out set~1 was not fully sealed,
+because we had seen or processed parts of it in three ways before it was scored (Section~\ref{sec:prereg}). It has
 \RQoneDocuments{} scorable documents, mostly from sources also used for tuning. Held-out set~2 has
 \RQoneHTwoDropRuleDocuments{} scorable documents from a source the study had not used before.
 % ledger: A2, C1
@@ -61,7 +61,7 @@ post hoc, and we label them as such.
 
 Our contributions are:
 \begin{enumerate}
-\item A pre-registered test of per-document selection on the two sealed held-out sets. The
+\item A pre-registered test of per-document selection on the two held-out sets. The
 oracle did not beat the best single setup on either set (Section~\ref{sec:rq1}).
 % ledger: C1, C2
 \item A comparison of chunk sizes at a fixed token budget. Small chunks tend to retrieve more, both
@@ -75,7 +75,8 @@ recall against a tuned size, while parser settings show no detectable gain
 (Section~\ref{sec:rq5}).
 % ledger: G1, G3
 \item A released tool, tested in its fast mode on unseen PDFs (post hoc). It finds more evidence
-and reaches a higher answer F1 than library defaults; the gains in F1 come mainly from PDFs with pages
+and gives better answers than library defaults without OCR, measured by token F1 (the word overlap of an
+answer and its reference); the gains in F1 come mainly from PDFs with pages
 that have no text layer (Section~\ref{sec:tool}).
 % ledger: H1, H2, H3, H5
 \item A verifiable record. Every reported number is generated from published,
