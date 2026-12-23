@@ -13,14 +13,13 @@ On held-out set~1 (\RQoneDocuments{} documents, \RQoneQuestions{} questions), th
 gap in hybrid Recall@\BudgetMain{} is \RQonePrimaryGap{} \RQonePrimaryGapCI{}. The
 best single setup, \RQoneBest{}, reaches \RQoneBestRecall{} and the one-direction
 split-half oracle \RQoneOracle{}; the lower end of the interval is below zero,
-hence \RQoneDecision{}. Larger choice sets do not change the verdict: the gap is
+hence \RQoneDecision{}. Larger choice sets (secondary) do not change the verdict: the gap is
 \RQoneOriginalGap{} \RQoneOriginalGapCI{} with the original grid and
 \RQoneFullGap{} \RQoneFullGapCI{} with the full grid, where the oracle scored
 lower than the best single setup. On cost, which plays no part in the rule, the
 Pareto front of recall and index tokens is \RQoneParetoTokens{}, and that of
 recall and chunk count \RQoneParetoChunks{}.
 % ledger: C1, C11
-
 
 Held-out set~2 replicates this result under all three gold variants. With the
 primary gold (\RQoneHTwoDropRuleDocuments{} documents,
@@ -64,11 +63,17 @@ retrieval and \BudgetMain{} tokens, they rule out gains above about \RobBoundUpp
 oracle on tuning, on each held-out set and pooled. The two larger grids do not exceed this value
 (\RobBoundScopes{} analyses in all). The design is not sensitive to small gains:
 the smallest gain it is likely to detect (minimum detectable effect) is about
-\RobBoundMDERange{}. The bound does not hold under other conditions. At
-\BudgetMain{} tokens, the upper ends are \RobExtensionTuningUpper{} with the extension chunkers in
-the choice set, \RobNomicHybridTuningUpper{} (hybrid) and \RobNomicDenseTuningUpper{} (dense) with
-the second embedder, all on tuning, and \RobDenseOnlyHeldOutOneUpper{} for dense retrieval alone on
-held-out set~1 (descriptive; Table~\ref{tab:robust}). Nor does it cover the oracle's gap to the
+\RobBoundMDERange{}. Table~\ref{tab:rq1robust} gives this effect and the upper end for each set.
+% ledger: C4
+
+The bound need not hold outside the primary choice set, bge-m3 or hybrid retrieval (descriptive;
+Table~\ref{tab:robust}). At \BudgetMain{} tokens, examples of upper ends above it, each from outside at
+least one of these conditions, are \RobExtensionTuningUpper{} with the extension chunkers in the choice
+set, \RobNomicHybridTuningUpper{} (hybrid) and \RobNomicDenseTuningUpper{} (dense) with the second
+embedder, all on tuning data, and \RobDenseOnlyHeldOutOneUpper{} for dense retrieval alone on held-out
+set~1. The largest we found is \RobDenseOnlyOriginalGridHeldOutOneUpper{}, for dense retrieval alone
+with the original grid on held-out set~1, where the gap is \RobDenseOnlyOriginalGridHeldOutOneGap{}
+\RobDenseOnlyOriginalGridHeldOutOneGapCI{}. All of these remain NO-GO. Nor does the bound cover the oracle's gap to the
 tuning winner on held-out set~1 alone, which over
 \RobSeedsPerScope{} seeds is \RobSeedsHeldOutOneOracleMinusTuningWinnerGapRange{}
 with upper ends of \RobSeedsHeldOutOneOracleMinusTuningWinnerHighRange{}; there,

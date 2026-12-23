@@ -2,12 +2,13 @@
 \subsection{RQ2: chunk size at a fixed token budget}\label{sec:rq2}
 
 RQ2 asks how chunk size affects retrieval when every setup may show the reader the
-same number of tokens. \textbf{Smaller chunks tend to retrieve more of the gold
-text: on tuning data, the best setups have chunks of \RQtwoBestSizes{} tokens on average. On
-held-out set~2, under the primary gold, the intervals of the correlation between size and recall
-exclude zero for both parsers at \BudgetLow{} tokens, for Docling only at \BudgetMain{}, and for
-neither at \BudgetHigh{}. The direction does not hold in every source: at \BudgetHigh{} tokens, the
-correlation is positive for the HR and Industrial corpora.} All results are for hybrid Recall@$B$ and use the
+same number of tokens. \textbf{The pre-registered sign rule holds on held-out
+set~2: smaller chunks go with higher recall for both parsers at every budget, and with the primary
+gold the intervals exclude zero for both parsers at \BudgetLow{} tokens, for Docling only at
+\BudgetMain{}, and for neither at \BudgetHigh{}.} On tuning data, the best setups have chunks of
+\RQtwoBestSizes{} tokens on average (descriptive). The direction does not hold in every source: at
+\BudgetHigh{} tokens, the correlation is positive for the HR and Industrial corpora of held-out
+set~2. All results are for hybrid Recall@$B$ and use the
 measured chunk size, not the target. Fig.~\ref{fig:rq2} shows the tuning data and
 Table~\ref{tab:rq2h2} the pre-registered test.
 % ledger: D1, D2, D3
@@ -18,8 +19,7 @@ Table~\ref{tab:rq2h2} the pre-registered test.
 On tuning data, smaller chunks go with higher recall everywhere we looked
 (descriptive; defined after the tuning scores were known, no test). Spearman's
 $\rho$ between chunk size and recall is negative for every parser, budget and
-source, from \RQtwoRhoRange{}, and the best setups have chunks of
-\RQtwoBestSizes{} tokens on average.
+source, from \RQtwoRhoRange{}.
 % ledger: D1
 
 Held-out set~1 shows the same direction, less clearly on contracts (also
@@ -38,9 +38,7 @@ On held-out set~2 the pre-registered sign rule holds, but pooled over corpora, w
 primary gold, the effect fades as the budget grows. The rule asks for a negative $\rho$ for each parser and budget under
 the primary gold, over the \RQtwoHTwoSetupsPerParser{} primary setups of that parser.
 With the two other gold variants as sensitivity checks, \RQtwoHTwoNegative{} of
-\RQtwoHTwoValues{} values are negative. The intervals are less uniform. Under the primary gold they
-exclude zero for both parsers at \BudgetLow{} tokens, for Docling only at \BudgetMain{}, and for
-neither at \BudgetHigh{}. Over all gold
+\RQtwoHTwoValues{} values are negative. The intervals are less uniform. Over all gold
 variants, of \RQtwoHTwoLargestBudgetValuesWord{} intervals per budget,
 \RQtwoHTwoIncludeZeroSevenFiveZeroWord{} includes zero at \BudgetLow{} tokens,
 \RQtwoHTwoIncludeZeroOneTwoFiveZeroWord{} at \BudgetMain{}, all on pdfplumber, and

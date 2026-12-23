@@ -414,6 +414,9 @@ Every whole-number macro also has a form \<Name>Word for running text: zero to t
 \RobDenseOnlyHeldOutOneGap = $-$0.003
 \RobDenseOnlyHeldOutOneGapCI = [$-$0.074, 0.055]
 \RobDenseOnlyHeldOutOneUpper = 0.055
+\RobDenseOnlyOriginalGridHeldOutOneGap = +0.026
+\RobDenseOnlyOriginalGridHeldOutOneGapCI = [$-$0.036, 0.100]
+\RobDenseOnlyOriginalGridHeldOutOneUpper = 0.100
 \RobExtensionTuningGap = +0.001
 \RobExtensionTuningGapCI = [$-$0.039, 0.042]
 \RobExtensionTuningUpper = 0.042
@@ -1395,8 +1398,8 @@ tab:rq1 | rq1.tex | RQ1: hybrid Recall@1,250, primary choice set unless named. H
 tab:benchmark | benchmark.tex | Benchmark (descriptive): the \RQoneSetups{} setups of the primary choice set by hybrid Recall@1,250, in tuning order. Second line: documents / questions; held-out set~2 with its primary gold (drop rule). $^{*}$Statistically tied with the best setup of that set, the best included.
 tab:rq2h2 | rq2_h2.tex | RQ2 on held-out set~2: Spearman's $\rho$ of chunk size against Recall@$B$ per parser, with 95\% document bootstrap intervals.
 tab:robust | ext_rob.tex | Robustness of RQ1 (hybrid Recall@1,250 unless named; \RQoneSetups{} setups unless named). All rows are descriptive or post-hoc; the Rule column applies the pre-registered threshold for reference only.
-tab:rq4 | rq4.tex | RQ4 on held-out set~1: token F1 of the best setup minus each setup.
-tab:rq4corr | rq4_correlation.tex | RQ4: Spearman's $\rho$ between hybrid Recall@1,250 and each answer measure across the \RQfourSetups{} digital setups (post hoc; no test).
+tab:rq4 | rq4.tex | RQ4 on held-out set~1 (Gemini): token F1 of the best setup minus each setup. Recall: hybrid Recall@1,250 on the sampled questions. Last row: the best setup.
+tab:rq4corr | rq4_correlation.tex | RQ4: Spearman's $\rho$ between hybrid Recall@1,250 and each answer measure across the \RQfourSetups{} digital setups (post hoc; no test). The correlation for containment with Gemini is not reported.
 tab:rq3err | rq3_erratum.tex | RQ3 erratum: superseded and sanity settings removed.
 tab:cost | a1_index_cost.tex | Index cost at 384 tokens (mean per document).
 tab:retrievers | a2_retrievers.tex | RQ1 by retriever (primary choice set). Descriptive, run after the held-out result except the hybrid rows of held-out set~1. Tied counts include the best.
@@ -1410,7 +1413,7 @@ tab:deviations | deviations.tex | Deviations, corrections and disclosures record
 tab:rq6 | rq6.tex | RQ6, post hoc: the tool minus library defaults (baseline) on unseen PDFs (Mixed: contracts with part of their pages turned into images), hybrid retrieval at 1,250 tokens, with 95\% document bootstrap intervals. Holm's correction covers the \RQsixComparisons{} comparisons in the Gemini columns (retrieval uses no model); Haiku is a check outside it, its questions in parentheses where they differ. Below: document means of every setup.
 tab:rq6types | rq6_types.tex | RQ6 by document type (post hoc, descriptive, no correction): tool minus baseline with 95\% document bootstrap intervals. Comparisons without a shared question are left out; Haiku's questions in parentheses where they differ.
 tab:rq1robust | rq1_robust.tex | RQ1 under other seeds, budgets, embedder and documents. All rows but the locked 1,250-token gaps are descriptive or post hoc. Lower end: range over \RobSeedsPerScope{} further seeds with the oracle's ties broken at random (the locked gaps break them by setup name). Rule and Seeds GO apply the pre-registered threshold, for reference only outside the 1,250-token held-out rows. The upper end of an interval bounds the gain the data support; MDE: minimum detectable effect. $^\dagger$Secondary: oracle minus the tuning winner.
-tab:closedmemory | closed_memory.tex | Closed-book and memory checks (post hoc, descriptive): document means of Gemini's answers to the same sampled questions. Own knowledge allowed: no context, only the document's file name. No row measures the tool's gain, which Table~\ref{tab:rq6} gives: the first two rows of each set have no retrieved context, and the sample leaves out questions for which the baseline had no text, where the tool gains most.
+tab:closedmemory | closed_memory.tex | Closed-book and memory checks (post hoc, descriptive): document means of Gemini's answers to the same sampled questions. Own knowledge allowed: no context, only the document's file name. No row measures the tool's gain, which Table~\ref{tab:rq6} gives: all rows but the last two in each set have no retrieved context, and the sample leaves out questions for which the baseline had no text, where the tool gains most.
 tab:haiku | haiku_results.tex | All answers of Claude Haiku~5.5 (post hoc, descriptive, outside every Holm family; single run): document means at 1,250 tokens. RQ4: \AQTuningQuestions{} tuning and \AQHeldOutQuestions{} held-out questions. Agent test: an earlier test of the tool, not a research claim, on unseen scanned documents (MP-DocVQA) and contracts (CUAD), \AgentTestQuestionsPerKind{} questions each, every PDF parsed with Docling. Not found counts only answers that start with those words.
 tab:hardware | hardware.tex | Measured time per document and peak memory (GiB) in the run records; chunkers on Kaggle. Timed: documents times settings. RAM is that of the whole process, with loaded libraries; GPU is what PyTorch allocated. Rows cover different documents, so times are not a paired comparison. LLM-regex times include waiting for the hosted model.
 tab:key | key.tex | Short names used in the tables.

@@ -67,6 +67,9 @@ documents.
 \item \emph{Baseline}: in RQ6, pdfplumber with LangChain's default chunker.
 \item \emph{Held-out set~1} and \emph{held-out set~2}: sealed documents, from sources mostly
 known from tuning and from a source new to the study.
+\item \emph{Sealed}: until the set was scored, no score for it existed and its questions were
+read only by the code that selects documents, places gold and scores. Held-out set~1 had three earlier
+exposures, listed in Section~\ref{sec:prereg}.
 \end{itemize}
 
 \subsection{Documents and questions}\label{sec:docs}
@@ -81,7 +84,7 @@ sources, sizes, licences and the origin of their questions.
 UniDoc-Bench, which leaves \TuningMainDocuments{} documents and \TuningMainQuestions{}
 questions.
 
-\textbf{Held-out set~1.} This set has \AccountingHeldOut{} sealed documents: unseen documents
+\textbf{Held-out set~1.} This set has \AccountingHeldOut{} sealed documents: new documents
 from the known sources, one new document for each known document type, and documents from
 other domains. Some cannot be scored. The Hindi pair has no questions, UniDoc-Bench has gold
 only at page level, and QASPER is left out as on tuning. This leaves \AccountingMain{}

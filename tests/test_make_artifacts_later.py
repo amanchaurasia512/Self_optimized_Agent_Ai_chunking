@@ -262,3 +262,15 @@ def test_document_counts_are_read_without_the_dataset_and_checked_where_it_is_pr
         (tmp_path / name).write_text(f"{'0' * 64}  {artifacts.INPUTS['rq6_dataset']}\n", encoding="utf-8")
     with pytest.raises(SystemExit, match="checksum mismatch"):
         artifacts.rq6_documents(artifacts.Inputs(tmp_path))
+
+
+def test_dense_only_bound_with_the_original_grid():
+    numbers = {name: value for name, (value, source) in artifacts.robustness(artifacts.Inputs(artifacts.PROJECT))[1].items()}
+    assert numbers["RobDenseOnlyHeldOutOneUpper"] == "0.055" and numbers["RobDenseOnlyOriginalGridHeldOutOneUpper"] == "0.100"  # spec: held-out dense original +0.026 [-0.036, 0.100]
+    assert (numbers["RobDenseOnlyOriginalGridHeldOutOneGap"], numbers["RobDenseOnlyOriginalGridHeldOutOneGapCI"]) == ("+0.026", "[$-$0.036, 0.100]")
+
+
+def test_rq4_table_shows_the_recall_of_every_setup():
+    table = artifacts.rq4(artifacts.Inputs(artifacts.PROJECT))[0]["tables/rq4.tex"]
+    recall = {cells[0].strip(): float(cells[1]) for cells in (line.split("&") for line in table.splitlines()) if cells[0].startswith("D/")}
+    assert len(recall) == 7 and min(recall, key=recall.get) == "D/FT-1024" and recall["D/FT-1024"] == 0.551

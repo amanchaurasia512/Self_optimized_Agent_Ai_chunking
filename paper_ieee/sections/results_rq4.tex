@@ -9,13 +9,12 @@ recall does.} All results are post hoc, at
 \BudgetMain{} tokens; the digital ones use tuning data and, for the third time,
 held-out set~1 (\AQHeldOutQuestions{} sampled questions). Table~\ref{tab:rq4} compares the setup with
 the highest mean token F1, \RQfourBest{} (\RQfourBestFOne{}), with the
-\RQfourComparisonsWord{} others for Gemini, and Table~\ref{tab:rq4corr} the correlations with recall for
+\RQfourComparisonsWord{} others for Gemini and gives the recall of each, and Table~\ref{tab:rq4corr} the correlations with recall for
 both models.
 % ledger: F1, F2, F3, F6
 
 \input{generated/rq4}
 \input{generated/rq4_correlation}
-
 
 Large chunks go with lower answer F1, but this rests on one setup (post hoc; held-out
 set~1). \RQfourBest{} beats \RQfourDoclingFixedTokenSizeOneZeroTwoFourSetup{} by

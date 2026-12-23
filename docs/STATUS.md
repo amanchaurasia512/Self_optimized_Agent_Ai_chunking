@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-31 is finished and waits for review and commit.
+None. T-32 and T-33 are finished and wait for review and commit.
 
 ## Decisions
 | D-n | Date | Decision |
@@ -32,6 +32,7 @@ None. T-31 is finished and waits for review and commit.
    paper is submitted (T-29; writing rules, section 8).
 5. paper_conf still has the old abstract, conclusion, acknowledgment and tag; it is cut from the full version later (D-9).
    Its Method also still says that only one exposure of held-out set 1 came before scoring; there were three (T-31).
+6. Report the RQ4 correlation for containment with Gemini (0.50 tuning, 0.43 held-out set 1)? The caption now says it is not reported (T-33).
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -82,4 +83,7 @@ Closed on 2026-12-22:
 | T-29 | Acknowledgment and availability statement | 7b7f810 |
 | T-30 | Abstract (RQ1 and RQ2 wording), RQ4 in the Conclusion, NOTICE.md reason, report-name rule | 1b5d2dd |
 | S3 | Independent audit of the paper text (docs/audit/report_S3.md) | b769399 |
-| T-31 | Fixes from audit S3: exposures, bound, RQ4 answer, labels, ledger rows, word macros, references | not committed yet |
+| T-31 | Fixes from audit S3: exposures, bound, RQ4 answer, labels, ledger rows, word macros, references | 3b1fe96 |
+| S3 recheck | Recheck of audit S3 (docs/audit/recheck_S3.md); R1 to R10 fixed in T-32 and T-33; R11 stays for paper_conf | 08dccb8 |
+| T-32 | Upper end 0.100 (dense only, original grid) in Results and Discussion; ledger C4 | not committed yet |
+| T-33 | Recheck fixes R1 to R10: bound examples, "sealed" defined, recall in the RQ4 table, RQ2 answer, appendix layout (25 pages) | not committed yet |

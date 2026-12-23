@@ -796,7 +796,9 @@ def rq2_held_out_2(read):
 def robustness(read):
     """RQ1 robustness rows: held-out 1 with one retriever only and without the Indian documents, and the tuning-only
     extension (32 setups) and second-embedder (nomic) checks; each row's gap is oracle minus best single."""
-    retrievers = read.csv("retrievers").query("split == 'held_out' and scope == 'primary'").set_index("retriever")
+    held_out = read.csv("retrievers").query("split == 'held_out'")
+    retrievers = held_out[held_out["scope"] == "primary"].set_index("retriever")
+    dense_original = held_out.query("scope == 'original' and retriever == 'dense'").iloc[0]
     no_indian = read.csv("held_out_no_indian").query("variant == 'without Indian' and scope == 'primary'").iloc[0]
     extension = read.csv("ext_rq1").query("variant == 'all' and scope == 'primary + new'").iloc[0]
     new = read.csv("extension_versus").query("budget == 1250 and variant == 'all'")["setup"]
@@ -815,6 +817,9 @@ def robustness(read):
         name = f"Rob{'Extension' if key == 'ext_rq1' else letters(label)}{letters(split)}"
         numbers |= {f"{name}Gap": (signed(row["gap"]), INPUTS[key]), f"{name}GapCI": (interval(row["gap_low"], row["gap_high"]), INPUTS[key]),
                     f"{name}Upper": (fixed(row["gap_high"]), INPUTS[key])}
+    numbers |= {"RobDenseOnlyOriginalGridHeldOutOneGap": (signed(dense_original["gap"]), INPUTS["retrievers"]),
+                "RobDenseOnlyOriginalGridHeldOutOneGapCI": (interval(dense_original["gap_low"], dense_original["gap_high"]), INPUTS["retrievers"]),
+                "RobDenseOnlyOriginalGridHeldOutOneUpper": (fixed(dense_original["gap_high"]), INPUTS["retrievers"])}
     return {"tables/ext_rob.tex": tabular("llll", ["Check", "Split", r"Gap [95\%]", "Rule"], rows)}, numbers
 
 
@@ -1070,8 +1075,10 @@ def aq_scanned(read):
 def rq4(read):
     setups, versus = read.csv("aq_held_out"), read.csv("aq_held_out_vs_best")
     best = setups.loc[setups["f1"].idxmax()]
-    rows = [[short(f"{row.parser}/{row.setting}"), signed(row.difference), interval(row.low, row.high), holm_text(row.holm_p, len(versus))]
+    recall = setups.set_index(["parser", "setting"])["recall"]
+    rows = [[short(f"{row.parser}/{row.setting}"), fixed(recall[row.parser, row.setting]), signed(row.difference), interval(row.low, row.high), holm_text(row.holm_p, len(versus))]
             for row in versus.sort_values("difference", ascending=False).itertuples(index=False)]
+    rows.append([short(f"{best.parser}/{best.setting}"), fixed(best.recall), "--", "--", "--"])
     tuning = read.csv("aq_tuning_vs_best")
     numbers = {"RQfourBest": (short(f"{best.parser}/{best.setting}"), INPUTS["aq_held_out"]),
                "RQfourBestFOne": (fixed(best.f1), INPUTS["aq_held_out"]),
@@ -1086,11 +1093,11 @@ def rq4(read):
     agreement, kappa, cases = judge_second_pass(read)
     numbers |= {"JudgeSecondAgreement": (f"{agreement * 100:.0f}", f"{INPUTS['judge_check']} (percent)"),
                 "JudgeSecondKappa": (fixed(kappa, 2), INPUTS["judge_check"]), "JudgeCases": (cases, INPUTS["judge_check"])}
-    header = ["Setup", "F1 difference", r"95\% interval", "Holm $p$"]
+    header = ["Setup", "Recall", "F1 difference", r"95\% interval", "Holm $p$"]
     correlations = [[measure, *(f"\\RQfour{part.format(split)}{{}}" for split in ("Tuning", "HeldOut"))] for measure, part in (  # the macros of rq4 and haiku_results
         ("Token F1, Gemini", "Spearman{}FOne"), ("Judge score, Gemini (secondary)", "Spearman{}Judge"),
         ("Token F1, Claude Haiku", "Haiku{}SpearmanFOne"), ("Answer contained, Claude Haiku", "Haiku{}SpearmanAnswerContained"))]
-    return {"tables/rq4.tex": tabular("lrrr", header, rows),
+    return {"tables/rq4.tex": tabular("lrrrr", header, rows),
             "tables/rq4_correlation.tex": tabular("lrr", ["Answer measure", "Tuning", "Held-out set~1"], correlations)}, numbers
 
 
@@ -2230,8 +2237,8 @@ FLOATS = {  # table body -> (label, caption, wide)
                r"document bootstrap intervals.", True),
     "ext_rob": ("tab:robust", r"Robustness of RQ1 (hybrid Recall@1,250 unless named; \RQoneSetups{} setups unless named). All rows are descriptive or "
                 r"post-hoc; the Rule column applies the pre-registered threshold for reference only.", True),
-    "rq4": ("tab:rq4", "RQ4 on held-out set~1: token F1 of the best setup minus each setup.", False),
-    "rq4_correlation": ("tab:rq4corr", r"RQ4: Spearman's $\rho$ between hybrid Recall@1,250 and each answer measure across the \RQfourSetups{} digital setups (post hoc; no test).", False),
+    "rq4": ("tab:rq4", r"RQ4 on held-out set~1 (Gemini): token F1 of the best setup minus each setup. Recall: hybrid Recall@1,250 on the sampled questions. Last row: the best setup.", False),
+    "rq4_correlation": ("tab:rq4corr", r"RQ4: Spearman's $\rho$ between hybrid Recall@1,250 and each answer measure across the \RQfourSetups{} digital setups (post hoc; no test). The correlation for containment with Gemini is not reported.", False),
     "rq3_erratum": ("tab:rq3err", "RQ3 erratum: superseded and sanity settings removed.", True),
     "a1_index_cost": ("tab:cost", "Index cost at 384 tokens (mean per document).", True),
     "a2_retrievers": ("tab:retrievers", "RQ1 by retriever (primary choice set). Descriptive, run after the held-out result except the hybrid rows of held-out set~1. Tied counts include the best.", True),
@@ -2253,7 +2260,7 @@ FLOATS = {  # table body -> (label, caption, wide)
                    r"\RobSeedsPerScope{} further seeds with the oracle's ties broken at random (the locked gaps break them by setup name). Rule and Seeds GO apply the pre-registered threshold, for reference only outside "
                    r"the 1,250-token held-out rows. The upper end of an interval bounds the gain the data support; MDE: minimum detectable effect. $^\dagger$Secondary: oracle minus the tuning winner.", True),
     "closed_memory": ("tab:closedmemory", r"Closed-book and memory checks (post hoc, descriptive): document means of Gemini's answers to the same sampled "
-                      r"questions. Own knowledge allowed: no context, only the document's file name. No row measures the tool's gain, which Table~\ref{tab:rq6} gives: the first two rows of each set "
+                      r"questions. Own knowledge allowed: no context, only the document's file name. No row measures the tool's gain, which Table~\ref{tab:rq6} gives: all rows but the last two in each set "
                       r"have no retrieved context, and the sample leaves out questions for which the baseline had no text, where the tool gains most.", True),
     "haiku_results": ("tab:haiku", r"All answers of Claude Haiku~5.5 (post hoc, descriptive, outside every Holm family; single run): document means at 1,250 tokens. RQ4: \AQTuningQuestions{} tuning and "
                       r"\AQHeldOutQuestions{} held-out questions. Agent test: an earlier test of the tool, not a research claim, on unseen scanned documents (MP-DocVQA) and "

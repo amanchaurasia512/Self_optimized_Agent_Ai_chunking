@@ -15,15 +15,17 @@ small one could have been missed (post hoc, specified before running). For the p
 choice set, with bge-m3 and hybrid retrieval, the intervals rule out gains above about
 \RobBoundUpperMax{} in Recall@\BudgetMain{}, against the best single setup on each set and against
 the tuning winner over both held-out sets. The design is likely to detect only gains of about
-\RobBoundMDERange{}. Under other conditions more room is left. The upper end is
-\RobSeedsUpperMax{} with the oracle's ties broken at random, \RobExtensionTuningUpper{} with the
-extension chunkers, \RobNomicHybridTuningUpper{} and \RobNomicDenseTuningUpper{} with the second
-embedder (hybrid and dense), and \RobDenseOnlyHeldOutOneUpper{} for dense retrieval alone on
-held-out set~1. On held-out set~1 alone, the upper ends of the oracle's gap to the tuning winner are
+\RobBoundMDERange{}. With the oracle's ties broken at random, the upper end
+reaches \RobSeedsUpperMax{}. More room can be left outside the primary choice set, bge-m3 or hybrid
+retrieval (descriptive). Examples, each from outside at least one of these conditions, are
+\RobExtensionTuningUpper{} with the extension chunkers and \RobNomicHybridTuningUpper{} and
+\RobNomicDenseTuningUpper{} with the second embedder (hybrid and dense), all on tuning data, and, for
+dense retrieval alone on held-out set~1, \RobDenseOnlyHeldOutOneUpper{} with the primary choice set and
+\RobDenseOnlyOriginalGridHeldOutOneUpper{} with the original grid, the largest we found. All of these
+remain NO-GO. On held-out set~1 alone, the upper ends of the oracle's gap to the tuning winner are
 \RobSeedsHeldOutOneOracleMinusTuningWinnerHighRange{} over the seeds, although no seed gives
 GO.
 % ledger: C4, C5, C7
-
 
 \textbf{Fixed chunker or choice per document.} On MMLongBench-Doc, the results point to
 the tool's fixed chunker, rather than to per-document choice, as the place for improvement
