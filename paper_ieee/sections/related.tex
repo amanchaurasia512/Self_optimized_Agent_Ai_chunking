@@ -6,7 +6,7 @@ research questions follow from them. The first, Adaptive Chunking~\cite{demouraj
 closest to our RQ1. It cuts a document in several ways, rates every result by five measures that need no
 questions, and keeps the best. Its answers were better than those of two fixed baselines, a common splitter
 with default settings and whole pages. The single chunker with the highest average rating was not among these
-baselines, and the systems were matched by number of chunks, not by tokens. Two of its chunkers are new: in one (LLM-regex) a language model
+baselines, and each system passes its top ten chunks to the language model, whatever their length. Two of its chunkers are new: in one (LLM-regex) a language model
 writes the pattern at which the text is cut, and the other cuts recursively and then joins small pieces. Its published code is the source of our recursive, sentence, semantic and
 LLM-regex chunkers. The second, by Singh~\cite{singh2026parser}, asks how the parts of a pipeline
 depend on each other. On four regulatory documents from India, it runs every combination of three

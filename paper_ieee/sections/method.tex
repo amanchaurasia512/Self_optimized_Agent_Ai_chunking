@@ -203,7 +203,7 @@ ran out of GPU memory.
 
 Chunk size is a target, not a cap. Every chunker shares one final step: a chunk shorter than
 \ChunkMin{} tokens is merged with a neighbor, and a chunk longer than \ChunkMax{} tokens is
-split again. Adaptive Chunking~\cite{demourajunior2026adaptive} uses a similar step. As a result, \ChunkSizeShareRange{} of the chunks of LangChain's splitter at
+split again. This step is adapted from Adaptive Chunking~\cite{demourajunior2026adaptive}; the code is our own. As a result, \ChunkSizeShareRange{} of the chunks of LangChain's splitter at
 \SizeMin{} tokens are longer than the target, depending on set and parser. The largest has
 \ChunkSizeHeldOutTwoDoclingLargest{} tokens (held-out set~2, Docling) and the next largest
 \ChunkSizeHeldOutTwoDoclingNextLargest{}.

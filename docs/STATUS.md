@@ -3,7 +3,7 @@
 Read before paper work; updated at the end of every task. Reports: docs/reports/. Rules: docs/writing_rules.md.
 
 ## Current task
-None. T-43 is finished and waits for review and commit. Next: open question 15, then the steps before submission (open questions 3, 4, 5 and 10).
+None. T-44 is finished and waits for review and commit. Next: the steps before submission (open questions 3, 4, 5 and 10).
 
 ## Decisions
 | D-n | Date | Decision |
@@ -46,8 +46,7 @@ None. T-43 is finished and waits for review and commit. Next: open question 15, 
 12. Closed (T-41): the author checked the publisher's citation of BM25; it matches references.bib.
 13. Closed (T-41): the push times of all four rule commits are in both papers (D-19).
 14. Closed (T-41): both papers give the oracle's gap to the tuning winner on held-out set 1 alone.
-15. The author confirms where the shared merge/split step came from. The repository has no evidence that it was taken from Adaptive Chunking, so
-   Method says "uses a similar step" (T-43, report section 3).
+15. Closed (T-44): the author confirmed that the idea of the shared merge/split step came from Adaptive Chunking; Method says "adapted from".
 
 Closed on 2026-12-22:
 1. Missing ledger: docs/ledger.csv exists and passes the strict check's format (T-11).
@@ -122,4 +121,5 @@ Closed on 2026-12-22:
 | T-40 | Fixes from both T-39 reviews in paper_ieee and paper_conf (D-16 to D-19), IEEE venue abbreviations | 0495c7d |
 | T-41 | Push times from GitHub's activity log, tuning winner on held-out set 1 in paper_conf, no commit hashes in the anonymous build | b2fa3a9 |
 | T-42 | Full-text similarity check of both papers against the cited sources (report only) | 1184d2a |
-| T-43 | Fixes for the T-42 findings in both papers: credit for token budgets (D-20), 18 passages reworded from the full texts | not committed yet |
+| T-43 | Fixes for the T-42 findings in both papers: credit for token budgets (D-20), 18 passages reworded from the full texts | f74665d |
+| T-44 | Two wording fixes in paper_ieee: top ten chunks in Adaptive Chunking's test, origin of the merge/split step | not committed yet |
