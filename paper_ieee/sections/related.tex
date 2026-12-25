@@ -2,17 +2,17 @@
 \section{Related Work}\label{sec:related}
 
 \textbf{The two source papers.} This study builds on two papers; Table~\ref{tab:gap} shows how our
-research questions follow from them. Adaptive Chunking~\cite{demourajunior2026adaptive} selects a
-chunking
-method for each document with five measures computed from the document alone. On texts from law, technology and the social
-sciences, with the same answering model throughout, this choice led to better answers and
-left fewer questions unanswered. Two of its chunkers are new: in one (LLM-regex) a language model
+research questions follow from them. The first, Adaptive Chunking~\cite{demourajunior2026adaptive}, is the
+closest to our RQ1. It cuts a document in several ways, rates every result by five measures that need no
+questions, and keeps the best. Its answers were better than those of two fixed baselines, a common splitter
+with default settings and whole pages. The single chunker with the highest average rating was not among these
+baselines, and the systems were matched by number of chunks, not by tokens. Two of its chunkers are new: in one (LLM-regex) a language model
 writes the pattern at which the text is cut, and the other cuts recursively and then joins small pieces. Its published code is the source of our recursive, sentence, semantic and
-LLM-regex chunkers. Singh~\cite{singh2026parser} combines three parsers, three chunking strategies
-and five dense embedders in a factorial design, with BM25 as a sparse baseline, on four Indian
-regulatory documents. Singh finds that
-which kind of retriever wins changes from one document to the next, and that how well a parser does
-depends on the chunker it is paired with. The
+LLM-regex chunkers. The second, by Singh~\cite{singh2026parser}, asks how the parts of a pipeline
+depend on each other. On four regulatory documents from India, it runs every combination of three
+parsers, three chunking strategies and five dense embedders. The merit of a parser changes with the chunker
+behind it. BM25 wins on two of the documents and dense retrieval on the other two. The paper
+advises checking the retriever for each document, but it does not test a selection method. The
 benchmark released with that paper is the only source of our Indian questions.
 
 \begin{table}[!t]
@@ -29,7 +29,7 @@ Choosing a chunker per document improves answers~\cite{demourajunior2026adaptive
 per-document selection beat the best fixed setup at an equal token budget, on held-out documents? &
 RQ1 \\
 \addlinespace
-Parser and chunker interact; no retriever family is best on every
+Which parser is better depends on the chunker, and which kind of retriever on the
 document~\cite{singh2026parser} & Do such differences make per-document selection of parser and
 chunker worthwhile on other PDFs? & RQ1 \\
 \addlinespace
@@ -46,29 +46,28 @@ library defaults? & RQ5, RQ6 \\
 \end{table}
 
 \textbf{Chunking strategies and their selection.} Several recent studies compare many ways of
-cutting documents. Shaukat et al.~\cite{shaukat2026systematic} test thirty-six segmentation
-methods with five embedders and report that methods aware of content beat plain fixed-length
-splitting, with paragraph groups in first place overall. \'Smigielski et
-al.~\cite{smigielski2026chunking} note that new chunkers are often built for narrow use cases and
-are hard to compare with each other. Qu et al.~\cite{qu2025semantic} test semantic chunking on three
+cutting documents. Shaukat et al.~\cite{shaukat2026systematic} rank paragraph groups first and cuts at a
+fixed number of characters near the bottom, but they judge each method by its top five chunks, however
+long these are. \'Smigielski et al.~\cite{smigielski2026chunking} find that slow, elaborate chunkers
+bring little over simple ones, and that earlier comparisons often cover only a few scenarios. Qu et al.~\cite{qu2025semantic} test semantic chunking on three
 retrieval tasks and find its gains too small and uneven to warrant the extra computation. Other work
 proposes new chunking methods. HiChunk~\cite{lu2025hichunk} uses
 fine-tuned language models to structure a document on several levels and merges units at retrieval
 time. MoC~\cite{zhao2025moc} has a model write the patterns at which a text is cut, and proposes two
-scores that rate the chunks themselves. StrucChunk~\cite{singh2026strucchunk} links the
-sections of a statute in a graph, so that clauses stay whole, and follows the references between
-sections before the text is indexed. Orbach et
-al.~\cite{orbach2025hpo} tune whole RAG configurations instead and find that greedy or random
-search is enough to reach clear gains on every dataset they use.
+scores that rate the chunks themselves. StrucChunk~\cite{singh2026strucchunk} is built for legal
+texts only. A section stays in one piece unless it is too long, and it carries short summaries of the
+sections it refers to. Orbach et al.~\cite{orbach2025hpo} tune the whole
+RAG configuration, once per dataset and not per document. Trying a small share of the settings, at random
+or one parameter at a time, was enough to match a search over all of them.
 
-\textbf{Retrieval units, chunk size and budgets.} How large a unit should be has no agreed answer.
-Chen et al.~\cite{chen2024densex} index propositions, short units that each hold one fact, and find
-better retrieval than with passages; under a given computation budget, downstream question
-answering also improves. Bhat et al.~\cite{bhat2025chunksize} vary fixed chunk sizes and find that
-the best one depends on the data, small for short factual answers and large where wider context is
-needed, and that it also differs between embedding models. In a chemistry setting, Amiri and
-Bocklitz~\cite{amiri2025chunk} find the largest differences between embedders and suggest medium
-to large chunks with low overlap as a starting point. These recommendations point in different
+\textbf{Retrieval units, chunk size and budgets.} How large a unit should be has no agreed answer,
+and studies differ in what they hold fixed. Chen et al.~\cite{chen2024densex} fix the amount of text, as
+we do: given equally many tokens, a language model answers better on average from propositions, short
+units that each hold one fact, than from passages. Two other studies score a fixed number of retrieved
+chunks. Bhat et al.~\cite{bhat2025chunksize} find no size that suits every dataset or embedding model: long
+chunks help where an answer needs its surroundings, and short ones where it is a single fact. Amiri and
+Bocklitz~\cite{amiri2025chunk}, who work on chemistry papers, see more effect from the embedder than
+from the way the text is cut, and they favor longer chunks that share little text. These recommendations point in different
 directions. Our RQ3 offers one possible reason: on our tuning data, the preferred size changes when
 the number of chunks, rather than the number of tokens, is held fixed. We do not test whether this
 explains the differences between those studies.
@@ -76,22 +75,23 @@ explains the differences between those studies.
 
 \textbf{PDF parsing and OCR.} A second line of work asks what the parser contributes.
 OmniDocBench~\cite{ouyang2024omnidocbench} evaluates document parsing in detail over nine kinds of
-source. OHR-Bench~\cite{zhang2024ocr} follows OCR noise into RAG and finds every OCR system in
-its comparison too weak where a RAG system needs a knowledge base of high quality. Sun et al.~\cite{sun2026ocr} show
-on industrial documents that a low character error rate does not guarantee good retrieval. Marques dos
-Santos et al.~\cite{santos2026pdf} compare four conversion tools on Portuguese administrative documents
-and attribute more of the accuracy to metadata and hierarchy-aware splitting than to the tool. El
+source. OHR-Bench~\cite{zhang2024ocr} shows why the parser matters: errors in the extracted text make
+both retrieval and answers worse, and no system it tests is good enough for every use. Sun et al.~\cite{sun2026ocr} show
+on industrial documents that a low character error rate does not guarantee good retrieval. On
+Portuguese administrative documents, the conversion tool was not the main factor in the tests of Marques dos
+Santos et al.~\cite{santos2026pdf}: how the text was split, and which metadata it carried, affected the
+answers more. El
 Bachyr et al.~\cite{elbachyr2026empirical} examine parsers and chunkers jointly on financial
 questions. Lin and Du~\cite{lin2026pdf} cut clinical guidelines along their page layout and
 find the right page about as often as a search over whole pages does, from a much shorter context.
 
 \textbf{Benchmarks over long and visual documents.} Three benchmarks supply part of our questions.
-UniDoc-Bench~\cite{peng2025unidoc} generates question-answer pairs from the text, tables and
-figures of real PDF pages and has them checked by people. ViDoRe~V3~\cite{loison2026vidore} pairs
+In UniDoc-Bench~\cite{peng2025unidoc}, language models wrote the questions from real PDF pages,
+including their tables and figures; people then checked them and corrected those with faults. ViDoRe~V3~\cite{loison2026vidore} pairs
 visually rich documents with queries verified by people, and marks the evidence with bounding
-boxes. On held-out set~2, the text in these boxes is our gold: the passages a retriever should find. MMLongBench-Doc~\cite{mmlongbenchdoc} asks
-expert-annotated questions about long PDFs. Their evidence lies in text, tables, charts, images or
-the layout, and some questions are unanswerable by design. In RQ6 we use its questions whose
+boxes. On held-out set~2, the text in these boxes is our gold: the passages a retriever should find. For MMLongBench-Doc~\cite{mmlongbenchdoc},
+experts wrote most of the questions about long PDFs and reviewed the rest. Each question is marked with the
+kind of evidence it needs, such as a table or a chart, and some have no answer on purpose. In RQ6 we use its questions whose
 evidence is text or tables, and its unanswerable questions.
 
 \textbf{This study.} We compare setups under a fixed token budget and evaluate per-document

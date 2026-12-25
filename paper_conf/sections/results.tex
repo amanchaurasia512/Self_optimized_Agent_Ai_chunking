@@ -16,7 +16,7 @@ The setup chosen on tuning data, \RQoneTuningWinner{}, reaches \RQoneTuningWinne
 a difference of \RQoneTuningWinnerMinusBest{} from the best single setup. It is number
 \RQoneTuningWinnerRank{} of \RQoneSetups{} there and still statistically tied, because ties rest on paired
 intervals, not on rank. It is also tied on held-out set~2 (number \RQoneHTwoDropRuleTuningWinnerRank{}, primary gold). We recommend this setup, not an M1 setup, because
-it was chosen before the held-out sets were scored, while the M1 setups were best only by those scores. Pooled over both sets (pre-registered as secondary), the oracle does not beat it either: the gap is
+it was chosen before the held-out scores existed; the M1 setups were best only by those scores. Pooled over both sets (pre-registered as secondary), the oracle does not beat it either: the gap is
 \RQonePooledGap{} \RQonePooledGapCI{}. On held-out set~1 alone (post hoc, specified before running), this gap over \RobSeedsPerScope{} seeds
 is \RobSeedsHeldOutOneOracleMinusTuningWinnerGapRange{}, with upper ends of
 \RobSeedsHeldOutOneOracleMinusTuningWinnerHighRange{}, and no seed gives GO. The tuning winner never saw these questions, so only
@@ -49,8 +49,8 @@ with higher recall. The intervals exclude zero for both parsers at \BudgetLow{} 
 \BudgetMain{}, and for neither at \BudgetHigh{}}
 (Table~\ref{tab:rq23}). The setups tested span target sizes of \RQonePrimarySizes{} tokens only. On tuning
 data, $\rho$ is negative for every parser, budget and source, from \RQtwoRhoRange{}, and the best setups
-have mean chunk sizes of \RQtwoBestSizes{} tokens (descriptive). The direction does not hold in every
-source (descriptive): at \BudgetHigh{} tokens, the correlation is positive for the HR and Industrial corpora
+have mean chunk sizes of \RQtwoBestSizes{} tokens (descriptive). Not every source
+agrees (descriptive): at \BudgetHigh{} tokens, the correlation is positive for the HR and Industrial corpora
 of held-out set~2, and on the CUAD contracts of held-out set~1 it weakens as the budget grows.
 % ledger: D1, D2, D3, D4
 
@@ -63,8 +63,8 @@ fixed number of tokens, small chunks do} (post hoc; tuning data only).  A contro
 with \RQthreeSweepLargeSize{} (Table~\ref{tab:rq23}). The small size is ahead in Recall@\BudgetMain{},
 behind in Recall@5, and ahead again in Lift@5. All \RQthreeSweepSignificant{} of the
 \RQthreeSweepTests{} tested differences are significant (largest Holm $p$ = \RQthreeSweepMaxHolm{}).
-Recall@$k$ therefore rewards chunk size itself, and we recommend that such comparisons
-report the token budget.
+Recall@$k$ therefore rewards chunk size itself. HiChunk~\cite{lu2025hichunk} already asks for comparisons at
+equal token budgets; our reversal shows why the budget should be reported.
 % ledger: E1, E2
 
 \input{../paper_ieee/generated/rq6_compact}
@@ -111,8 +111,8 @@ declining unanswerable questions.
 
 By document type, F1 rises by \RQsixTypeNoTextLayerMMLongBenchFOneDiff{}
 \RQsixTypeNoTextLayerMMLongBenchFOneCI{} on the \RQsixTypeNoTextLayerMMLongBenchFOneDocuments{} answerable
-MMLongBench-Doc documents without any text layer. On the documents with text on every page, where tool and baseline differ only in
-chunk size, evidence-page hits rise by \RQsixTypePdfplumberMMLongBenchEvidencePageHitDiff{}
+MMLongBench-Doc documents without any text layer. Where every page has text, tool and baseline differ only in
+chunk size: evidence-page hits rise by \RQsixTypePdfplumberMMLongBenchEvidencePageHitDiff{}
 \RQsixTypePdfplumberMMLongBenchEvidencePageHitCI{}, but the F1 difference is
 \RQsixTypePdfplumberMMLongBenchFOneDiff{} \RQsixTypePdfplumberMMLongBenchFOneCI{}.
 % ledger: H5
@@ -129,7 +129,7 @@ against \RQsixToolMMLongBenchTokensReadMean{} for the tool), because pdfplumber 
 and \RQsixMixedEmptyContextFilesWord{} mixed PDFs.
 % ledger: H7
 
-The tool's chunker is not the best one in this pipeline (descriptive): evidence-page hits on
+The tool's chunker is not the best one here (descriptive): evidence-page hits on
 MMLongBench-Doc are \RQsixTopRecursiveMMLongBenchEvidencePageHitMean{} for recursive against
 \RQsixToolMMLongBenchEvidencePageHitMean{} for the tool. There, an oracle that chooses among
 four setups with the same parsed text differs from the tool in hit rate by

@@ -7,17 +7,18 @@ then cuts it into the chunks that are indexed and retrieved. Both steps can lose
 can miss text, above all on scanned pages that need optical character recognition (OCR), and a
 chunker can split the evidence for an answer. Anyone who builds such a pipeline must choose a
 parser, a chunker and a chunk size. We call one parser combined with
-one chunker setting a \emph{setup}, and we compare setups at an equal token budget: each reads its
+one chunker setting a \emph{setup}. As in earlier work~\cite{chen2024densex,lu2025hichunk}, we compare
+at an equal token budget: each setup reads its
 ranked chunks up to the same number of tokens, so setups are judged by the text they show a reader, not
 by the number of chunks.
 % ledger: A1
 
 Because documents differ in layout and structure, a natural idea is per-document selection: choosing
-the setup for each document separately. This study starts from two papers. Adaptive
-Chunking~\cite{demourajunior2026adaptive} selects a chunking method per document from measures computed
-on the document itself and reports better answers. Singh~\cite{singh2026parser} studies parsers,
-chunkers and embedders together on Indian regulatory documents and finds that parser and chunker
-interact and that no retriever family is best on all documents.
+the setup for each document separately. This study starts from two papers. In the first, Adaptive
+Chunking~\cite{demourajunior2026adaptive}, a document is cut in the way that scores best. The score needs no
+questions, and the answers were better than with two fixed baselines. Singh~\cite{singh2026parser} varies
+parser, chunker and embedder together on Indian regulatory documents. There, the merit of a parser
+depends on the chunker, and sparse retrieval wins on some documents and dense retrieval on others.
 
 Before building a selection method, we ask whether it can gain anything over one fixed setup. We
 chose all settings on tuning documents and kept two held-out sets apart: no score for either set

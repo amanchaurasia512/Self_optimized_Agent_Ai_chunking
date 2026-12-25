@@ -1,14 +1,13 @@
 % rules: strict
 \section{Related Work}\label{sec:related}
 
-This study builds on two papers. Adaptive Chunking~\cite{demourajunior2026adaptive} selects a chunking
-method for each document with five measures computed from the document alone, and reports more correct
-answers. Singh~\cite{singh2026parser} combines parsers, chunking strategies and embedders on four Indian
-regulatory documents. Singh finds that which kind of retriever wins changes
-from one document to the next, and that how well a parser does depends on the chunker it is paired with.
+This study builds on two papers. The first, Adaptive Chunking~\cite{demourajunior2026adaptive}, is the
+closest to our RQ1. It cuts a document in several ways, rates every result by five measures that need no
+questions, and keeps the best. Its answers were better than those of two fixed baselines. Singh~\cite{singh2026parser} varies parser, chunker and
+embedder together on four Indian regulatory documents. The merit of a parser changes with the chunker behind
+it. BM25 wins on two documents, dense retrieval on two.
 
-Bhat et al.~\cite{bhat2025chunksize} vary fixed chunk
-sizes and find that the best one depends on the data and differs between embedding models.
-OHR-Bench~\cite{zhang2024ocr} follows OCR noise into RAG and finds every OCR system in its comparison
-too weak where a RAG system needs a knowledge base of high quality. El Bachyr et al.~\cite{elbachyr2026empirical} examine
+Bhat et al.~\cite{bhat2025chunksize} score a fixed number of chunks and find no size that suits every dataset
+or embedding model. OHR-Bench~\cite{zhang2024ocr} shows why the parser matters: errors in the extracted text
+make both retrieval and answers worse, and no system it tests is good enough for every use. El Bachyr et al.~\cite{elbachyr2026empirical} examine
 parsers and chunkers jointly on financial questions.

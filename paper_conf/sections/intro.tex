@@ -6,8 +6,8 @@ retriever has found for it. When the sources are PDFs, a parser first extracts t
 then cuts it into the chunks that are indexed and retrieved. Both steps can lose information. A parser
 can miss text, above all on scanned pages that need optical character recognition (OCR), and a
 chunker can split the evidence for an answer. We call one parser combined with one chunker setting a
-\emph{setup}, and we compare setups at an equal token budget: each reads its ranked chunks up to the
-same number of tokens.
+\emph{setup}. As in earlier work~\cite{chen2024densex,lu2025hichunk}, we compare at an equal token budget:
+each setup reads its ranked chunks up to the same number of tokens.
 
 Because documents differ in layout and structure, a natural idea is per-document selection: choosing
 the setup for each document separately. Before building a selection method, we ask whether it can gain
@@ -32,7 +32,7 @@ retrieve and answer better than library defaults on unseen PDFs?
 \end{itemize}
 
 Only RQ1 and the test of RQ2 on held-out set~2 are pre-registered. The other parts are descriptive or
-post hoc, and we label them as such. Our contributions are:
+post hoc and labeled as such. Our contributions are:
 % ledger: A2, D2
 \begin{enumerate}
 \item A pre-registered test of per-document selection on two held-out sets.
@@ -40,7 +40,7 @@ post hoc, and we label them as such. Our contributions are:
 \item A comparison of chunk sizes at a fixed token budget and, post hoc, at a fixed number of chunks,
 which reverses the ranking on tuning data.
 % ledger: D1, D2, E1, E2
-\item A released tool, tested in its fast mode on unseen PDFs (post hoc).
+\item A released tool, tested post hoc in fast mode on unseen PDFs.
 % ledger: H1, H2, H3, H5
 \end{enumerate}
 

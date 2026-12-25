@@ -47,7 +47,8 @@ also scored lower than the tool.
 \textbf{The measure decides the best size.} Which chunk size looks best depends on whether the
 number of tokens or the number of chunks is fixed. At a fixed token budget, recall falls as
 chunks grow: every $\rho$ is negative on tuning data (descriptive) and on held-out set~2 as a
-whole, where the sign rule was pre-registered. Pooled over the corpora of that set, with the
+whole, where the sign rule was pre-registered. This direction agrees with Chen et
+al.~\cite{chen2024densex}, who find higher recall for finer units at every length they plot. Pooled over the corpora of that set, with the
 primary gold, the effect fades as the budget grows: the intervals exclude zero for both parsers at
 \BudgetLow{} tokens, for Docling only at \BudgetMain{} and for neither at \BudgetHigh{}.
 Pharmaceuticals on pdfplumber is an exception: there the effect does not fade. The direction also
@@ -60,7 +61,9 @@ data, and Recall@5 and Recall@10 are highest for large chunks (post hoc). The co
 a reason: large chunks win when they put more text in front of the reader, and lose once the amount
 of text is equal or the recall of a random order is subtracted. A comparison of chunk sizes at
 a fixed number of chunks therefore mixes the quality of the chunks with the amount of text
-read. We recommend that such comparisons report the token budget, or both measures.
+read. HiChunk~\cite{lu2025hichunk} already asks that chunking methods be compared at equal token
+budgets. Our reversal shows what is at stake for chunk size, so such comparisons should report the token
+budget, or both measures.
 % ledger: E1, E2
 
 \textbf{What the tool's gain is made of.} The tool's gains in F1 over library defaults come mainly

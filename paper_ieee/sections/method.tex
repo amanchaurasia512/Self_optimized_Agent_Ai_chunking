@@ -203,7 +203,7 @@ ran out of GPU memory.
 
 Chunk size is a target, not a cap. Every chunker shares one final step: a chunk shorter than
 \ChunkMin{} tokens is merged with a neighbor, and a chunk longer than \ChunkMax{} tokens is
-split again. As a result, \ChunkSizeShareRange{} of the chunks of LangChain's splitter at
+split again. Adaptive Chunking~\cite{demourajunior2026adaptive} uses a similar step. As a result, \ChunkSizeShareRange{} of the chunks of LangChain's splitter at
 \SizeMin{} tokens are longer than the target, depending on set and parser. The largest has
 \ChunkSizeHeldOutTwoDoclingLargest{} tokens (held-out set~2, Docling) and the next largest
 \ChunkSizeHeldOutTwoDoclingNextLargest{}.
@@ -237,7 +237,11 @@ hybrid that combines the two by reciprocal rank fusion~\cite{rrf} with $k=\RRFk$
 Our main measure is Recall@$B$. We read the ranked chunks in order until $B$ tokens have been
 used and count the share of gold characters (ignoring whitespace) that appear in the text
 read. Prefix tokens count toward the budget, text already read is counted once, and the last
-chunk is cut at the budget. Every setup thus reads up to the same number of tokens, and setups are
+chunk is cut at the budget. Limiting the retrieved text by its length, not by the number of chunks,
+follows earlier work. Chen et al.~\cite{chen2024densex} measure whether the gold answer appears within a fixed
+number of retrieved words, Lin and Du~\cite{lin2026pdf} whether the right page is found within a fixed number of
+characters, and HiChunk~\cite{lu2025hichunk} compares chunkers at equal token budgets; we count the
+share of gold characters. Every setup thus reads up to the same number of tokens, and setups are
 compared on what they retrieve, not on how much. (In RQ6, a PDF without a text layer gives the
 baseline an empty context; Section~\ref{sec:rq6method}.) We use budgets of \BudgetLow{},
 \BudgetMain{} and \BudgetHigh{} tokens; the headline result is hybrid Recall@\BudgetMain{}.
